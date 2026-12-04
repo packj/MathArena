@@ -147,7 +147,87 @@
     <p style="color: red; text-align: center; font-weight: bold;">{{ invalid_response_message }}</p>
     {% endif %}
 
+    {% if contrib_success_message %}
+    <p style="color: #27ae60; text-align: center; font-weight: bold; font-size: 16px; margin: 10px 0;">{{ contrib_success_message }}</p>
+    {% endif %}
+
+    {% if hints or solutions %}
+    <div class="recommend-buttons" style="margin: 15px 0;">
+        {% if hints|length == 1 %}
+            <button onclick="window.location.href='/contrib/view/{{ hints[0].id }}'">Show Hint</button>
+        {% elif hints|length > 1 %}
+            <button type="button" onclick="var el = document.getElementById('hint-selector'); el.style.display = (el.style.display === 'none' ? 'block' : 'none');">Show Hint ({{ hints|length }} available)</button>
+        {% endif %}
+        {% if solutions|length == 1 %}
+            <button onclick="window.location.href='/contrib/view/{{ solutions[0].id }}'">Show Solution</button>
+        {% elif solutions|length > 1 %}
+            <button type="button" onclick="var el = document.getElementById('solution-selector'); el.style.display = (el.style.display === 'none' ? 'block' : 'none');">Show Solution ({{ solutions|length }} available)</button>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if hints|length > 1 %}
+    <div id="hint-selector" style="display: none; max-width: 700px; margin: 10px auto; background: #ffffff; padding: 15px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">
+        <h3 style="margin-top: 0;">Select a Hint</h3>
+        {% for h in hints %}
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee;">
+            <span><strong>{{ h.username }}</strong> &mdash; {{ h.rating_summary }}</span>
+            <button class="prominent-button" style="padding: 6px 14px; font-size: 14px;" onclick="window.location.href='/contrib/view/{{ h.id }}'">View Hint</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if solutions|length > 1 %}
+    <div id="solution-selector" style="display: none; max-width: 700px; margin: 10px auto; background: #ffffff; padding: 15px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">
+        <h3 style="margin-top: 0;">Select a Solution</h3>
+        {% for s in solutions %}
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee;">
+            <span><strong>{{ s.username }}</strong> &mdash; {{ s.rating_summary }}</span>
+            <button class="prominent-button" style="padding: 6px 14px; font-size: 14px;" onclick="window.location.href='/contrib/view/{{ s.id }}'">View Solution</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if active_hint %}
+    <div style="max-width: 750px; margin: 15px auto; background: #fffdf0; border: 1px solid #f0d98c; padding: 15px 20px; border-radius: 8px; text-align: left;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <strong>💡 Hint by {{ active_hint.username }}</strong>
+            <span style="font-size: 14px; color: #555;">{{ active_hint.rating_summary }}</span>
+        </div>
+        <div style="white-space: pre-wrap; margin-bottom: 12px;">{{ active_hint.content }}</div>
+        <form method="post" action="/contrib/rate/{{ active_hint.id }}" style="display: flex; align-items: center; gap: 6px;">
+            <span style="font-size: 14px;">Rate this hint:</span>
+            {% for star in [1, 2, 3, 4, 5] %}
+            <button type="submit" name="rating" value="{{ star }}" style="padding: 4px 10px; font-size: 14px; cursor: pointer; border-radius: 4px; border: 1px solid #ccc; background: {{ '#ffd700' if active_hint.user_rating == star else '#f8f9fa' }};">{{ star }} ★</button>
+            {% endfor %}
+        </form>
+    </div>
+    {% endif %}
+
+    {% if active_solution %}
+    <div style="max-width: 750px; margin: 15px auto; background: #f4fbf7; border: 1px solid #a3d9b1; padding: 15px 20px; border-radius: 8px; text-align: left;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <strong>📝 Solution by {{ active_solution.username }}</strong>
+            <span style="font-size: 14px; color: #555;">{{ active_solution.rating_summary }}</span>
+        </div>
+        <div style="white-space: pre-wrap; margin-bottom: 12px;">{{ active_solution.content }}</div>
+        <form method="post" action="/contrib/rate/{{ active_solution.id }}" style="display: flex; align-items: center; gap: 6px;">
+            <span style="font-size: 14px;">Rate this solution:</span>
+            {% for star in [1, 2, 3, 4, 5] %}
+            <button type="submit" name="rating" value="{{ star }}" style="padding: 4px 10px; font-size: 14px; cursor: pointer; border-radius: 4px; border: 1px solid #ccc; background: {{ '#ffd700' if active_solution.user_rating == star else '#f8f9fa' }};">{{ star }} ★</button>
+            {% endfor %}
+        </form>
+    </div>
+    {% endif %}
+
     {% if show_answer and allow_self_grade %}
+    {% if viewed_solution %}
+    <p style="text-align: center; color: #c0392b; font-weight: bold;">Note: You viewed a solution for this problem, so 0 points will be awarded.</p>
+    {% elif viewed_hint %}
+    <p style="text-align: center; color: #b7791f; font-weight: bold;">Note: You viewed a hint for this problem, so points are reduced (same as "I figured it out after seeing the answer").</p>
+    {% endif %}
     <div class="score-buttons">
         <button class="wrong" onclick="window.location.href='/award_points/0'">I got it wrong</button>
         <button class="figured" onclick="window.location.href='/award_points/1'">I figured it out after seeing the answer</button>
@@ -208,6 +288,8 @@
     </div>
     {% endif %}
     <div class="recommend-buttons" style="margin-top: 25px">
+        <button onclick="window.location.href='/contrib/add_hint/{{ my_id }}'">Add Hint</button>
+        <button onclick="window.location.href='/contrib/add_solution/{{ my_id }}'">Add Solution</button>
         <button onclick="window.location.href='/contrib/recommend_tags/{{ my_id }}'">Recommend Tags</button>
         <button onclick="window.location.href='/contrib/recommend_classification/{{ my_id }}'">Recommend Classification</button>
         <button onclick="window.location.href='/contrib/report_problem/{{ my_id }}'">Report Problem</button>

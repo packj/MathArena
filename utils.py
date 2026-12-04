@@ -1,6 +1,117 @@
 from flask import session, redirect, url_for, render_template_string
+import base64
+import os
 import random
+import re
 import sqlalchemy
+import zlib
+
+CONTRIBUTION_SCALING_FACTOR = 0.25
+
+
+def calculate_regular_points(question_number, level, problem_format, button_factor=2):
+    """Calculate regular points for a problem given its metadata and button_factor."""
+    level_factors = {"school": 1, "chapter": 2, "state": 3, "national": 4}
+    level_factor = level_factors.get((level or '').lower(), 1)
+
+    button_factors = {0: 0, 1: 1, 2: 1.5}
+    button_multiplier = button_factors.get(button_factor, 0)
+
+    target_factor = [8, 15, 10, 18, 14, 23, 16, 30]
+    fmt = (problem_format or '').lower()
+
+    if fmt == 'target' and 1 <= question_number <= len(target_factor):
+        return target_factor[question_number - 1] * level_factor * button_multiplier
+    elif fmt == 'team':
+        return (question_number * 3 + 10) * level_factor * button_multiplier
+    else:
+        return (question_number + 5) * level_factor * button_multiplier
+
+
+def ensure_contribution_tables(conn):
+    """Ensure problem_contributions and contribution_ratings tables exist."""
+    conn.execute(sqlalchemy.text('''
+        CREATE TABLE IF NOT EXISTS problem_contributions (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            problem_id INT NOT NULL,
+            username VARCHAR(255) NOT NULL,
+            contribution_type VARCHAR(20) NOT NULL,
+            content TEXT NOT NULL,
+            points_awarded INT NOT NULL DEFAULT 0,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_prob_type (problem_id, contribution_type)
+        )
+    '''))
+    conn.execute(sqlalchemy.text('''
+        CREATE TABLE IF NOT EXISTS contribution_ratings (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            contribution_id INT NOT NULL,
+            username VARCHAR(255) NOT NULL,
+            rating INT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            UNIQUE KEY unique_contrib_user (contribution_id, username)
+        )
+    '''))
+
+
+def _load_blacklisted_words():
+    """Load obfuscated blacklisted words from blacklist.dat."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'blacklist.dat')
+    try:
+        with open(path, 'r', encoding='ascii') as f:
+            xored = base64.b64decode(f.read().strip())
+        key = b'MathArenaFilterKey2026'
+        compressed = bytes(b ^ key[i % len(key)] for i, b in enumerate(xored))
+        raw = zlib.decompress(compressed).decode('utf-8')
+        return {w.strip() for w in raw.splitlines() if w.strip()}
+    except Exception as e:
+        print(f"Error loading blacklist.dat: {e}")
+        return set()
+
+
+_BLACKLISTED_WORDS = _load_blacklisted_words()
+
+_LEET_MAP = str.maketrans({
+    '@': 'a', '4': 'a',
+    '3': 'e',
+    '1': 'i', '!': 'i',
+    '0': 'o',
+    '$': 's', '5': 's',
+    '7': 't', '+': 't',
+})
+
+
+def _collapse_repeats(word):
+    """Collapse 3+ consecutive identical letters (e.g. fuuuuck -> fuck) and 2+ for checking."""
+    return re.sub(r'(.)\1{2,}', r'\1', word)
+
+
+def contains_inappropriate_language(text):
+    """Return True if text contains blacklisted/vulgar words."""
+    if not text:
+        return False
+
+    lowered = text.lower()
+
+    # Check raw alphanumeric word tokens
+    raw_words = re.findall(r"[a-z]+", lowered)
+    for w in raw_words:
+        if w in _BLACKLISTED_WORDS or _collapse_repeats(w) in _BLACKLISTED_WORDS:
+            return True
+
+    # Check tokens that may use leetspeak / symbol substitutions (e.g. f@ck, sh1t, a$$)
+    # Only consider tokens that contain at least one letter so pure math like "10/5" or "$40" is ignored.
+    mixed_tokens = re.findall(r"[a-z0-9@$!+]+", lowered)
+    for tok in mixed_tokens:
+        if not re.search(r"[a-z]", tok):
+            continue
+        norm = tok.translate(_LEET_MAP)
+        norm_alpha = re.sub(r"[^a-z]", "", norm)
+        if norm_alpha in _BLACKLISTED_WORDS or _collapse_repeats(norm_alpha) in _BLACKLISTED_WORDS:
+            return True
+
+    return False
 
 def login_required(f):
     def wrapper(*args, **kwargs):

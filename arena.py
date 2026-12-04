@@ -753,7 +753,9 @@ def arena_problem():
 
             auto_correct_message = None
             if session.pop('auto_correct', False):
-                auto_correct_message = "✓ Correct! Points awarded."
+                pts_val = session.pop('last_points_awarded', 0)
+                pts_display = int(pts_val) if float(pts_val).is_integer() else pts_val
+                auto_correct_message = f"✓ Correct! {pts_display} points awarded."
 
             incorrect_message = None
             if session.pop('incorrect', False):

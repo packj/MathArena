@@ -15,7 +15,11 @@ from admin_routes import admin_bp  # Import the Blueprint
 from arena import arena_bp, update_in_lobby_flag  # Import the Blueprint
 from contributions import contrib_bp
 from playlists import playlists_bp  # Import the playlists Blueprint
-from utils import login_required, fetch_problems_by_filter, get_all_filters, get_sorted_tag_set, check_answer_match, is_unambiguous_math_answer  # Import from utils
+from utils import (
+    login_required, fetch_problems_by_filter, get_all_filters, get_sorted_tag_set,
+    check_answer_match, is_unambiguous_math_answer, calculate_regular_points,
+    ensure_contribution_tables
+)  # Import from utils
 from badges import get_user_stats, evaluate_all_badges, ALL_BADGE_DEFINITIONS
 from db_aws import sql_db  # Import the SQLAlchemy engine
 import weekly_manager
@@ -553,6 +557,10 @@ def load_filter(username):
                 session['display_tags'] = False
                 session['points'] = 0
                 session['awarded_problems'] = []
+                session['viewed_hints'] = []
+                session['viewed_solutions'] = []
+                session['active_hint_id'] = None
+                session['active_solution_id'] = None
                 filter_clean = username[1:]  # Remove the leading underscore for display
                 session['filter_loaded_message'] = f"""Filter "{filter_clean}" was successfully loaded."""  # Add success message
                 if request.referrer and '/arena_setup' in request.referrer:
@@ -740,6 +748,10 @@ def launch_training():
     session['display_tags'] = False  # Hide tags
     session['points'] = 0  # Reset score to 0
     session['awarded_problems'] = []  # Reset awarded_problems to an empty set
+    session['viewed_hints'] = []
+    session['viewed_solutions'] = []
+    session['active_hint_id'] = None
+    session['active_solution_id'] = None
 
     return redirect(url_for('display_problem'))
 
@@ -825,7 +837,13 @@ def display_problem():
             # Check for auto_correct feedback message
             auto_correct_message = None
             if session.pop('auto_correct', False):
-                auto_correct_message = "✓ Correct! Points awarded."
+                pts_val = session.pop('last_points_awarded', 0)
+                pts_display = int(pts_val) if float(pts_val).is_integer() else pts_val
+                override = session.pop('auto_correct_message_override', None)
+                if override:
+                    auto_correct_message = override.format(points=pts_display)
+                else:
+                    auto_correct_message = f"✓ Correct! {pts_display} points awarded."
 
             # Check for incorrect feedback message
             incorrect_message = None
@@ -842,6 +860,59 @@ def display_problem():
 
             # Check for star notification
             star_notification = session.pop('star_notification', None)
+
+            contrib_success_message = session.pop('contrib_success_message', None)
+
+            # Fetch hints and solutions for this problem along with rating stats
+            ensure_contribution_tables(conn)
+            current_username = session.get('username')
+            contrib_rows = conn.execute(sqlalchemy.text('''
+                SELECT
+                    pc.id,
+                    pc.username,
+                    pc.contribution_type,
+                    pc.content,
+                    pc.created_at,
+                    AVG(cr.rating) AS avg_rating,
+                    COUNT(cr.id) AS rating_count,
+                    MAX(CASE WHEN cr.username = :current_user THEN cr.rating ELSE NULL END) AS user_rating
+                FROM problem_contributions pc
+                LEFT JOIN contribution_ratings cr ON cr.contribution_id = pc.id
+                WHERE pc.problem_id = :problem_id
+                GROUP BY pc.id, pc.username, pc.contribution_type, pc.content, pc.created_at
+                ORDER BY avg_rating DESC, rating_count DESC, pc.created_at ASC
+            '''), {'problem_id': my_id, 'current_user': current_username}).fetchall()
+
+            hints = []
+            solutions = []
+            for crow in contrib_rows:
+                avg_r = float(crow[5]) if crow[5] is not None else None
+                cnt_r = int(crow[6] or 0)
+                if cnt_r > 0 and avg_r is not None:
+                    rating_summary = f"{avg_r:.1f}/5 stars (based on {cnt_r} rating{'s' if cnt_r != 1 else ''})"
+                else:
+                    rating_summary = "No ratings yet"
+                item = {
+                    'id': crow[0],
+                    'username': crow[1],
+                    'type': crow[2],
+                    'content': crow[3],
+                    'avg_rating': avg_r,
+                    'rating_count': cnt_r,
+                    'user_rating': int(crow[7]) if crow[7] is not None else None,
+                    'rating_summary': rating_summary,
+                }
+                if crow[2] == 'hint':
+                    hints.append(item)
+                else:
+                    solutions.append(item)
+
+            viewed_hint = my_id in session.get('viewed_hints', [])
+            viewed_solution = my_id in session.get('viewed_solutions', [])
+            active_hint_id = session.get('active_hint_id') if viewed_hint else None
+            active_solution_id = session.get('active_solution_id') if viewed_solution else None
+            active_hint = next((h for h in hints if h['id'] == active_hint_id), None)
+            active_solution = next((s for s in solutions if s['id'] == active_solution_id), None)
 
             allow_self_grade = session.get('allow_self_grade', False)
 
@@ -869,7 +940,14 @@ def display_problem():
                 incorrect_message=incorrect_message,
                 allow_self_grade=allow_self_grade,
                 badge_notification=badge_notification,
-                star_notification=star_notification
+                star_notification=star_notification,
+                contrib_success_message=contrib_success_message,
+                hints=hints,
+                solutions=solutions,
+                active_hint=active_hint,
+                active_solution=active_solution,
+                viewed_hint=viewed_hint,
+                viewed_solution=viewed_solution
             )
 
     except Exception as e:
@@ -937,10 +1015,18 @@ def submit_answer():
             print(f"Error checking answer match: {e}")
 
     if matched:
-        # User is automatically verified correct! Award max points (button_factor = 2) on current problem
+        # User is automatically verified correct! Award points based on whether hint/solution was viewed.
         session['auto_correct'] = True
         session['show_answer'] = True
         session['allow_self_grade'] = False
+        viewed_solutions = session.get('viewed_solutions', [])
+        viewed_hints = session.get('viewed_hints', [])
+        if current_problem_id in viewed_solutions:
+            session['auto_correct_message_override'] = "✓ Correct! (0 points awarded because solution was viewed.)"
+            return award_points(button_factor=0, advance=False)
+        elif current_problem_id in viewed_hints:
+            session['auto_correct_message_override'] = "✓ Correct! {points} points awarded (reduced because hint was viewed)."
+            return award_points(button_factor=1, advance=False)
         return award_points(button_factor=2, advance=False)
 
     if is_unambiguous:
@@ -973,6 +1059,8 @@ def decrement_problem():
         session['show_answer'] = False
         session['allow_self_grade'] = False
         session['display_tags'] = False
+        session['active_hint_id'] = None
+        session['active_solution_id'] = None
     return redirect(request.referrer or url_for('arena.arena_problem'))
 
 @app.route('/increment_problem')
@@ -984,6 +1072,8 @@ def increment_problem():
         session['show_answer'] = False
         session['allow_self_grade'] = False
         session['display_tags'] = False
+        session['active_hint_id'] = None
+        session['active_solution_id'] = None
     return redirect(request.referrer or url_for('arena.arena_problem'))
 
 @app.route('/award_points/<int:button_factor>')
@@ -994,6 +1084,7 @@ def award_points_route(button_factor):
     return award_points(button_factor=button_factor, advance=True)
 
 def award_points(button_factor, advance=True):
+    session['last_points_awarded'] = 0
     problem_ids = session.get('problem_ids', [])
     problem_index = session.get('problem_index', 0)
     user_answer = session.get('user_answer', '').strip()
@@ -1003,6 +1094,14 @@ def award_points(button_factor, advance=True):
 
     if problem_ids:
         current_problem_id = problem_ids[problem_index]
+        # Enforce hint/solution point reduction regardless of how award_points was called
+        viewed_solutions = session.get('viewed_solutions', [])
+        viewed_hints = session.get('viewed_hints', [])
+        if current_problem_id in viewed_solutions:
+            button_factor = 0
+        elif current_problem_id in viewed_hints:
+            button_factor = min(button_factor, 1)
+
         awarded_problems = set(session.get('awarded_problems', []))  # Convert list back to a set
 
         if current_problem_id not in awarded_problems:
@@ -1057,26 +1156,11 @@ def award_points(button_factor, advance=True):
                         level = problem[1].lower()
                         format = problem[2].lower()
 
-                        # Compute level factor
-                        level_factors = {"school": 1, "chapter": 2, "state": 3, "national": 4}
-                        level_factor = level_factors.get(level, 1)
-
-                        # Compute button factor
-                        button_factors = {0: 0, 1: 1, 2: 1.5}
-                        button_multiplier = button_factors.get(button_factor, 0)
-
-                        target_factor = [8,15,10,18,14,23,16,30]
-
-                        # Calculate points
-                        if format == 'target':
-                            points_awarded = target_factor[question_number - 1] * level_factor * button_multiplier
-                        elif format == 'team':
-                            points_awarded = (question_number * 3 + 10) * level_factor * button_multiplier
-                        else: 
-                            #should be sprint
-                            points_awarded = (question_number + 5) * level_factor * button_multiplier
+                        # Calculate points using shared helper
+                        points_awarded = calculate_regular_points(question_number, level, format, button_factor)
 
                         # Update session points
+                        session['last_points_awarded'] = points_awarded
                         session['points'] = session.get('points', 0) + points_awarded
                         awarded_problems.add(current_problem_id)
                         session['awarded_problems'] = list(awarded_problems)  # Convert set back to a list for JSON serialization
@@ -1550,6 +1634,7 @@ def contributor_leaderboard():
         </div>
         <p>Points are awarded as follows:</p>
         <ul>
+            <li><strong>25% of problem points</strong> for contributed Hints &amp; Solutions</li>
             <li><strong>3 points</strong> for accepted Classification recommendations</li>
             <li><strong>5 points</strong> for accepted Tag recommendations</li>
             <li><strong>10 points</strong> for accepted Video link recommendations</li>

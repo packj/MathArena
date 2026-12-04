@@ -1,6 +1,14 @@
 from flask import Blueprint, render_template_string, request, redirect, url_for, session, render_template
 import sqlalchemy
-from utils import login_required, get_sorted_tag_set
+from utils import (
+    login_required,
+    get_sorted_tag_set,
+    award_contribution_points,
+    calculate_regular_points,
+    contains_inappropriate_language,
+    ensure_contribution_tables,
+    CONTRIBUTION_SCALING_FACTOR,
+)
 from db_aws import sql_db
 
 contrib_bp = Blueprint('contrib', __name__)  # Create a Blueprint 
@@ -225,3 +233,171 @@ def report_problem(problem_id):
         <br>
         <button onclick="window.location.href='/display_problem'">Cancel</button>
     ''')
+
+
+def _handle_add_contribution(problem_id, contrib_type):
+    """Shared handler for adding a user hint or solution to a problem."""
+    label = 'Hint' if contrib_type == 'hint' else 'Solution'
+    error_message = None
+    content = ''
+
+    try:
+        with sql_db.connect() as conn:
+            ensure_contribution_tables(conn)
+            problem = conn.execute(sqlalchemy.text('''
+                SELECT question_ref, question_number, level, format
+                FROM problems WHERE id = :id
+            '''), {'id': problem_id}).fetchone()
+
+            if not problem:
+                return "Problem not found."
+
+            Q_name = problem[0].replace('Questions/', '')
+            Q_url = url_for('serve_image', image_type='Questions', image_name=Q_name)
+            question_number, level, problem_format = problem[1], problem[2], problem[3]
+
+            regular_points = calculate_regular_points(question_number, level, problem_format, button_factor=2)
+            potential_points = round(regular_points * CONTRIBUTION_SCALING_FACTOR)
+
+            if request.method == 'POST':
+                content = request.form.get('content', '').strip()
+                if not content:
+                    error_message = f"Please enter a {contrib_type} before submitting."
+                elif contains_inappropriate_language(content):
+                    error_message = "Please edit this post to ensure the language is appropriate"
+                else:
+                    username = session.get('username')
+                    conn.execute(sqlalchemy.text('''
+                        INSERT INTO problem_contributions (problem_id, username, contribution_type, content, points_awarded)
+                        VALUES (:problem_id, :username, :contribution_type, :content, :points_awarded)
+                    '''), {
+                        'problem_id': problem_id,
+                        'username': username,
+                        'contribution_type': contrib_type,
+                        'content': content,
+                        'points_awarded': potential_points
+                    })
+                    conn.commit()
+                    award_contribution_points(sql_db, username, potential_points)
+                    session['contrib_success_message'] = (
+                        f"Thank you! Your {contrib_type} has been posted and you earned "
+                        f"{potential_points} contribution points."
+                    )
+                    return redirect(url_for('display_problem'))
+    except Exception as e:
+        print(f"Error saving {contrib_type}: {e}")
+        return f"An error occurred while submitting your {contrib_type}."
+
+    return render_template_string('''
+        <!doctype html>
+        <html>
+        <head>
+            <title>Add {{ label }}</title>
+            <style>
+                body { background-color: #dce6f1; font-family: Arial, sans-serif; margin: 20px; text-align: center; }
+                .container { max-width: 750px; margin: auto; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+                textarea { width: 95%; padding: 10px; font-size: 15px; border-radius: 5px; border: 1px solid #ccc; }
+                button, input[type="submit"] { padding: 10px 20px; font-size: 16px; border: none; border-radius: 5px; cursor: pointer; margin: 8px; }
+                .submit-btn { background-color: #2e7d32; color: white; }
+                .cancel-btn { background-color: #a2b9bc; color: #333; }
+                .error-msg { color: #c0392b; font-weight: bold; margin: 12px 0; }
+            </style>
+        </head>
+        <body>
+            <div class="container">
+                <h1>Add {{ label }}</h1>
+                <p>You will earn <strong>{{ potential_points }}</strong> contribution points when you post this {{ contrib_type }}.</p>
+                <img src="{{ Q_url }}" alt="Problem Image" style="max-width: 100%; margin-bottom: 15px;">
+                {% if error_message %}
+                <p class="error-msg">{{ error_message }}</p>
+                {% endif %}
+                <form method="post">
+                    <label for="content"><strong>Your {{ label }}:</strong></label><br><br>
+                    <textarea id="content" name="content" rows="8" required>{{ content }}</textarea><br><br>
+                    <input type="submit" class="submit-btn" value="Submit {{ label }}">
+                    <button type="button" class="cancel-btn" onclick="window.location.href='/display_problem'">Cancel</button>
+                </form>
+            </div>
+        </body>
+        </html>
+    ''', label=label, contrib_type=contrib_type, Q_url=Q_url, potential_points=potential_points,
+        error_message=error_message, content=content)
+
+
+@contrib_bp.route('/add_hint/<int:problem_id>', methods=['GET', 'POST'])
+@login_required
+def add_hint(problem_id):
+    return _handle_add_contribution(problem_id, 'hint')
+
+
+@contrib_bp.route('/add_solution/<int:problem_id>', methods=['GET', 'POST'])
+@login_required
+def add_solution(problem_id):
+    return _handle_add_contribution(problem_id, 'solution')
+
+
+@contrib_bp.route('/view/<int:contribution_id>', methods=['GET', 'POST'])
+@login_required
+def view_contribution(contribution_id):
+    try:
+        with sql_db.connect() as conn:
+            ensure_contribution_tables(conn)
+            row = conn.execute(sqlalchemy.text('''
+                SELECT id, problem_id, contribution_type
+                FROM problem_contributions
+                WHERE id = :id
+            '''), {'id': contribution_id}).fetchone()
+
+            if not row:
+                return "Contribution not found.", 404
+
+            contrib_id, problem_id, contrib_type = row[0], row[1], row[2]
+            if contrib_type == 'hint':
+                viewed = list(session.get('viewed_hints', []))
+                if problem_id not in viewed:
+                    viewed.append(problem_id)
+                session['viewed_hints'] = viewed
+                session['active_hint_id'] = contrib_id
+            else:
+                viewed = list(session.get('viewed_solutions', []))
+                if problem_id not in viewed:
+                    viewed.append(problem_id)
+                session['viewed_solutions'] = viewed
+                session['active_solution_id'] = contrib_id
+    except Exception as e:
+        print(f"Error viewing contribution: {e}")
+        return "An error occurred while loading the contribution."
+
+    return redirect(url_for('display_problem'))
+
+
+@contrib_bp.route('/rate/<int:contribution_id>', methods=['POST'])
+@login_required
+def rate_contribution(contribution_id):
+    rating = request.form.get('rating', type=int)
+    if rating not in (1, 2, 3, 4, 5):
+        return redirect(url_for('display_problem'))
+
+    username = session.get('username')
+    try:
+        with sql_db.connect() as conn:
+            ensure_contribution_tables(conn)
+            exists = conn.execute(sqlalchemy.text('''
+                SELECT id FROM problem_contributions WHERE id = :id
+            '''), {'id': contribution_id}).fetchone()
+            if exists:
+                conn.execute(sqlalchemy.text('''
+                    INSERT INTO contribution_ratings (contribution_id, username, rating)
+                    VALUES (:contribution_id, :username, :rating)
+                    ON DUPLICATE KEY UPDATE rating = :rating
+                '''), {
+                    'contribution_id': contribution_id,
+                    'username': username,
+                    'rating': rating
+                })
+                conn.commit()
+                session['contrib_success_message'] = f"Thank you for rating ({rating}/5 stars)!"
+    except Exception as e:
+        print(f"Error rating contribution: {e}")
+
+    return redirect(url_for('display_problem'))

@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template_string, render_template, request, redirect, url_for, session
 import sqlalchemy
-from utils import login_required, award_contribution_points, fetch_problems_by_filter
+from utils import login_required, award_contribution_points, fetch_problems_by_filter, ensure_contribution_tables
 admin_bp = Blueprint('admin', __name__)
 from db_aws import sql_db
 
@@ -712,6 +712,7 @@ def list_users():
                     <th>School</th>
                     <th>Email</th>
                     <th>Approved</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -725,6 +726,16 @@ def list_users():
                     <td>{{ user['school'] }}</td>
                     <td>{{ user['email'] }}</td>
                     <td>{{ 'Yes' if user['approved'] else 'No' }}</td>
+                    <td>
+                        {% if user['username'] != 'admin' %}
+                        <form method="post" action="/admin/delete_user/{{ user['username'] }}" style="display:inline;"
+                              onsubmit="return confirm('Delete user {{ user['username'] }} and all their contributions?');">
+                            <button type="submit" style="background-color: #c0392b; color: white; border: none; padding: 4px 10px; cursor: pointer; border-radius: 3px;">Delete Account</button>
+                        </form>
+                        {% else %}
+                        <em>Admin</em>
+                        {% endif %}
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -1494,3 +1505,204 @@ def grant_points():
         return "An error occurred while granting points.", 500
 
     return redirect(url_for('admin.admin_landing'))
+
+
+@admin_bp.route('/manage_contributions', methods=['GET'])
+@login_required
+def manage_contributions():
+    """List all user-contributed hints and solutions for admin moderation."""
+    if session.get('username') != 'admin':
+        return redirect(url_for('login'))
+
+    contributions = []
+    try:
+        with sql_db.connect() as conn:
+            ensure_contribution_tables(conn)
+            rows = conn.execute(sqlalchemy.text('''
+                SELECT
+                    pc.id,
+                    pc.problem_id,
+                    pc.username,
+                    pc.contribution_type,
+                    pc.content,
+                    pc.points_awarded,
+                    pc.created_at,
+                    p.year,
+                    p.level,
+                    p.format,
+                    p.question_number,
+                    AVG(cr.rating) AS avg_rating,
+                    COUNT(cr.id) AS rating_count
+                FROM problem_contributions pc
+                LEFT JOIN problems p ON p.id = pc.problem_id
+                LEFT JOIN contribution_ratings cr ON cr.contribution_id = pc.id
+                GROUP BY pc.id, pc.problem_id, pc.username, pc.contribution_type, pc.content,
+                         pc.points_awarded, pc.created_at, p.year, p.level, p.format, p.question_number
+                ORDER BY pc.created_at DESC
+            ''')).fetchall()
+
+            for r in rows:
+                avg_r = float(r[11]) if r[11] is not None else None
+                cnt_r = int(r[12] or 0)
+                rating_str = f"{avg_r:.1f}/5 ({cnt_r})" if cnt_r > 0 and avg_r is not None else "No ratings"
+                contributions.append({
+                    'id': r[0],
+                    'problem_id': r[1],
+                    'username': r[2],
+                    'type': r[3],
+                    'content': r[4],
+                    'points_awarded': r[5],
+                    'created_at': r[6],
+                    'problem_label': f"{r[7]} {r[8]} {r[9]} #{r[10]}" if r[7] else f"Problem #{r[1]}",
+                    'rating': rating_str,
+                })
+    except Exception as e:
+        print(f"Error fetching contributions: {e}")
+        return "An error occurred while fetching contributions.", 500
+
+    return render_template_string('''
+        <!doctype html>
+        <html>
+        <head><title>Manage Hints &amp; Solutions</title></head>
+        <body style="font-family: Arial, sans-serif; margin: 20px;">
+            <h1>Manage Hints &amp; Solutions</h1>
+            <button onclick="window.location.href='/admin/admin_landing'">Back to Admin Landing</button>
+            <br><br>
+            {% if not contributions %}
+            <p>No hints or solutions have been contributed yet.</p>
+            {% else %}
+            <table border="1" style="border-collapse: collapse; width: 100%;">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Problem</th>
+                        <th>Contributor</th>
+                        <th>Type</th>
+                        <th>Content</th>
+                        <th>Rating</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in contributions %}
+                    <tr>
+                        <td>{{ c['id'] }}</td>
+                        <td>{{ c['problem_label'] }} (ID {{ c['problem_id'] }})</td>
+                        <td>{{ c['username'] }}</td>
+                        <td>{{ c['type'].capitalize() }}</td>
+                        <td style="white-space: pre-wrap; max-width: 450px;">{{ c['content'] }}</td>
+                        <td>{{ c['rating'] }}</td>
+                        <td>{{ c['created_at'] }}</td>
+                        <td>
+                            <form method="post" action="/admin/delete_contribution/{{ c['id'] }}" style="display:inline;"
+                                  onsubmit="return confirm('Remove this contribution?');">
+                                <button type="submit" style="background-color: #e67e22; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">Remove Contribution</button>
+                            </form>
+                            {% if c['username'] != 'admin' %}
+                            <form method="post" action="/admin/delete_user/{{ c['username'] }}" style="display:inline; margin-left: 4px;"
+                                  onsubmit="return confirm('Delete account {{ c['username'] }} and all their contributions?');">
+                                <button type="submit" style="background-color: #c0392b; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">Delete Account</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+        </body>
+        </html>
+    ''', contributions=contributions)
+
+
+@admin_bp.route('/delete_contribution/<int:contribution_id>', methods=['POST'])
+@login_required
+def delete_contribution(contribution_id):
+    """Remove a hint or solution contribution and deduct any awarded contribution points."""
+    if session.get('username') != 'admin':
+        return redirect(url_for('login'))
+
+    try:
+        with sql_db.connect() as conn:
+            ensure_contribution_tables(conn)
+            row = conn.execute(sqlalchemy.text('''
+                SELECT username, points_awarded FROM problem_contributions WHERE id = :id
+            '''), {'id': contribution_id}).fetchone()
+
+            if row:
+                contributor, pts = row[0], int(row[1] or 0)
+                conn.execute(sqlalchemy.text('''
+                    DELETE FROM contribution_ratings WHERE contribution_id = :id
+                '''), {'id': contribution_id})
+                conn.execute(sqlalchemy.text('''
+                    DELETE FROM problem_contributions WHERE id = :id
+                '''), {'id': contribution_id})
+                if pts > 0:
+                    conn.execute(sqlalchemy.text('''
+                        UPDATE contribution_points
+                        SET points = GREATEST(0, points - :pts)
+                        WHERE username = :username
+                    '''), {'pts': pts, 'username': contributor})
+                conn.commit()
+    except Exception as e:
+        print(f"Error deleting contribution {contribution_id}: {e}")
+        return "An error occurred while deleting the contribution.", 500
+
+    return redirect(url_for('admin.manage_contributions'))
+
+
+@admin_bp.route('/delete_user/<username>', methods=['POST'])
+@login_required
+def delete_user(username):
+    """Delete a user account and their associated contributions/data."""
+    if session.get('username') != 'admin':
+        return redirect(url_for('login'))
+
+    if not username or username == 'admin':
+        return "Cannot delete admin account.", 400
+
+    try:
+        with sql_db.connect() as conn:
+            ensure_contribution_tables(conn)
+            # Delete ratings on contributions made by this user, then the contributions themselves
+            conn.execute(sqlalchemy.text('''
+                DELETE FROM contribution_ratings
+                WHERE contribution_id IN (
+                    SELECT id FROM problem_contributions WHERE username = :username
+                )
+            '''), {'username': username})
+            conn.execute(sqlalchemy.text('''
+                DELETE FROM contribution_ratings WHERE username = :username
+            '''), {'username': username})
+            conn.execute(sqlalchemy.text('''
+                DELETE FROM problem_contributions WHERE username = :username
+            '''), {'username': username})
+
+            # Clean up user data across user-keyed tables
+            for tbl in (
+                'contribution_points',
+                'leaderboard',
+                'weekly_leaderboard',
+                'scoreboard',
+                'user_fidelity',
+                'filters',
+                'users',
+            ):
+                try:
+                    conn.execute(sqlalchemy.text(f'DELETE FROM {tbl} WHERE username = :username'), {'username': username})
+                except Exception as te:
+                    print(f"Note: cleanup of {tbl} for {username}: {te}")
+
+            if username.isalnum():
+                try:
+                    conn.execute(sqlalchemy.text(f'DROP TABLE IF EXISTS results_{username}'))
+                except Exception as de:
+                    print(f"Note: dropping results_{username}: {de}")
+
+            conn.commit()
+    except Exception as e:
+        print(f"Error deleting user {username}: {e}")
+        return "An error occurred while deleting the user.", 500
+
+    return redirect(request.referrer or url_for('admin.list_users'))

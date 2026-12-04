@@ -446,6 +446,29 @@ def create_all_tables(sql_db: sqlalchemy.engine.base.Engine):
                     UNIQUE KEY unique_room_prob_solver (room_id, problem_id, username)
                 )
             '''))
+            conn.execute(sqlalchemy.text('''
+                CREATE TABLE IF NOT EXISTS problem_contributions (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    problem_id INT NOT NULL,
+                    username VARCHAR(255) NOT NULL,
+                    contribution_type VARCHAR(20) NOT NULL,
+                    content TEXT NOT NULL,
+                    points_awarded INT NOT NULL DEFAULT 0,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    INDEX idx_prob_type (problem_id, contribution_type)
+                )
+            '''))
+            conn.execute(sqlalchemy.text('''
+                CREATE TABLE IF NOT EXISTS contribution_ratings (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    contribution_id INT NOT NULL,
+                    username VARCHAR(255) NOT NULL,
+                    rating INT NOT NULL,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    UNIQUE KEY unique_contrib_user (contribution_id, username)
+                )
+            '''))
             conn.commit()
         # print("Contribution points table ensured in the database.") # Removed redundant print
     except Exception as e:
