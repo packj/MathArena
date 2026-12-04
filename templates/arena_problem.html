@@ -71,6 +71,7 @@
         <span id="demo-status-msg" style="font-size: 12px; color: #27ae60; display: none; margin-top: 4px;"></span>
     </div>
     {% endif %}
+    {% if mode != 'collaborative' %}
     {% if show_answer and allow_self_grade %}
     <div class="score-buttons" style="text-align: center;">
         <button class="wrong" onclick="window.location.href='/award_points/0'">I got it wrong</button>
@@ -94,6 +95,7 @@
         }
     </script>
     {% endif %}
+    {% endif %}
     {% if show_answer and not allow_self_grade %}
     <div style="text-align: center; margin: 15px 0;">
         <button id="press-enter-next" class="prominent-button" onclick="window.location.href='/increment_problem'" style="background-color: #2e7d32; color: white; padding: 12px 24px; font-weight: bold;">Next Problem (Press Enter ↵)</button>
@@ -111,6 +113,34 @@
         <button id="prev-problem" onclick="window.location.href='/decrement_problem'">Previous Problem</button>
         <button id="next-problem" onclick="window.location.href='/increment_problem'">Next Problem</button>
     </div>
+
+    {% if mode == 'collaborative' %}
+    <div id="collaborative-panel" style="max-width: 1100px; margin: 25px auto; padding: 15px 20px; background: #ffffff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.12);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <h3 style="margin: 0; color: #2c3e50;">Team Collaborative Workspace</h3>
+            <span id="collab-host-label" style="font-size: 13px; color: #555;"></span>
+        </div>
+        <p id="collab-error-msg" style="color: #c0392b; font-weight: bold; display: none; margin: 6px 0;"></p>
+        <div style="overflow-x: auto;">
+            <table id="collab-table" style="width: 100%; border-collapse: collapse; font-size: 14px;">
+                <thead>
+                    <tr style="background-color: #f2f4f7; text-align: left;">
+                        <th style="padding: 8px; border: 1px solid #ddd; width: 28px; text-align: center;" title="Currently displayed problem"></th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">Problem</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">Assigned User</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">User1 Answer</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">Double Check User</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">User2 Answer</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">Final Answer</th>
+                    </tr>
+                </thead>
+                <tbody id="collab-table-body">
+                    <tr><td colspan="7" style="text-align: center; padding: 12px;">Loading team workspace...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
 
     {% if live_scoreboard %}
     <div class="live-scoreboard-container" style="max-width: 550px; margin: 35px auto 30px auto; padding: 15px 20px; background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-top: 4px solid {{ room_color }};">
@@ -227,6 +257,183 @@
                 .catch(err => console.error('Error fetching live scores:', err));
         }
         setInterval(updateLiveScoreboard, 2500);
+        {% endif %}
+
+        {% if mode == 'collaborative' %}
+        function escHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function showCollabError(msg) {
+            const el = document.getElementById('collab-error-msg');
+            if (!el) return;
+            el.textContent = msg;
+            el.style.display = 'block';
+            setTimeout(() => { el.style.display = 'none'; }, 3000);
+        }
+
+        function collabAction(problemId, action, answer) {
+            fetch('/arena/collaborative_action', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    room_id: {{ room_id }},
+                    problem_id: problemId,
+                    action: action,
+                    answer: answer || ''
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (!data.success && data.error) {
+                    showCollabError(data.error);
+                }
+                fetchCollaborativeState();
+            })
+            .catch(err => console.error('Collaborative action error:', err));
+        }
+
+        function saveCollabAnswer(problemId, action, inputId) {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            collabAction(problemId, action, inp.value);
+        }
+
+        function useSuggestedAnswer(problemId, inputId, btn) {
+            const ans = btn.getAttribute('data-answer') || '';
+            const inp = document.getElementById(inputId);
+            if (inp) inp.value = ans;
+            collabAction(problemId, 'submit_final_answer', ans);
+        }
+
+        function renderSavedIndicator(ans) {
+            if (!ans || !ans.trim()) return '';
+            return `<div style="font-size: 12px; color: #27ae60; font-weight: bold; margin-top: 3px;">Saved: ${escHtml(ans)}</div>`;
+        }
+
+        function fetchCollaborativeState() {
+            fetch('/arena/collaborative_state/{{ room_id }}')
+                .then(r => r.json())
+                .then(data => {
+                    if (!data || !data.rows) return;
+                    const hostLabel = document.getElementById('collab-host-label');
+                    if (hostLabel) {
+                        hostLabel.innerHTML = 'Host: <strong>' + escHtml(data.host_username) + '</strong>' + (data.is_host ? ' (You)' : '');
+                    }
+
+                    // Preserve focus/value if user is typing in a table input
+                    const activeEl = document.activeElement;
+                    let focusedId = null;
+                    let focusedVal = null;
+                    if (activeEl && activeEl.dataset && activeEl.dataset.collabInput === '1') {
+                        focusedId = activeEl.id;
+                        focusedVal = activeEl.value;
+                    }
+
+                    const tbody = document.getElementById('collab-table-body');
+                    if (!tbody) return;
+                    const curUser = data.current_user;
+                    const currentProblemId = {{ my_id | tojson }};
+                    let html = '';
+
+                    data.rows.forEach(row => {
+                        const rowBg = row.highlight_blue ? 'background-color: #d6eaf8;' : '';
+                        const isCurrent = Number(row.problem_id) === Number(currentProblemId);
+                        const currentIndicator = isCurrent
+                            ? '<span style="color: #2980b9; font-weight: bold; font-size: 18px;" title="Currently displayed problem">*</span>'
+                            : '';
+
+                        // Assigned User cell
+                        let assignedHtml = '';
+                        if (!row.assigned_user) {
+                            assignedHtml = `<button type="button" onclick="collabAction(${row.problem_id}, 'reserve_assigned')" style="padding: 4px 10px; cursor: pointer;">Reserve</button>`;
+                        } else if (row.assigned_user === curUser) {
+                            assignedHtml = `<strong>${escHtml(row.assigned_user)}</strong> <button type="button" onclick="collabAction(${row.problem_id}, 'unvolunteer_assigned')" style="padding: 2px 7px; font-size: 12px; margin-left: 4px; cursor: pointer;">Unvolunteer</button>`;
+                        } else {
+                            assignedHtml = `<strong>${escHtml(row.assigned_user)}</strong>`;
+                        }
+
+                        // User1 Answer cell
+                        let u1Html = '';
+                        if (row.assigned_user === curUser) {
+                            const inpId = `u1-inp-${row.problem_id}`;
+                            const val = (focusedId === inpId) ? focusedVal : row.user1_answer;
+                            u1Html = `<input id="${inpId}" data-collab-input="1" type="text" value="${escHtml(val)}" style="width: 90px; padding: 3px;" onkeydown="if(event.key==='Enter'){event.preventDefault();saveCollabAnswer(${row.problem_id},'submit_user1_answer','${inpId}');}"> <button type="button" onclick="saveCollabAnswer(${row.problem_id}, 'submit_user1_answer', '${inpId}')" style="padding: 3px 8px; cursor: pointer;">Save</button>${renderSavedIndicator(row.user1_answer)}`;
+                        } else {
+                            u1Html = escHtml(row.user1_answer);
+                        }
+
+                        // Double Check User cell
+                        let dcHtml = '';
+                        if (!row.double_check_user) {
+                            if (!(row.user1_answer && row.user1_answer.trim())) {
+                                dcHtml = `<span style="color: #888; font-size: 12px;">Waiting for User1 answer</span>`;
+                            } else if (row.assigned_user !== curUser) {
+                                dcHtml = `<button type="button" onclick="collabAction(${row.problem_id}, 'reserve_double_check')" style="padding: 4px 10px; cursor: pointer;">Reserve</button>`;
+                            } else {
+                                dcHtml = `<span style="color: #888; font-size: 12px;">Waiting for teammate</span>`;
+                            }
+                        } else if (row.double_check_user === curUser) {
+                            dcHtml = `<strong>${escHtml(row.double_check_user)}</strong> <button type="button" onclick="collabAction(${row.problem_id}, 'unvolunteer_double_check')" style="padding: 2px 7px; font-size: 12px; margin-left: 4px; cursor: pointer;">Unvolunteer</button>`;
+                        } else {
+                            dcHtml = `<strong>${escHtml(row.double_check_user)}</strong>`;
+                        }
+
+                        // User2 Answer cell
+                        let u2Html = '';
+                        if (row.double_check_user === curUser) {
+                            const inpId = `u2-inp-${row.problem_id}`;
+                            const val = (focusedId === inpId) ? focusedVal : row.user2_answer;
+                            u2Html = `<input id="${inpId}" data-collab-input="1" type="text" value="${escHtml(val)}" style="width: 90px; padding: 3px;" onkeydown="if(event.key==='Enter'){event.preventDefault();saveCollabAnswer(${row.problem_id},'submit_user2_answer','${inpId}');}"> <button type="button" onclick="saveCollabAnswer(${row.problem_id}, 'submit_user2_answer', '${inpId}')" style="padding: 3px 8px; cursor: pointer;">Save</button>${renderSavedIndicator(row.user2_answer)}`;
+                        } else {
+                            u2Html = escHtml(row.user2_answer);
+                        }
+
+                        // Final Answer cell (host only)
+                        let finalHtml = '';
+                        if (data.is_host) {
+                            const inpId = `final-inp-${row.problem_id}`;
+                            const val = (focusedId === inpId) ? focusedVal : row.final_answer;
+                            let copyBtns = '';
+                            if (row.user1_answer && row.user1_answer.trim()) {
+                                copyBtns += `<button type="button" data-answer="${escHtml(row.user1_answer)}" onclick="useSuggestedAnswer(${row.problem_id}, '${inpId}', this)" style="padding: 2px 6px; font-size: 11px; cursor: pointer;" title="Copy &amp; save User1 answer">Use User1</button>`;
+                            }
+                            if (row.user2_answer && row.user2_answer.trim()) {
+                                copyBtns += `<button type="button" data-answer="${escHtml(row.user2_answer)}" onclick="useSuggestedAnswer(${row.problem_id}, '${inpId}', this)" style="padding: 2px 6px; font-size: 11px; cursor: pointer;" title="Copy &amp; save User2 answer">Use User2</button>`;
+                            }
+                            const copyRow = copyBtns ? `<div style="margin-top: 4px; display: flex; gap: 4px; flex-wrap: wrap;">${copyBtns}</div>` : '';
+                            finalHtml = `<input id="${inpId}" data-collab-input="1" type="text" value="${escHtml(val)}" style="width: 90px; padding: 3px;" onkeydown="if(event.key==='Enter'){event.preventDefault();saveCollabAnswer(${row.problem_id},'submit_final_answer','${inpId}');}"> <button type="button" onclick="saveCollabAnswer(${row.problem_id}, 'submit_final_answer', '${inpId}')" style="padding: 3px 8px; cursor: pointer;">Save</button>${renderSavedIndicator(row.final_answer)}${copyRow}`;
+                        } else {
+                            finalHtml = `<strong>${escHtml(row.final_answer)}</strong>`;
+                        }
+
+                        html += `<tr style="border-bottom: 1px solid #ddd; ${rowBg}">
+                            <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">${currentIndicator}</td>
+                            <td style="padding: 8px; border: 1px solid #ddd;"><a href="/arena/jump_to_problem/${row.problem_index}" style="color: #1a5276; text-decoration: underline;">${escHtml(row.description)}</a></td>
+                            <td style="padding: 8px; border: 1px solid #ddd;">${assignedHtml}</td>
+                            <td style="padding: 8px; border: 1px solid #ddd;">${u1Html}</td>
+                            <td style="padding: 8px; border: 1px solid #ddd;">${dcHtml}</td>
+                            <td style="padding: 8px; border: 1px solid #ddd;">${u2Html}</td>
+                            <td style="padding: 8px; border: 1px solid #ddd;">${finalHtml}</td>
+                        </tr>`;
+                    });
+
+                    tbody.innerHTML = html;
+
+                    if (focusedId) {
+                        const restored = document.getElementById(focusedId);
+                        if (restored) {
+                            restored.focus();
+                            const len = restored.value.length;
+                            restored.setSelectionRange(len, len);
+                        }
+                    }
+                })
+                .catch(err => console.error('Error polling collaborative state:', err));
+        }
+
+        fetchCollaborativeState();
+        setInterval(fetchCollaborativeState, 2000);
         {% endif %}
     </script>
 </body>

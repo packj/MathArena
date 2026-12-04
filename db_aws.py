@@ -469,6 +469,21 @@ def create_all_tables(sql_db: sqlalchemy.engine.base.Engine):
                     UNIQUE KEY unique_contrib_user (contribution_id, username)
                 )
             '''))
+            conn.execute(sqlalchemy.text('''
+                CREATE TABLE IF NOT EXISTS room_collaborative_state (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    room_id INT NOT NULL,
+                    problem_id INT NOT NULL,
+                    problem_index INT NOT NULL,
+                    assigned_user VARCHAR(255) DEFAULT NULL,
+                    user1_answer TEXT DEFAULT NULL,
+                    double_check_user VARCHAR(255) DEFAULT NULL,
+                    user2_answer TEXT DEFAULT NULL,
+                    final_answer TEXT DEFAULT NULL,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    UNIQUE KEY unique_room_prob (room_id, problem_id)
+                )
+            '''))
             conn.commit()
         # print("Contribution points table ensured in the database.") # Removed redundant print
     except Exception as e:

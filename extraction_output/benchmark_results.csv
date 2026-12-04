@@ -1,0 +1,51 @@
+problem_id,year,format,level,question_number,answer_ref,true_answer,extracted_answer,confidence,matched,notes
+2721,2021,sprint,state,6,Answers/Answer_2021_state_sprint_6.png,11,11,high,True,stripped unit feet
+1688,2012,sprint,state,18,Answers/Answer_2012_state_sprint_18.png,98751,98751,high,True,"clean integer, removed comma"
+2801,2023,sprint,chapter,24,Answers/Answer_2023_chapter_sprint_24.png,23,23,high,True,clean integer
+2838,2023,sprint,state,30,Answers/Answer_2023_state_sprint_30.png,100/21,100/21,high,True,clean fraction
+2507,2017,sprint,chapter,17,Answers/Answer_2017_chapter_sprint_17.png,25,25,high,True,stripped unit percent
+564,2004,sprint,national,10,Answers/Answer_2004_national_sprint_10.png,7/15,7/15,high,True,simplified fraction
+313,2002,sprint,school,4,Answers/Answer_2002_school_sprint_4.png,300,300,high,True,stripped unit cents
+2555,2017,sprint,national,6,Answers/Answer_2017_national_sprint_6.png,672,672,high,True,stripped unit terms
+1952,2014,sprint,chapter,9,Answers/Answer_2014_chapter_sprint_9.png,12,12,high,True,clean integer
+1535,2011,sprint,state,17,Answers/Answer_2011_state_sprint_17.png,1/3,1/3,high,True,fraction answer
+1282,2009,target,state,6,Answers/Answer_2009_state_target_6.png,144,144,high,True,stripped unit coin
+2940,2024,sprint,school,9,Answers/Answer_2024_school_sprint_9.png,79,79,high,True,clean integer
+2569,2017,sprint,state,19,Answers/Answer_2017_state_sprint_19.png,15/2,15/2,high,True,simplified fraction
+1925,2014,sprint,chapter,11,Answers/Answer_2014_chapter_sprint_11.png,15,15,high,True,stripped unit lines
+1151,2008,target,chapter,5,Answers/Answer_2008_chapter_target_5.png,24,24,high,True,clean integer
+1583,2011,target,state,3,Answers/Answer_2011_state_target_3.png,20,20,high,True,stripped unit %
+1314,2010,sprint,chapter,9,Answers/Answer_2010_chapter_sprint_9.png,738,738,high,True,clean integer
+239,2002,sprint,chapter,19,Answers/Answer_2002_chapter_sprint_19.png,132,132,high,True,stripped unit ways
+1464,2011,sprint,chapter,7,Answers/Answer_2011_chapter_sprint_7.png,42,42,high,True,clean integer
+694,2005,sprint,national,25,Answers/Answer_2005_national_sprint_25.png,69,69,high,True,clean integer
+2329,2016,sprint,chapter,3,Answers/Answer_2016_chapter_sprint_3.png,1,1,high,True,clean integer
+2814,2023,sprint,chapter,9,Answers/Answer_2023_chapter_sprint_9.png,-1,-1,high,True,clean negative integer
+33,2000,sprint,school,11,Answers/Answer_2000_school_sprint_11.png,5000,5000,high,True,stripped unit codes
+2747,2022,sprint,chapter,3,Answers/Answer_2022_chapter_sprint_3.png,7,7,high,True,clean integer
+625,2004,target,chapter,3,Answers/Answer_2004_chapter_target_3.png,85184,85184,high,True,"clean integer, removed comma"
+2656,2018,sprint,chapter,29,Answers/Answer_2018_chapter_sprint_29.png,12/35,12/35,high,True,simplified fraction
+1274,2009,target,school,6,Answers/Answer_2009_school_target_6.png,7,7,high,True,"clean integer answer, question number 6"
+2713,2021,sprint,state,26,Answers/Answer_2021_state_sprint_26.png,123,123,high,True,clean integer
+1805,2013,sprint,school,13,Answers/Answer_2013_school_sprint_13.png,8,8,high,True,stripped unit ways
+806,2006,sprint,chapter,16,Answers/Answer_2006_chapter_sprint_16.png,2,2,high,True,clean integer with unit 'ways' stripped
+1195,2009,sprint,chapter,4,Answers/Answer_2009_chapter_sprint_4.png,14 minutes,14,high,False,stripped unit minutes
+2782,2022,sprint,state,7,Answers/Answer_2022_state_sprint_7.png,6/11,6/11,high,True,simplified fraction
+1988,2014,sprint,school,14,Answers/Answer_2014_school_sprint_14.png,192 1/3,192 1/3,high,True,mixed number
+582,2004,sprint,national,27,Answers/Answer_2004_national_sprint_27.png,64,64,high,True,clean integer answer
+1023,2007,target,state,5,Answers/Answer_2007_state_target_5.png,CBAD,CBAD,high,True,non-numeric string answer
+2919,2024,sprint,school,17,Answers/Answer_2024_school_sprint_17.png,34,34,high,True,stripped unit years
+138,2001,sprint,national,30,Answers/Answer_2001_national_sprint_30.png,90,90,high,True,stripped unit cents
+379,2002,target,state,7,Answers/Answer_2002_state_target_7.png,46,46,high,True,stripped unit percent
+275,2002,sprint,national,24,Answers/Answer_2002_national_sprint_24.png,2/5,2/5,high,True,simplified fraction
+2121,2015,sprint,chapter,15,Answers/Answer_2015_chapter_sprint_15.png,5/12,5/12,high,True,simplified fraction
+1117,2008,sprint,state,1,Answers/Answer_2008_state_sprint_1.png,4,4,high,True,stripped unit cans
+2760,2022,sprint,state,14,Answers/Answer_2022_state_sprint_14.png,86%,86%,high,True,stripped problem number 14
+2016,2014,sprint,state,12,Answers/Answer_2014_state_sprint_12.png,5 1/2,11/2,high,False,converted mixed number to improper fraction
+2559,2017,sprint,state,1,Answers/Answer_2017_state_sprint_1.png,64,64,high,True,stripped unit inches
+1790,2013,sprint,national,27,Answers/Answer_2013_national_sprint_27.png,3,3,high,True,"clean integer, problem number 27"
+1556,2011,sprint,state,9,Answers/Answer_2011_state_sprint_9.png,30,30,high,True,stripped unit mp
+800,2006,sprint,chapter,10,Answers/Answer_2006_chapter_sprint_10.png,11,11,high,True,stripped unit pounds
+1847,2013,sprint,state,24,Answers/Answer_2013_state_sprint_24.png,1/21,1/21,high,True,clean fraction
+991,2007,sprint,state,26,Answers/Answer_2007_state_sprint_26.png,2/5,2/5,high,True,fraction
+2724,2021,sprint,state,9,Answers/Answer_2021_state_sprint_9.png,40,40,high,True,stripped unit in^2

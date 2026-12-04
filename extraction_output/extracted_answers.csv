@@ -1,0 +1,1622 @@
+problem_id,year,format,level,question_number,answer_ref,extracted_answer,confidence,is_unambiguous,notes
+7,2000,sprint,chapter,15,Answers/Answer_2000_chapter_sprint_15.png,5*pi/3,high,False,stripped unit centimeters
+11,2000,sprint,chapter,19,Answers/Answer_2000_chapter_sprint_19.png,180,high,True,stripped unit dollars
+16,2000,sprint,chapter,23,Answers/Answer_2000_chapter_sprint_23.png,78,high,True,clean integer
+17,2000,sprint,chapter,24,Answers/Answer_2000_chapter_sprint_24.png,2.1,high,True,stripped unit hours
+18,2000,sprint,chapter,25,Answers/Answer_2000_chapter_sprint_25.png,25,high,True,stripped unit students
+19,2000,sprint,chapter,26,Answers/Answer_2000_chapter_sprint_26.png,180,high,True,stripped unit square centimeters
+20,2000,sprint,chapter,27,Answers/Answer_2000_chapter_sprint_27.png,14,high,True,stripped unit (integers)
+21,2000,sprint,chapter,28,Answers/Answer_2000_chapter_sprint_28.png,66,high,True,stripped unit students
+22,2000,sprint,chapter,29,Answers/Answer_2000_chapter_sprint_29.png,765,high,True,stripped unit seats
+24,2000,sprint,chapter,30,Answers/Answer_2000_chapter_sprint_30.png,648,high,True,stripped unit cubic inches
+29,2000,sprint,chapter,8,Answers/Answer_2000_chapter_sprint_8.png,25,high,True,stripped unit tiles
+30,2000,sprint,chapter,9,Answers/Answer_2000_chapter_sprint_9.png,18,high,True,stripped unit (marbles)
+43,2000,sprint,school,20,Answers/Answer_2000_school_sprint_20.png,1353,high,True,clean integer with currency symbol
+46,2000,sprint,school,23,Answers/Answer_2000_school_sprint_23.png,350,high,True,stripped unit dollars
+47,2000,sprint,school,24,Answers/Answer_2000_school_sprint_24.png,15,high,True,problem number 15
+49,2000,sprint,school,26,Answers/Answer_2000_school_sprint_26.png,954,high,True,"problem number 26, answer 954"
+51,2000,sprint,school,28,Answers/Answer_2000_school_sprint_28.png,36,high,True,clean integer with trailing unit label
+66,2000,sprint,state,14,Answers/Answer_2000_state_sprint_14.png,6,high,True,stripped unit scores
+85,2000,sprint,state,4,Answers/Answer_2000_state_sprint_4.png,35,high,True,stripped unit pigs
+86,2000,sprint,state,5,Answers/Answer_2000_state_sprint_5.png,225,high,True,stripped unit percent
+87,2000,sprint,state,6,Answers/Answer_2000_state_sprint_6.png,90*sqrt(2),high,False,stripped unit square centimeters
+89,2000,sprint,state,8,Answers/Answer_2000_state_sprint_8.png,3*sqrt(6),high,False,stripped unit inches
+90,2000,sprint,state,9,Answers/Answer_2000_state_sprint_9.png,44/125,high,True,simplified fraction
+96,2000,target,chapter,6,Answers/Answer_2000_chapter_target_6.png,16,high,True,clean integer
+98,2000,target,chapter,8,Answers/Answer_2000_chapter_target_8.png,3/5,high,True,clean fraction
+103,2000,target,school,5,Answers/Answer_2000_school_target_5.png,0.9,high,True,clean decimal
+105,2000,target,school,7,Answers/Answer_2000_school_target_7.png,500,high,True,stripped unit dollars
+106,2000,target,school,8,Answers/Answer_2000_school_target_8.png,13,high,True,stripped unit girls
+109,2000,target,state,3,Answers/Answer_2000_state_target_3.png,40,high,True,stripped unit miles per hour
+111,2000,target,state,5,Answers/Answer_2000_state_target_5.png,945,high,True,clean integer
+114,2000,target,state,8,Answers/Answer_2000_state_target_8.png,1,high,True,stripped unit side
+116,2001,sprint,national,10,Answers/Answer_2001_national_sprint_10.png,375,high,True,stripped unit students
+117,2001,sprint,national,11,Answers/Answer_2001_national_sprint_11.png,9,high,True,stripped unit squares
+118,2001,sprint,national,12,Answers/Answer_2001_national_sprint_12.png,Tuesday,high,False,non-numeric answer
+119,2001,sprint,national,13,Answers/Answer_2001_national_sprint_13.png,9/35,high,True,clean fraction
+120,2001,sprint,national,14,Answers/Answer_2001_national_sprint_14.png,2*sqrt(2),high,False,stripped unit cm
+121,2001,sprint,national,15,Answers/Answer_2001_national_sprint_15.png,10,high,True,clean integer
+122,2001,sprint,national,16,Answers/Answer_2001_national_sprint_16.png,6+sqrt(6),high,False,extracted expression with square root
+123,2001,sprint,national,17,Answers/Answer_2001_national_sprint_17.png,13/18,high,True,simplified fraction
+126,2001,sprint,national,2,Answers/Answer_2001_national_sprint_2.png,16,high,True,stripped unit mph
+129,2001,sprint,national,22,Answers/Answer_2001_national_sprint_22.png,12+12*sqrt(3),high,False,stripped unit centimeters
+130,2001,sprint,national,23,Answers/Answer_2001_national_sprint_23.png,-14,high,True,clean integer
+139,2001,sprint,national,4,Answers/Answer_2001_national_sprint_4.png,1751,high,True,clean integer
+140,2001,sprint,national,5,Answers/Answer_2001_national_sprint_5.png,51,high,True,clean integer
+141,2001,sprint,national,6,Answers/Answer_2001_national_sprint_6.png,1/4,high,True,fraction answer
+142,2001,sprint,national,7,Answers/Answer_2001_national_sprint_7.png,30,high,True,stripped unit diagonals
+143,2001,sprint,national,8,Answers/Answer_2001_national_sprint_8.png,2,high,True,stripped unit weighings
+144,2001,sprint,national,9,Answers/Answer_2001_national_sprint_9.png,42,high,True,stripped unit guests
+147,2001,sprint,school,11,Answers/Answer_2001_school_sprint_11.png,16/25,high,True,fraction answer
+149,2001,sprint,school,13,Answers/Answer_2001_school_sprint_13.png,35,high,True,problem number 13 with answer 35
+150,2001,sprint,school,14,Answers/Answer_2001_school_sprint_14.png,8750,high,True,stripped unit sheets
+151,2001,sprint,school,15,Answers/Answer_2001_school_sprint_15.png,25000,high,True,stripped unit dollars
+153,2001,sprint,school,17,Answers/Answer_2001_school_sprint_17.png,3/8,high,True,fraction answer
+157,2001,sprint,school,20,Answers/Answer_2001_school_sprint_20.png,80,high,True,stripped unit percent
+158,2001,sprint,school,21,Answers/Answer_2001_school_sprint_21.png,30,high,True,clean integer
+159,2001,sprint,school,22,Answers/Answer_2001_school_sprint_22.png,7500,high,True,stripped unit dollars
+160,2001,sprint,school,23,Answers/Answer_2001_school_sprint_23.png,11,high,True,stripped unit years
+161,2001,sprint,school,24,Answers/Answer_2001_school_sprint_24.png,2,high,True,stripped unit dates
+162,2001,sprint,school,25,Answers/Answer_2001_school_sprint_25.png,26,high,True,stripped unit people
+163,2001,sprint,school,26,Answers/Answer_2001_school_sprint_26.png,32,high,True,clean integer
+164,2001,sprint,school,27,Answers/Answer_2001_school_sprint_27.png,1.8,high,True,"problem number 27, answer 1.8"
+165,2001,sprint,school,28,Answers/Answer_2001_school_sprint_28.png,810,high,True,stripped unit cubic inches
+166,2001,sprint,school,29,Answers/Answer_2001_school_sprint_29.png,14,high,True,"stripped unit miles, 29 is the problem number"
+168,2001,sprint,school,30,Answers/Answer_2001_school_sprint_30.png,1212,high,True,"clean integer, stripped problem number 30."
+169,2001,sprint,school,4,Answers/Answer_2001_school_sprint_4.png,90,high,True,clean integer with problem number
+170,2001,sprint,school,5,Answers/Answer_2001_school_sprint_5.png,75,high,True,stripped unit seconds
+173,2001,sprint,school,8,Answers/Answer_2001_school_sprint_8.png,-48,high,True,clean integer
+174,2001,sprint,school,9,Answers/Answer_2001_school_sprint_9.png,73,high,True,clean integer
+176,2001,sprint,state,10,Answers/Answer_2001_state_sprint_10.png,4,high,True,stripped unit edges
+177,2001,sprint,state,11,Answers/Answer_2001_state_sprint_11.png,30,high,True,clean integer
+178,2001,sprint,state,12,Answers/Answer_2001_state_sprint_12.png,3/5,high,True,fraction answer
+179,2001,sprint,state,13,Answers/Answer_2001_state_sprint_13.png,sqrt(2)/2,high,False,formatted square root fraction
+180,2001,sprint,state,14,Answers/Answer_2001_state_sprint_14.png,114,high,True,stripped unit students
+181,2001,sprint,state,15,Answers/Answer_2001_state_sprint_15.png,90,high,True,stripped unit seams
+183,2001,sprint,state,17,Answers/Answer_2001_state_sprint_17.png,12,high,True,stripped unit triangles
+184,2001,sprint,state,18,Answers/Answer_2001_state_sprint_18.png,20,high,True,stripped unit miles
+185,2001,sprint,state,19,Answers/Answer_2001_state_sprint_19.png,70,high,True,stripped unit square centimeters
+186,2001,sprint,state,2,Answers/Answer_2001_state_sprint_2.png,2,high,True,stripped unit pieces
+187,2001,sprint,state,20,Answers/Answer_2001_state_sprint_20.png,484,high,True,clean integer
+197,2001,sprint,state,3,Answers/Answer_2001_state_sprint_3.png,19,high,True,clean integer
+199,2001,sprint,state,4,Answers/Answer_2001_state_sprint_4.png,210,high,True,stripped unit cubic centimeters
+200,2001,sprint,state,5,Answers/Answer_2001_state_sprint_5.png,864,high,True,stripped unit eggs
+201,2001,sprint,state,6,Answers/Answer_2001_state_sprint_6.png,2,high,True,clean integer
+202,2001,sprint,state,7,Answers/Answer_2001_state_sprint_7.png,1/3,high,True,clean fraction
+203,2001,sprint,state,8,Answers/Answer_2001_state_sprint_8.png,100,high,True,stripped unit cubes
+204,2001,sprint,state,9,Answers/Answer_2001_state_sprint_9.png,-5,high,True,clean negative integer
+205,2001,target,national,1,Answers/Answer_2001_national_target_1.png,12,high,True,stripped unit circles
+206,2001,target,national,2,Answers/Answer_2001_national_target_2.png,44000,high,True,stripped unit dollars
+208,2001,target,national,4,Answers/Answer_2001_national_target_4.png,-81,high,True,clean negative integer
+209,2001,target,national,5,Answers/Answer_2001_national_target_5.png,1/4,high,True,clean fraction
+210,2001,target,national,6,Answers/Answer_2001_national_target_6.png,222,high,True,clean integer
+211,2001,target,national,7,Answers/Answer_2001_national_target_7.png,384,high,True,stripped unit square centimeters
+212,2001,target,national,8,Answers/Answer_2001_national_target_8.png,795,high,True,clean integer
+214,2001,target,school,2,Answers/Answer_2001_school_target_2.png,15,high,True,clean integer
+215,2001,target,school,3,Answers/Answer_2001_school_target_3.png,3.7,high,True,stripped unit feet
+216,2001,target,school,4,Answers/Answer_2001_school_target_4.png,100,high,True,clean integer
+217,2001,target,school,5,Answers/Answer_2001_school_target_5.png,4840,high,True,stripped unit square yards
+218,2001,target,school,6,Answers/Answer_2001_school_target_6.png,252,high,True,stripped unit (numbers)
+219,2001,target,school,7,Answers/Answer_2001_school_target_7.png,30,high,True,clean integer
+220,2001,target,school,8,Answers/Answer_2001_school_target_8.png,48,high,True,clean integer
+221,2001,target,state,1,Answers/Answer_2001_state_target_1.png,10,high,True,stripped unit minutes
+222,2001,target,state,2,Answers/Answer_2001_state_target_2.png,8,high,True,clean integer
+223,2001,target,state,3,Answers/Answer_2001_state_target_3.png,0.098,high,True,clean decimal
+225,2001,target,state,5,Answers/Answer_2001_state_target_5.png,12,high,True,stripped unit chords
+228,2001,target,state,8,Answers/Answer_2001_state_target_8.png,727,high,True,clean integer
+231,2002,sprint,chapter,11,Answers/Answer_2002_chapter_sprint_11.png,21,high,True,clean integer
+240,2002,sprint,chapter,2,Answers/Answer_2002_chapter_sprint_2.png,61,high,True,stripped unit percent
+242,2002,sprint,chapter,21,Answers/Answer_2002_chapter_sprint_21.png,5,high,True,stripped trailing units
+243,2002,sprint,chapter,22,Answers/Answer_2002_chapter_sprint_22.png,2664,high,True,clean integer
+244,2002,sprint,chapter,23,Answers/Answer_2002_chapter_sprint_23.png,3/5,high,True,simple fraction
+245,2002,sprint,chapter,24,Answers/Answer_2002_chapter_sprint_24.png,24,high,True,stripped unit miles per hour
+246,2002,sprint,chapter,25,Answers/Answer_2002_chapter_sprint_25.png,79,high,True,stripped unit miles
+247,2002,sprint,chapter,26,Answers/Answer_2002_chapter_sprint_26.png,7,high,True,stripped unit tests
+248,2002,sprint,chapter,27,Answers/Answer_2002_chapter_sprint_27.png,72,high,True,stripped unit tiles
+249,2002,sprint,chapter,28,Answers/Answer_2002_chapter_sprint_28.png,12,high,True,clean integer
+250,2002,sprint,chapter,29,Answers/Answer_2002_chapter_sprint_29.png,18,high,True,clean integer answer for question 29
+251,2002,sprint,chapter,3,Answers/Answer_2002_chapter_sprint_3.png,364,high,True,stripped unit athletes
+252,2002,sprint,chapter,30,Answers/Answer_2002_chapter_sprint_30.png,15,high,True,clean integer
+254,2002,sprint,chapter,5,Answers/Answer_2002_chapter_sprint_5.png,2,high,True,stripped unit seconds
+257,2002,sprint,chapter,8,Answers/Answer_2002_chapter_sprint_8.png,21,high,True,clean integer
+260,2002,sprint,national,10,Answers/Answer_2002_national_sprint_10.png,376,high,True,clean integer
+261,2002,sprint,national,11,Answers/Answer_2002_national_sprint_11.png,36,high,True,stripped unit edges
+262,2002,sprint,national,12,Answers/Answer_2002_national_sprint_12.png,1/16,high,True,simplified fraction
+264,2002,sprint,national,14,Answers/Answer_2002_national_sprint_14.png,13,high,True,stripped unit (ordered pairs)
+265,2002,sprint,national,15,Answers/Answer_2002_national_sprint_15.png,12,high,True,stripped unit square units
+266,2002,sprint,national,16,Answers/Answer_2002_national_sprint_16.png,7,high,True,stripped unit divisors
+267,2002,sprint,national,17,Answers/Answer_2002_national_sprint_17.png,352,high,True,clean integer
+270,2002,sprint,national,2,Answers/Answer_2002_national_sprint_2.png,46,high,True,clean integer
+281,2002,sprint,national,3,Answers/Answer_2002_national_sprint_3.png,77,high,True,stripped unit inches
+283,2002,sprint,national,4,Answers/Answer_2002_national_sprint_4.png,9/10,high,True,fraction answer
+284,2002,sprint,national,5,Answers/Answer_2002_national_sprint_5.png,9/11,high,True,clean fraction
+285,2002,sprint,national,6,Answers/Answer_2002_national_sprint_6.png,13,high,True,clean integer
+286,2002,sprint,national,7,Answers/Answer_2002_national_sprint_7.png,B,high,False,letter answer
+287,2002,sprint,national,8,Answers/Answer_2002_national_sprint_8.png,973,high,True,clean integer
+288,2002,sprint,national,9,Answers/Answer_2002_national_sprint_9.png,37/366,high,True,fraction format
+296,2002,sprint,school,16,Answers/Answer_2002_school_sprint_16.png,251.60,high,True,stripped currency and unit
+299,2002,sprint,school,19,Answers/Answer_2002_school_sprint_19.png,66,high,True,stripped unit participants
+300,2002,sprint,school,2,Answers/Answer_2002_school_sprint_2.png,17.05,high,True,decimal monetary value with stripped unit dollars
+301,2002,sprint,school,20,Answers/Answer_2002_school_sprint_20.png,22,high,True,stripped unit seconds
+302,2002,sprint,school,21,Answers/Answer_2002_school_sprint_21.png,14,high,True,stripped unit segments
+303,2002,sprint,school,22,Answers/Answer_2002_school_sprint_22.png,6,high,True,stripped unit numbers
+305,2002,sprint,school,24,Answers/Answer_2002_school_sprint_24.png,17/24,high,True,simplified fraction
+306,2002,sprint,school,25,Answers/Answer_2002_school_sprint_25.png,6,high,True,stripped unit triangles
+307,2002,sprint,school,26,Answers/Answer_2002_school_sprint_26.png,190,high,True,stripped unit minutes
+308,2002,sprint,school,27,Answers/Answer_2002_school_sprint_27.png,1/20,high,True,clean fraction
+309,2002,sprint,school,28,Answers/Answer_2002_school_sprint_28.png,5,high,True,clean integer
+310,2002,sprint,school,29,Answers/Answer_2002_school_sprint_29.png,8,high,True,clean integer with question number 29
+312,2002,sprint,school,30,Answers/Answer_2002_school_sprint_30.png,9,high,True,stripped unit coins
+320,2002,sprint,state,10,Answers/Answer_2002_state_sprint_10.png,7,high,True,clean integer
+322,2002,sprint,state,12,Answers/Answer_2002_state_sprint_12.png,10,high,True,stripped unit pots
+326,2002,sprint,state,16,Answers/Answer_2002_state_sprint_16.png,4.8,high,True,stripped unit percent
+327,2002,sprint,state,17,Answers/Answer_2002_state_sprint_17.png,264,high,True,stripped unit square centimeters
+329,2002,sprint,state,19,Answers/Answer_2002_state_sprint_19.png,October 30,high,False,extracted date from answer line
+330,2002,sprint,state,2,Answers/Answer_2002_state_sprint_2.png,7,high,True,clean integer
+331,2002,sprint,state,20,Answers/Answer_2002_state_sprint_20.png,(row) B,high,False,text answer
+341,2002,sprint,state,3,Answers/Answer_2002_state_sprint_3.png,5,high,True,stripped unit degrees
+342,2002,sprint,state,30,Answers/Answer_2002_state_sprint_30.png,8,high,True,clean integer
+343,2002,sprint,state,4,Answers/Answer_2002_state_sprint_4.png,105,high,True,stripped unit minutes
+344,2002,sprint,state,5,Answers/Answer_2002_state_sprint_5.png,972,high,True,stripped unit square inches
+345,2002,sprint,state,6,Answers/Answer_2002_state_sprint_6.png,3/5,high,True,fraction answer
+346,2002,sprint,state,7,Answers/Answer_2002_state_sprint_7.png,28,high,True,stripped unit inches
+348,2002,sprint,state,9,Answers/Answer_2002_state_sprint_9.png,15,high,True,stripped unit square inches
+349,2002,target,chapter,1,Answers/Answer_2002_chapter_target_1.png,16,high,True,stripped unit centimeters
+350,2002,target,chapter,2,Answers/Answer_2002_chapter_target_2.png,13382,high,True,stripped dollar sign and commas
+351,2002,target,chapter,3,Answers/Answer_2002_chapter_target_3.png,8400,high,True,stripped unit people per square mile
+353,2002,target,chapter,5,Answers/Answer_2002_chapter_target_5.png,312,high,True,stripped unit restrooms
+354,2002,target,chapter,6,Answers/Answer_2002_chapter_target_6.png,195,high,True,"clean integer, stripped trailing label"
+355,2002,target,chapter,7,Answers/Answer_2002_chapter_target_7.png,80.8,high,True,stripped unit feet per minute
+356,2002,target,chapter,8,Answers/Answer_2002_chapter_target_8.png,11,high,True,stripped unit dollars
+357,2002,target,national,1,Answers/Answer_2002_national_target_1.png,972,high,True,stripped unit dollars
+358,2002,target,national,2,Answers/Answer_2002_national_target_2.png,499,high,True,stripped unit zeros
+359,2002,target,national,3,Answers/Answer_2002_national_target_3.png,3,high,True,clean integer
+360,2002,target,national,4,Answers/Answer_2002_national_target_4.png,121,high,True,stripped unit square units
+363,2002,target,national,7,Answers/Answer_2002_national_target_7.png,9,high,True,stripped unit marbles
+364,2002,target,national,8,Answers/Answer_2002_national_target_8.png,1458,high,True,clean integer
+366,2002,target,school,2,Answers/Answer_2002_school_target_2.png,35,high,True,stripped unit minutes
+367,2002,target,school,3,Answers/Answer_2002_school_target_3.png,35,high,True,clean integer
+368,2002,target,school,4,Answers/Answer_2002_school_target_4.png,87,high,True,stripped unit degrees
+369,2002,target,school,5,Answers/Answer_2002_school_target_5.png,25500,high,True,stripped dollar sign and unit
+370,2002,target,school,6,Answers/Answer_2002_school_target_6.png,27/4,high,True,"mixed number converted to improper fraction, stripped unit (inches)"
+371,2002,target,school,7,Answers/Answer_2002_school_target_7.png,210,high,True,clean integer
+372,2002,target,school,8,Answers/Answer_2002_school_target_8.png,209,high,True,stripped unit feet
+373,2002,target,state,1,Answers/Answer_2002_state_target_1.png,25pi,high,False,contains pi symbol represented as not-equal due to font rendering or typo in original answer sheet
+374,2002,target,state,2,Answers/Answer_2002_state_target_2.png,20,high,True,clean integer
+375,2002,target,state,3,Answers/Answer_2002_state_target_3.png,2012,high,True,clean integer
+380,2002,target,state,8,Answers/Answer_2002_state_target_8.png,12,high,True,stripped unit designs
+382,2003,sprint,chapter,10,Answers/Answer_2003_chapter_sprint_10.png,3,high,True,stripped unit quadrants
+387,2003,sprint,chapter,15,Answers/Answer_2003_chapter_sprint_15.png,30,high,True,stripped dollar sign and unit
+393,2003,sprint,chapter,20,Answers/Answer_2003_chapter_sprint_20.png,12,high,True,clean integer
+394,2003,sprint,chapter,21,Answers/Answer_2003_chapter_sprint_21.png,49,high,True,clean integer
+396,2003,sprint,chapter,23,Answers/Answer_2003_chapter_sprint_23.png,33,high,True,stripped unit digits
+397,2003,sprint,chapter,24,Answers/Answer_2003_chapter_sprint_24.png,12*sqrt(3),high,False,stripped unit units
+400,2003,sprint,chapter,27,Answers/Answer_2003_chapter_sprint_27.png,45,high,True,clean integer
+401,2003,sprint,chapter,28,Answers/Answer_2003_chapter_sprint_28.png,7/9,high,True,clean fraction
+402,2003,sprint,chapter,29,Answers/Answer_2003_chapter_sprint_29.png,20/27,high,True,fraction format
+403,2003,sprint,chapter,3,Answers/Answer_2003_chapter_sprint_3.png,184,high,True,stripped unit dollars
+407,2003,sprint,chapter,6,Answers/Answer_2003_chapter_sprint_6.png,3/5,high,True,fraction 3/5
+408,2003,sprint,chapter,7,Answers/Answer_2003_chapter_sprint_7.png,9,high,True,stripped unit dollars
+412,2003,sprint,national,10,Answers/Answer_2003_national_sprint_10.png,Affirmed,high,False,non-numeric text answer
+413,2003,sprint,national,11,Answers/Answer_2003_national_sprint_11.png,25.5,high,True,stripped unit square units
+414,2003,sprint,national,12,Answers/Answer_2003_national_sprint_12.png,6,high,True,stripped unit days
+415,2003,sprint,national,13,Answers/Answer_2003_national_sprint_13.png,8192,high,True,clean integer
+416,2003,sprint,national,14,Answers/Answer_2003_national_sprint_14.png,10,high,True,clean integer
+418,2003,sprint,national,16,Answers/Answer_2003_national_sprint_16.png,20,high,True,clean integer
+419,2003,sprint,national,17,Answers/Answer_2003_national_sprint_17.png,38,high,True,stripped unit values
+420,2003,sprint,national,18,Answers/Answer_2003_national_sprint_18.png,1/3,high,True,clean fraction
+421,2003,sprint,national,19,Answers/Answer_2003_national_sprint_19.png,5,high,True,stripped unit arrangements
+422,2003,sprint,national,2,Answers/Answer_2003_national_sprint_2.png,12,high,True,stripped unit dollars
+423,2003,sprint,national,20,Answers/Answer_2003_national_sprint_20.png,2,high,True,clean integer
+429,2003,sprint,national,26,Answers/Answer_2003_national_sprint_26.png,18/295,high,True,simplified fraction
+430,2003,sprint,national,27,Answers/Answer_2003_national_sprint_27.png,90,high,True,"clean integer, stripped unit"
+431,2003,sprint,national,28,Answers/Answer_2003_national_sprint_28.png,116+4*sqrt(26),high,False,parsed expression with square root
+433,2003,sprint,national,3,Answers/Answer_2003_national_sprint_3.png,1/4,high,True,clean fraction
+435,2003,sprint,national,4,Answers/Answer_2003_national_sprint_4.png,252,high,True,clean integer
+436,2003,sprint,national,5,Answers/Answer_2003_national_sprint_5.png,751,high,True,stripped unit toothpicks
+437,2003,sprint,national,6,Answers/Answer_2003_national_sprint_6.png,17.5,high,True,clean decimal
+438,2003,sprint,national,7,Answers/Answer_2003_national_sprint_7.png,47/12,high,True,simplified fraction
+439,2003,sprint,national,8,Answers/Answer_2003_national_sprint_8.png,697,high,True,clean integer
+440,2003,sprint,national,9,Answers/Answer_2003_national_sprint_9.png,pi/4,high,False,pi/4 formatted as fraction
+442,2003,sprint,school,10,Answers/Answer_2003_school_sprint_10.png,4,high,True,stripped unit rounds
+447,2003,sprint,school,15,Answers/Answer_2003_school_sprint_15.png,18,high,True,stripped unit routes
+448,2003,sprint,school,16,Answers/Answer_2003_school_sprint_16.png,7/9,high,True,clean fraction
+449,2003,sprint,school,17,Answers/Answer_2003_school_sprint_17.png,70.4,high,True,stripped unit percent
+455,2003,sprint,school,22,Answers/Answer_2003_school_sprint_22.png,960,high,True,stripped unit dollars
+456,2003,sprint,school,23,Answers/Answer_2003_school_sprint_23.png,3,high,True,clean integer
+457,2003,sprint,school,24,Answers/Answer_2003_school_sprint_24.png,15pi,high,False,stripped unit square centimeters
+458,2003,sprint,school,25,Answers/Answer_2003_school_sprint_25.png,3,high,True,stripped unit digits
+459,2003,sprint,school,26,Answers/Answer_2003_school_sprint_26.png,5*sqrt(2),high,False,stripped unit units
+460,2003,sprint,school,27,Answers/Answer_2003_school_sprint_27.png,10,high,True,clean integer
+461,2003,sprint,school,28,Answers/Answer_2003_school_sprint_28.png,225,high,True,stripped unit trees
+462,2003,sprint,school,29,Answers/Answer_2003_school_sprint_29.png,3/16,high,True,clean fraction
+464,2003,sprint,school,30,Answers/Answer_2003_school_sprint_30.png,36,high,True,stripped unit cubic centimeters
+466,2003,sprint,school,5,Answers/Answer_2003_school_sprint_5.png,6.23,high,True,clean decimal
+467,2003,sprint,school,6,Answers/Answer_2003_school_sprint_6.png,1/9,high,True,clean fraction
+475,2003,sprint,state,13,Answers/Answer_2003_state_sprint_13.png,1/5,high,True,clean fraction
+476,2003,sprint,state,14,Answers/Answer_2003_state_sprint_14.png,1/4,high,True,fraction answer
+477,2003,sprint,state,15,Answers/Answer_2003_state_sprint_15.png,10:25 a.m.,high,False,Time formatted as requested.
+488,2003,sprint,state,25,Answers/Answer_2003_state_sprint_25.png,76,high,True,clean integer
+499,2003,sprint,state,8,Answers/Answer_2003_state_sprint_8.png,1/2,high,True,fraction answer
+501,2003,target,chapter,1,Answers/Answer_2003_chapter_target_1.png,0.45,high,True,clean decimal
+502,2003,target,chapter,2,Answers/Answer_2003_chapter_target_2.png,4/15,high,True,simplified fraction
+503,2003,target,chapter,3,Answers/Answer_2003_chapter_target_3.png,22,high,True,clean integer
+504,2003,target,chapter,4,Answers/Answer_2003_chapter_target_4.png,13,high,True,stripped unit units
+505,2003,target,chapter,5,Answers/Answer_2003_chapter_target_5.png,59,high,True,clean integer
+506,2003,target,chapter,6,Answers/Answer_2003_chapter_target_6.png,9,high,True,stripped unit segments
+507,2003,target,chapter,7,Answers/Answer_2003_chapter_target_7.png,7/10,high,True,simplified fraction
+508,2003,target,chapter,8,Answers/Answer_2003_chapter_target_8.png,Lycos,high,False,non-numeric text answer
+509,2003,target,national,1,Answers/Answer_2003_national_target_1.png,6,high,True,stripped unit pairs
+510,2003,target,national,2,Answers/Answer_2003_national_target_2.png,22.21,high,True,stripped unit inches
+511,2003,target,national,3,Answers/Answer_2003_national_target_3.png,12,high,True,stripped unit squares
+512,2003,target,national,4,Answers/Answer_2003_national_target_4.png,22.5,high,True,clean decimal
+513,2003,target,national,5,Answers/Answer_2003_national_target_5.png,4.14,high,True,stripped unit inches
+516,2003,target,national,8,Answers/Answer_2003_national_target_8.png,157.5,high,True,stripped unit degrees
+518,2003,target,school,2,Answers/Answer_2003_school_target_2.png,1476,high,True,stripped currency unit
+519,2003,target,school,3,Answers/Answer_2003_school_target_3.png,2/9,high,True,fraction
+520,2003,target,school,4,Answers/Answer_2003_school_target_4.png,1.68,high,True,decimal answer with stripped dollar unit
+521,2003,target,school,5,Answers/Answer_2003_school_target_5.png,3,high,True,"clean integer, question number 5"
+522,2003,target,school,6,Answers/Answer_2003_school_target_6.png,352,high,True,stripped unit inches
+523,2003,target,school,7,Answers/Answer_2003_school_target_7.png,9,high,True,stripped unit minutes
+524,2003,target,school,8,Answers/Answer_2003_school_target_8.png,27,high,True,clean integer
+525,2003,target,state,1,Answers/Answer_2003_state_target_1.png,76.80,high,True,decimal monetary value with stripped dollar symbol and unit
+526,2003,target,state,2,Answers/Answer_2003_state_target_2.png,8,high,True,stripped unit points
+527,2003,target,state,3,Answers/Answer_2003_state_target_3.png,-3,high,True,clean negative integer
+532,2003,target,state,8,Answers/Answer_2003_state_target_8.png,9,high,True,stripped unit units
+535,2004,sprint,chapter,11,Answers/Answer_2004_chapter_sprint_11.png,23,high,True,stripped unit nickels
+536,2004,sprint,chapter,12,Answers/Answer_2004_chapter_sprint_12.png,35,high,True,clean integer with dollar unit stripped
+537,2004,sprint,chapter,13,Answers/Answer_2004_chapter_sprint_13.png,27,high,True,clean integer
+538,2004,sprint,chapter,14,Answers/Answer_2004_chapter_sprint_14.png,4,high,True,stripped unit values
+539,2004,sprint,chapter,15,Answers/Answer_2004_chapter_sprint_15.png,25,high,True,stripped unit miles per day
+542,2004,sprint,chapter,18,Answers/Answer_2004_chapter_sprint_18.png,7,high,True,clean integer with trailing unit points stripped
+543,2004,sprint,chapter,19,Answers/Answer_2004_chapter_sprint_19.png,-17,high,True,clean integer
+545,2004,sprint,chapter,20,Answers/Answer_2004_chapter_sprint_20.png,36,high,True,clean integer
+546,2004,sprint,chapter,21,Answers/Answer_2004_chapter_sprint_21.png,6,high,True,clean integer
+547,2004,sprint,chapter,22,Answers/Answer_2004_chapter_sprint_22.png,5/14,high,True,simplified fraction
+548,2004,sprint,chapter,23,Answers/Answer_2004_chapter_sprint_23.png,(scenario) C,high,False,non-numeric string answer
+551,2004,sprint,chapter,26,Answers/Answer_2004_chapter_sprint_26.png,28,high,True,stripped unit paths
+553,2004,sprint,chapter,28,Answers/Answer_2004_chapter_sprint_28.png,21,high,True,clean integer
+554,2004,sprint,chapter,29,Answers/Answer_2004_chapter_sprint_29.png,1199976,high,True,comma removed from integer
+555,2004,sprint,chapter,3,Answers/Answer_2004_chapter_sprint_3.png,11,high,True,clean integer
+558,2004,sprint,chapter,5,Answers/Answer_2004_chapter_sprint_5.png,75,high,True,stripped unit percent
+559,2004,sprint,chapter,6,Answers/Answer_2004_chapter_sprint_6.png,6,high,True,clean integer
+560,2004,sprint,chapter,7,Answers/Answer_2004_chapter_sprint_7.png,88,high,True,clean integer
+561,2004,sprint,chapter,8,Answers/Answer_2004_chapter_sprint_8.png,22,high,True,clean integer
+562,2004,sprint,chapter,9,Answers/Answer_2004_chapter_sprint_9.png,6.60,high,True,stripped currency unit
+563,2004,sprint,national,1,Answers/Answer_2004_national_sprint_1.png,18,high,True,clean integer
+565,2004,sprint,national,11,Answers/Answer_2004_national_sprint_11.png,10,high,True,clean integer
+566,2004,sprint,national,12,Answers/Answer_2004_national_sprint_12.png,93,high,True,stripped unit points
+567,2004,sprint,national,13,Answers/Answer_2004_national_sprint_13.png,1/8,high,True,fraction answer
+568,2004,sprint,national,14,Answers/Answer_2004_national_sprint_14.png,13,high,True,stripped unit ways
+569,2004,sprint,national,15,Answers/Answer_2004_national_sprint_15.png,59,high,True,stripped unit values
+570,2004,sprint,national,16,Answers/Answer_2004_national_sprint_16.png,10,high,True,stripped unit trailer homes
+571,2004,sprint,national,17,Answers/Answer_2004_national_sprint_17.png,38.4,high,True,stripped unit percent
+573,2004,sprint,national,19,Answers/Answer_2004_national_sprint_19.png,9,high,True,stripped unit triangles
+574,2004,sprint,national,2,Answers/Answer_2004_national_sprint_2.png,3,high,True,stripped unit colors
+575,2004,sprint,national,20,Answers/Answer_2004_national_sprint_20.png,37pi,high,False,stripped unit cubic units
+583,2004,sprint,national,28,Answers/Answer_2004_national_sprint_28.png,31/90,high,True,fraction format
+585,2004,sprint,national,3,Answers/Answer_2004_national_sprint_3.png,-77,high,True,clean negative integer
+586,2004,sprint,national,30,Answers/Answer_2004_national_sprint_30.png,1001/2003,high,True,fraction answer
+587,2004,sprint,national,4,Answers/Answer_2004_national_sprint_4.png,17,high,True,stripped unit students
+588,2004,sprint,national,5,Answers/Answer_2004_national_sprint_5.png,16,high,True,stripped unit triangles
+589,2004,sprint,national,6,Answers/Answer_2004_national_sprint_6.png,600,high,True,clean integer
+590,2004,sprint,national,7,Answers/Answer_2004_national_sprint_7.png,"(15, 4)",high,False,extracted coordinate pair
+591,2004,sprint,national,8,Answers/Answer_2004_national_sprint_8.png,352,high,True,stripped unit square feet
+592,2004,sprint,national,9,Answers/Answer_2004_national_sprint_9.png,60,high,True,stripped unit percent
+594,2004,sprint,state,10,Answers/Answer_2004_state_sprint_10.png,6,high,True,stripped unit centimeters
+596,2004,sprint,state,12,Answers/Answer_2004_state_sprint_12.png,-3,high,True,clean negative integer
+597,2004,sprint,state,13,Answers/Answer_2004_state_sprint_13.png,1099,high,True,clean integer
+601,2004,sprint,state,17,Answers/Answer_2004_state_sprint_17.png,7,high,True,clean integer
+603,2004,sprint,state,19,Answers/Answer_2004_state_sprint_19.png,-13.5,high,True,decimal answer
+604,2004,sprint,state,2,Answers/Answer_2004_state_sprint_2.png,2,high,True,clean integer
+605,2004,sprint,state,20,Answers/Answer_2004_state_sprint_20.png,40*sqrt(10),high,False,formatted square root
+617,2004,sprint,state,4,Answers/Answer_2004_state_sprint_4.png,1/8,high,True,clean fraction
+618,2004,sprint,state,5,Answers/Answer_2004_state_sprint_5.png,72,high,True,stripped unit square units
+619,2004,sprint,state,6,Answers/Answer_2004_state_sprint_6.png,3,high,True,stripped unit players
+620,2004,sprint,state,7,Answers/Answer_2004_state_sprint_7.png,935,high,True,clean integer
+621,2004,sprint,state,8,Answers/Answer_2004_state_sprint_8.png,15/4,high,True,simplified fraction
+622,2004,sprint,state,9,Answers/Answer_2004_state_sprint_9.png,d,high,False,single letter answer
+623,2004,target,chapter,1,Answers/Answer_2004_chapter_target_1.png,52,high,True,clean integer
+624,2004,target,chapter,2,Answers/Answer_2004_chapter_target_2.png,6,high,True,clean integer
+626,2004,target,chapter,4,Answers/Answer_2004_chapter_target_4.png,1/8,high,True,fraction answer
+627,2004,target,chapter,5,Answers/Answer_2004_chapter_target_5.png,29,high,True,clean integer
+628,2004,target,chapter,6,Answers/Answer_2004_chapter_target_6.png,1995,high,True,clean integer
+630,2004,target,chapter,8,Answers/Answer_2004_chapter_target_8.png,(quarter) C,high,False,non-numeric string answer
+631,2004,target,national,1,Answers/Answer_2004_national_target_1.png,74,high,True,stripped unit years
+632,2004,target,national,2,Answers/Answer_2004_national_target_2.png,3,high,True,stripped unit edges
+633,2004,target,national,3,Answers/Answer_2004_national_target_3.png,7,high,True,clean integer
+634,2004,target,national,4,Answers/Answer_2004_national_target_4.png,5/12,high,True,fraction answer
+636,2004,target,national,6,Answers/Answer_2004_national_target_6.png,1/30,high,True,simplified fraction
+638,2004,target,national,8,Answers/Answer_2004_national_target_8.png,2009,high,True,clean integer
+639,2004,target,state,1,Answers/Answer_2004_state_target_1.png,300pi,high,False,stripped unit square inches
+641,2004,target,state,3,Answers/Answer_2004_state_target_3.png,10800,high,True,removed comma from integer
+642,2004,target,state,4,Answers/Answer_2004_state_target_4.png,33.45,high,True,stripped dollar sign and units
+646,2004,target,state,8,Answers/Answer_2004_state_target_8.png,356,high,True,clean integer
+648,2005,sprint,chapter,10,Answers/Answer_2005_chapter_sprint_10.png,12,high,True,clean integer with partial unit stripped
+650,2005,sprint,chapter,12,Answers/Answer_2005_chapter_sprint_12.png,120,high,True,stripped unit tile
+651,2005,sprint,chapter,13,Answers/Answer_2005_chapter_sprint_13.png,18,high,True,stripped unit square un
+655,2005,sprint,chapter,17,Answers/Answer_2005_chapter_sprint_17.png,226,high,True,clean integer
+658,2005,sprint,chapter,2,Answers/Answer_2005_chapter_sprint_2.png,72,high,True,clean integer
+662,2005,sprint,chapter,23,Answers/Answer_2005_chapter_sprint_23.png,123,high,True,clean integer
+666,2005,sprint,chapter,27,Answers/Answer_2005_chapter_sprint_27.png,44,high,True,clean integer
+667,2005,sprint,chapter,28,Answers/Answer_2005_chapter_sprint_28.png,81/64,high,True,clean fraction
+668,2005,sprint,chapter,29,Answers/Answer_2005_chapter_sprint_29.png,25200,high,True,stripped comma from integer
+669,2005,sprint,chapter,3,Answers/Answer_2005_chapter_sprint_3.png,85,high,True,clean integer
+675,2005,sprint,chapter,8,Answers/Answer_2005_chapter_sprint_8.png,0.4,high,True,decimal answer with stripped unit
+676,2005,sprint,chapter,9,Answers/Answer_2005_chapter_sprint_9.png,3,high,True,clean integer with stripped unit
+677,2005,sprint,national,1,Answers/Answer_2005_national_sprint_1.png,60,high,True,stripped unit degrees
+678,2005,sprint,national,10,Answers/Answer_2005_national_sprint_10.png,Tuesday,high,False,non-numeric day of the week
+679,2005,sprint,national,11,Answers/Answer_2005_national_sprint_11.png,0,high,True,clean integer
+680,2005,sprint,national,12,Answers/Answer_2005_national_sprint_12.png,21,high,True,clean integer
+681,2005,sprint,national,13,Answers/Answer_2005_national_sprint_13.png,11/20,high,True,simplified fraction
+682,2005,sprint,national,14,Answers/Answer_2005_national_sprint_14.png,153,high,True,clean integer
+683,2005,sprint,national,15,Answers/Answer_2005_national_sprint_15.png,20,high,True,clean integer
+684,2005,sprint,national,16,Answers/Answer_2005_national_sprint_16.png,111,high,True,stripped unit sandwiches
+685,2005,sprint,national,17,Answers/Answer_2005_national_sprint_17.png,448,high,True,clean integer
+687,2005,sprint,national,19,Answers/Answer_2005_national_sprint_19.png,2*sqrt(3),high,False,stripped unit sq
+688,2005,sprint,national,2,Answers/Answer_2005_national_sprint_2.png,1/48,high,True,fraction answer
+689,2005,sprint,national,20,Answers/Answer_2005_national_sprint_20.png,120,high,True,clean integer
+698,2005,sprint,national,29,Answers/Answer_2005_national_sprint_29.png,25,high,True,stripped trailing unit integers
+699,2005,sprint,national,3,Answers/Answer_2005_national_sprint_3.png,27pi,high,False,stripped unit sq inches
+700,2005,sprint,national,30,Answers/Answer_2005_national_sprint_30.png,2*sqrt(113),high,False,stripped unit feet
+701,2005,sprint,national,4,Answers/Answer_2005_national_sprint_4.png,5,high,True,clean integer with trailing unit 'values' omitted
+702,2005,sprint,national,5,Answers/Answer_2005_national_sprint_5.png,30,high,True,stripped unit percent
+703,2005,sprint,national,6,Answers/Answer_2005_national_sprint_6.png,106,high,True,clean integer
+704,2005,sprint,national,7,Answers/Answer_2005_national_sprint_7.png,2.125,high,True,clean decimal
+705,2005,sprint,national,8,Answers/Answer_2005_national_sprint_8.png,3/5,high,True,fraction format
+706,2005,sprint,national,9,Answers/Answer_2005_national_sprint_9.png,60,high,True,stripped unit degrees
+708,2005,sprint,school,10,Answers/Answer_2005_school_sprint_10.png,9000,high,True,stripped unit seconds
+709,2005,sprint,school,11,Answers/Answer_2005_school_sprint_11.png,36.80,high,True,stripped dollar sign
+711,2005,sprint,school,13,Answers/Answer_2005_school_sprint_13.png,40,high,True,stripped unit marbles
+712,2005,sprint,school,14,Answers/Answer_2005_school_sprint_14.png,68,high,True,stripped unit square inches
+713,2005,sprint,school,15,Answers/Answer_2005_school_sprint_15.png,800,high,True,stripped unit pages
+714,2005,sprint,school,16,Answers/Answer_2005_school_sprint_16.png,Orange,high,False,non-numeric word answer
+715,2005,sprint,school,17,Answers/Answer_2005_school_sprint_17.png,3,high,True,stripped unit ways
+716,2005,sprint,school,18,Answers/Answer_2005_school_sprint_18.png,80,high,True,stripped currency symbol and alternative format
+717,2005,sprint,school,19,Answers/Answer_2005_school_sprint_19.png,34,high,True,clean integer
+719,2005,sprint,school,20,Answers/Answer_2005_school_sprint_20.png,150,high,True,stripped unit minutes
+720,2005,sprint,school,21,Answers/Answer_2005_school_sprint_21.png,3150,high,True,clean integer
+721,2005,sprint,school,22,Answers/Answer_2005_school_sprint_22.png,125.5,high,True,clean decimal
+722,2005,sprint,school,23,Answers/Answer_2005_school_sprint_23.png,84,high,True,clean integer
+723,2005,sprint,school,24,Answers/Answer_2005_school_sprint_24.png,42,high,True,stripped unit ounces
+724,2005,sprint,school,25,Answers/Answer_2005_school_sprint_25.png,-2,high,True,clean integer with question number
+725,2005,sprint,school,26,Answers/Answer_2005_school_sprint_26.png,12,high,True,extracted number from text 12 or 12th (grade)
+726,2005,sprint,school,27,Answers/Answer_2005_school_sprint_27.png,4,high,True,stripped unit centimeters
+727,2005,sprint,school,28,Answers/Answer_2005_school_sprint_28.png,August,high,False,non-numeric answer
+728,2005,sprint,school,29,Answers/Answer_2005_school_sprint_29.png,3/5,high,True,clean fraction
+730,2005,sprint,school,30,Answers/Answer_2005_school_sprint_30.png,1.38,high,True,decimal answer
+731,2005,sprint,school,4,Answers/Answer_2005_school_sprint_4.png,16,high,True,stripped unit (integers)
+732,2005,sprint,school,5,Answers/Answer_2005_school_sprint_5.png,440,high,True,stripped unit (oF)
+736,2005,sprint,school,9,Answers/Answer_2005_school_sprint_9.png,9,high,True,clean integer
+738,2005,sprint,state,10,Answers/Answer_2005_state_sprint_10.png,L,high,False,single letter answer
+739,2005,sprint,state,11,Answers/Answer_2005_state_sprint_11.png,47,high,True,clean integer
+740,2005,sprint,state,12,Answers/Answer_2005_state_sprint_12.png,21pi/2,high,False,fractional pi expression with units stripped
+741,2005,sprint,state,13,Answers/Answer_2005_state_sprint_13.png,8,high,True,clean integer
+743,2005,sprint,state,15,Answers/Answer_2005_state_sprint_15.png,1/9,high,True,clean fraction
+747,2005,sprint,state,19,Answers/Answer_2005_state_sprint_19.png,10,high,True,clean integer
+748,2005,sprint,state,2,Answers/Answer_2005_state_sprint_2.png,21,high,True,clean integer
+759,2005,sprint,state,3,Answers/Answer_2005_state_sprint_3.png,3961,high,True,clean integer
+760,2005,sprint,state,30,Answers/Answer_2005_state_sprint_30.png,112.5,high,True,stripped unit degrees
+762,2005,sprint,state,5,Answers/Answer_2005_state_sprint_5.png,2/3,high,True,simplified fraction
+763,2005,sprint,state,6,Answers/Answer_2005_state_sprint_6.png,54,high,True,stripped unit gallons
+764,2005,sprint,state,7,Answers/Answer_2005_state_sprint_7.png,6/7,high,True,fraction answer
+765,2005,sprint,state,8,Answers/Answer_2005_state_sprint_8.png,8,high,True,stripped unit meals
+766,2005,sprint,state,9,Answers/Answer_2005_state_sprint_9.png,4,high,True,clean integer
+767,2005,target,chapter,1,Answers/Answer_2005_chapter_target_1.png,15,high,True,clean integer
+768,2005,target,chapter,2,Answers/Answer_2005_chapter_target_2.png,2,high,True,stripped unit colors
+771,2005,target,chapter,5,Answers/Answer_2005_chapter_target_5.png,8,high,True,clean integer
+774,2005,target,chapter,8,Answers/Answer_2005_chapter_target_8.png,657,high,True,stripped unit pennies
+776,2005,target,national,2,Answers/Answer_2005_national_target_2.png,37/819,high,True,fraction format
+777,2005,target,national,3,Answers/Answer_2005_national_target_3.png,152,high,True,stripped unit stamps
+780,2005,target,national,6,Answers/Answer_2005_national_target_6.png,16592,high,True,clean integer without comma
+781,2005,target,national,7,Answers/Answer_2005_national_target_7.png,18,high,True,clean integer
+782,2005,target,national,8,Answers/Answer_2005_national_target_8.png,3,high,True,stripped unit centimeters
+783,2005,target,school,1,Answers/Answer_2005_school_target_1.png,-2,high,True,clean negative integer
+784,2005,target,school,2,Answers/Answer_2005_school_target_2.png,1/42,high,True,fraction format
+785,2005,target,school,3,Answers/Answer_2005_school_target_3.png,14/3,high,True,clean fraction
+786,2005,target,school,4,Answers/Answer_2005_school_target_4.png,36,high,True,stripped unit rectangles
+787,2005,target,school,5,Answers/Answer_2005_school_target_5.png,0.5,high,True,"decimal answer, stripped unit miles"
+788,2005,target,school,6,Answers/Answer_2005_school_target_6.png,8,high,True,clean integer with question number 6
+789,2005,target,school,7,Answers/Answer_2005_school_target_7.png,0.38,high,True,decimal answer
+790,2005,target,school,8,Answers/Answer_2005_school_target_8.png,9:31 a.m.,high,False,included time format as requested for non-numeric/time answers
+791,2005,target,state,1,Answers/Answer_2005_state_target_1.png,33.9,high,True,stripped unit centimeters
+792,2005,target,state,2,Answers/Answer_2005_state_target_2.png,43,high,True,stripped unit seconds
+793,2005,target,state,3,Answers/Answer_2005_state_target_3.png,500,high,True,stripped unit soldiers
+798,2005,target,state,8,Answers/Answer_2005_state_target_8.png,40,high,True,stripped unit minutes
+802,2006,sprint,chapter,12,Answers/Answer_2006_chapter_sprint_12.png,129,high,True,clean integer
+807,2006,sprint,chapter,17,Answers/Answer_2006_chapter_sprint_17.png,2/3,high,True,fraction answer
+808,2006,sprint,chapter,18,Answers/Answer_2006_chapter_sprint_18.png,34,high,True,stripped unit sq units
+810,2006,sprint,chapter,2,Answers/Answer_2006_chapter_sprint_2.png,5,high,True,clean integer
+813,2006,sprint,chapter,22,Answers/Answer_2006_chapter_sprint_22.png,1/5,high,True,clean fraction
+814,2006,sprint,chapter,23,Answers/Answer_2006_chapter_sprint_23.png,-4,high,True,clean integer
+815,2006,sprint,chapter,24,Answers/Answer_2006_chapter_sprint_24.png,2013,high,True,clean integer
+816,2006,sprint,chapter,25,Answers/Answer_2006_chapter_sprint_25.png,30,high,True,clean integer
+818,2006,sprint,chapter,27,Answers/Answer_2006_chapter_sprint_27.png,13/4,high,True,stripped unit hours
+819,2006,sprint,chapter,28,Answers/Answer_2006_chapter_sprint_28.png,96,high,True,clean integer
+822,2006,sprint,chapter,30,Answers/Answer_2006_chapter_sprint_30.png,36,high,True,stripped unit seconds
+824,2006,sprint,chapter,5,Answers/Answer_2006_chapter_sprint_5.png,Sunday,high,False,day of the week
+825,2006,sprint,chapter,6,Answers/Answer_2006_chapter_sprint_6.png,23000,high,True,stripped dollar sign and commas
+827,2006,sprint,chapter,8,Answers/Answer_2006_chapter_sprint_8.png,9:00 a.m.,high,False,extracted final answer
+829,2006,sprint,national,1,Answers/Answer_2006_national_sprint_1.png,198,high,True,stripped unit percent
+830,2006,sprint,national,10,Answers/Answer_2006_national_sprint_10.png,52,high,True,stripped dollar sign and alternate notation
+831,2006,sprint,national,11,Answers/Answer_2006_national_sprint_11.png,9:12,high,False,ratio format
+832,2006,sprint,national,12,Answers/Answer_2006_national_sprint_12.png,48,high,True,clean integer
+833,2006,sprint,national,13,Answers/Answer_2006_national_sprint_13.png,68,high,True,stripped unit square un
+834,2006,sprint,national,14,Answers/Answer_2006_national_sprint_14.png,9,high,True,"clean integer, stripped unit hou"
+835,2006,sprint,national,15,Answers/Answer_2006_national_sprint_15.png,11,high,True,clean integer
+836,2006,sprint,national,16,Answers/Answer_2006_national_sprint_16.png,5/11,high,True,simplified fraction
+837,2006,sprint,national,17,Answers/Answer_2006_national_sprint_17.png,11,high,True,clean integer
+838,2006,sprint,national,18,Answers/Answer_2006_national_sprint_18.png,9/104,high,True,fraction format
+839,2006,sprint,national,19,Answers/Answer_2006_national_sprint_19.png,16pi,high,False,stripped unit cubic inches
+840,2006,sprint,national,2,Answers/Answer_2006_national_sprint_2.png,45,high,True,clean integer
+842,2006,sprint,national,21,Answers/Answer_2006_national_sprint_21.png,75,high,True,stripped unit collections
+849,2006,sprint,national,28,Answers/Answer_2006_national_sprint_28.png,27/10,high,True,converted mixed number to improper fraction
+851,2006,sprint,national,3,Answers/Answer_2006_national_sprint_3.png,27,high,True,clean integer
+852,2006,sprint,national,30,Answers/Answer_2006_national_sprint_30.png,3+2*sqrt(2),high,False,contains square root
+853,2006,sprint,national,4,Answers/Answer_2006_national_sprint_4.png,8222657,high,True,integer with commas removed
+854,2006,sprint,national,5,Answers/Answer_2006_national_sprint_5.png,4,high,True,stripped unit sides
+855,2006,sprint,national,6,Answers/Answer_2006_national_sprint_6.png,6,high,True,clean integer
+856,2006,sprint,national,7,Answers/Answer_2006_national_sprint_7.png,-23.5,high,True,clean decimal
+857,2006,sprint,national,8,Answers/Answer_2006_national_sprint_8.png,196,high,True,clean integer
+858,2006,sprint,national,9,Answers/Answer_2006_national_sprint_9.png,687,high,True,clean integer
+865,2006,sprint,state,15,Answers/Answer_2006_state_sprint_15.png,4.5,high,True,clean decimal
+893,2006,target,chapter,5,Answers/Answer_2006_chapter_target_5.png,14,high,True,clean integer
+894,2006,target,chapter,6,Answers/Answer_2006_chapter_target_6.png,EQUALS,high,False,manual
+895,2006,target,chapter,7,Answers/Answer_2006_chapter_target_7.png,8,high,True,clean integer
+896,2006,target,chapter,8,Answers/Answer_2006_chapter_target_8.png,27,high,True,stripped unit points
+901,2006,target,national,5,Answers/Answer_2006_national_target_5.png,318,high,True,clean integer
+902,2006,target,national,6,Answers/Answer_2006_national_target_6.png,8,high,True,clean integer
+903,2006,target,national,7,Answers/Answer_2006_national_target_7.png,4*sqrt(30),high,False,"formatted square root, stripped unit units"
+904,2006,target,national,8,Answers/Answer_2006_national_target_8.png,30720,high,True,stripped unit way and comma
+905,2006,target,state,1,Answers/Answer_2006_state_target_1.png,2.65,high,True,stripped currency symbol $
+907,2006,target,state,3,Answers/Answer_2006_state_target_3.png,600,high,True,clean integer
+912,2006,target,state,8,Answers/Answer_2006_state_target_8.png,969,high,True,clean integer
+914,2007,sprint,chapter,10,Answers/Answer_2007_chapter_sprint_10.png,4,high,True,stripped currency symbol and alternative format
+915,2007,sprint,chapter,11,Answers/Answer_2007_chapter_sprint_11.png,180.96,high,True,stripped currency symbol $
+916,2007,sprint,chapter,12,Answers/Answer_2007_chapter_sprint_12.png,5,high,True,clean integer
+918,2007,sprint,chapter,14,Answers/Answer_2007_chapter_sprint_14.png,33,high,True,clean integer
+920,2007,sprint,chapter,16,Answers/Answer_2007_chapter_sprint_16.png,9,high,True,clean integer with trailing word 'triangle'
+921,2007,sprint,chapter,17,Answers/Answer_2007_chapter_sprint_17.png,61/243,high,True,fraction answer
+922,2007,sprint,chapter,18,Answers/Answer_2007_chapter_sprint_18.png,20,high,True,stripped trailing unit/word combination
+925,2007,sprint,chapter,20,Answers/Answer_2007_chapter_sprint_20.png,18,high,True,stripped unit students
+926,2007,sprint,chapter,21,Answers/Answer_2007_chapter_sprint_21.png,7,high,True,clean integer answer
+927,2007,sprint,chapter,22,Answers/Answer_2007_chapter_sprint_22.png,8,high,True,clean integer
+928,2007,sprint,chapter,23,Answers/Answer_2007_chapter_sprint_23.png,500,high,True,clean integer
+929,2007,sprint,chapter,24,Answers/Answer_2007_chapter_sprint_24.png,10,high,True,stripped unit miles per hour
+930,2007,sprint,chapter,25,Answers/Answer_2007_chapter_sprint_25.png,5/2+sqrt(6),high,False,stripped unit sq unit
+931,2007,sprint,chapter,26,Answers/Answer_2007_chapter_sprint_26.png,6,high,True,stripped unit inches
+933,2007,sprint,chapter,28,Answers/Answer_2007_chapter_sprint_28.png,27/35,high,True,clean fraction
+934,2007,sprint,chapter,29,Answers/Answer_2007_chapter_sprint_29.png,36,high,True,clean integer with stripped unit
+938,2007,sprint,chapter,5,Answers/Answer_2007_chapter_sprint_5.png,27,high,True,stripped unit cu fe
+939,2007,sprint,chapter,6,Answers/Answer_2007_chapter_sprint_6.png,1208,high,True,"clean integer, stripped unit fe"
+941,2007,sprint,chapter,8,Answers/Answer_2007_chapter_sprint_8.png,51,high,True,stripped unit segments
+943,2007,sprint,national,1,Answers/Answer_2007_national_sprint_1.png,20,high,True,stripped unit sq inches
+944,2007,sprint,national,10,Answers/Answer_2007_national_sprint_10.png,30100,high,True,stripped unit feet and comma
+945,2007,sprint,national,11,Answers/Answer_2007_national_sprint_11.png,550,high,True,stripped unit gallon
+946,2007,sprint,national,12,Answers/Answer_2007_national_sprint_12.png,"89, 88, 85, 73, 70",high,False,sequence of numbers
+947,2007,sprint,national,13,Answers/Answer_2007_national_sprint_13.png,1/4,high,True,simple fraction
+948,2007,sprint,national,14,Answers/Answer_2007_national_sprint_14.png,20,high,True,clean integer
+949,2007,sprint,national,15,Answers/Answer_2007_national_sprint_15.png,1/4,high,True,fraction answer
+950,2007,sprint,national,16,Answers/Answer_2007_national_sprint_16.png,8,high,True,stripped unit solids
+951,2007,sprint,national,17,Answers/Answer_2007_national_sprint_17.png,2,high,True,stripped unit pairs
+953,2007,sprint,national,19,Answers/Answer_2007_national_sprint_19.png,53,high,True,clean integer
+954,2007,sprint,national,2,Answers/Answer_2007_national_sprint_2.png,Sara Croll,high,False,manual
+955,2007,sprint,national,20,Answers/Answer_2007_national_sprint_20.png,12.7,high,True,stripped unit years
+960,2007,sprint,national,25,Answers/Answer_2007_national_sprint_25.png,118,high,True,clean integer
+965,2007,sprint,national,3,Answers/Answer_2007_national_sprint_3.png,1/16,high,True,simplified fraction
+967,2007,sprint,national,4,Answers/Answer_2007_national_sprint_4.png,1093,high,True,stripped unit centimeters
+968,2007,sprint,national,5,Answers/Answer_2007_national_sprint_5.png,Friday,high,False,non-numeric text answer
+969,2007,sprint,national,6,Answers/Answer_2007_national_sprint_6.png,1/10,high,True,fraction answer
+970,2007,sprint,national,7,Answers/Answer_2007_national_sprint_7.png,96,high,True,stripped unit brown buttons
+971,2007,sprint,national,8,Answers/Answer_2007_national_sprint_8.png,58,high,True,clean integer
+972,2007,sprint,national,9,Answers/Answer_2007_national_sprint_9.png,139,high,True,stripped unit female runners
+974,2007,sprint,state,10,Answers/Answer_2007_state_sprint_10.png,15,high,True,stripped unit m
+975,2007,sprint,state,11,Answers/Answer_2007_state_sprint_11.png,90,high,True,stripped dollar sign and unit variant
+976,2007,sprint,state,12,Answers/Answer_2007_state_sprint_12.png,18,high,True,stripped unit years
+977,2007,sprint,state,13,Answers/Answer_2007_state_sprint_13.png,22,high,True,stripped unit percent
+981,2007,sprint,state,17,Answers/Answer_2007_state_sprint_17.png,26,high,True,stripped unit notecards
+983,2007,sprint,state,19,Answers/Answer_2007_state_sprint_19.png,4,high,True,clean integer
+984,2007,sprint,state,2,Answers/Answer_2007_state_sprint_2.png,70,high,True,stripped dollar sign and alternative format
+985,2007,sprint,state,20,Answers/Answer_2007_state_sprint_20.png,732,high,True,stripped unit ounces
+995,2007,sprint,state,3,Answers/Answer_2007_state_sprint_3.png,5,high,True,clean integer with trailing unit 'game'
+998,2007,sprint,state,5,Answers/Answer_2007_state_sprint_5.png,2,high,True,stripped unit centimeters
+999,2007,sprint,state,6,Answers/Answer_2007_state_sprint_6.png,2/3,high,True,fraction answer
+1000,2007,sprint,state,7,Answers/Answer_2007_state_sprint_7.png,1/1000,high,True,fraction format
+1001,2007,sprint,state,8,Answers/Answer_2007_state_sprint_8.png,6,high,True,clean integer
+1002,2007,sprint,state,9,Answers/Answer_2007_state_sprint_9.png,55,high,True,clean integer
+1010,2007,target,chapter,8,Answers/Answer_2007_chapter_target_8.png,52.5,high,True,stripped unit miles per hour
+1011,2007,target,national,1,Answers/Answer_2007_national_target_1.png,3,high,True,clean integer
+1012,2007,target,national,2,Answers/Answer_2007_national_target_2.png,80,high,True,stripped unit meters per minute
+1013,2007,target,national,3,Answers/Answer_2007_national_target_3.png,22,high,True,stripped unit meters
+1015,2007,target,national,5,Answers/Answer_2007_national_target_5.png,14,high,True,stripped unit centimeters
+1016,2007,target,national,6,Answers/Answer_2007_national_target_6.png,40,high,True,stripped unit minutes
+1018,2007,target,national,8,Answers/Answer_2007_national_target_8.png,44,high,True,clean integer
+1019,2007,target,state,1,Answers/Answer_2007_state_target_1.png,1.17,high,True,stripped unit inches
+1020,2007,target,state,2,Answers/Answer_2007_state_target_2.png,71,high,True,stripped unit feet
+1021,2007,target,state,3,Answers/Answer_2007_state_target_3.png,8918,high,True,stripped unit cu cm
+1025,2007,target,state,7,Answers/Answer_2007_state_target_7.png,8,high,True,clean integer
+1026,2007,target,state,8,Answers/Answer_2007_state_target_8.png,14.8,high,True,stripped unit years
+1028,2008,sprint,chapter,10,Answers/Answer_2008_chapter_sprint_10.png,9,high,True,clean integer
+1029,2008,sprint,chapter,11,Answers/Answer_2008_chapter_sprint_11.png,7,high,True,clean integer
+1030,2008,sprint,chapter,12,Answers/Answer_2008_chapter_sprint_12.png,9,high,True,"clean integer, stripped unit"
+1032,2008,sprint,chapter,14,Answers/Answer_2008_chapter_sprint_14.png,17,high,True,clean integer
+1035,2008,sprint,chapter,17,Answers/Answer_2008_chapter_sprint_17.png,71,high,True,clean integer
+1037,2008,sprint,chapter,19,Answers/Answer_2008_chapter_sprint_19.png,41,high,True,stripped unit inches
+1038,2008,sprint,chapter,2,Answers/Answer_2008_chapter_sprint_2.png,31,high,True,clean integer
+1041,2008,sprint,chapter,22,Answers/Answer_2008_chapter_sprint_22.png,3/80,high,True,simplified fraction
+1042,2008,sprint,chapter,23,Answers/Answer_2008_chapter_sprint_23.png,1,high,True,clean integer
+1043,2008,sprint,chapter,24,Answers/Answer_2008_chapter_sprint_24.png,24,high,True,stripped unit feet
+1044,2008,sprint,chapter,25,Answers/Answer_2008_chapter_sprint_25.png,90,high,True,clean integer
+1047,2008,sprint,chapter,28,Answers/Answer_2008_chapter_sprint_28.png,pi,high,False,stripped unit sq feet
+1048,2008,sprint,chapter,29,Answers/Answer_2008_chapter_sprint_29.png,3,high,True,clean integer with stripped unit
+1050,2008,sprint,chapter,30,Answers/Answer_2008_chapter_sprint_30.png,1/350,high,True,clean fraction
+1051,2008,sprint,chapter,4,Answers/Answer_2008_chapter_sprint_4.png,70,high,True,stripped unit minutes
+1053,2008,sprint,chapter,6,Answers/Answer_2008_chapter_sprint_6.png,4,high,True,clean integer
+1054,2008,sprint,chapter,7,Answers/Answer_2008_chapter_sprint_7.png,4482,high,True,clean integer
+1055,2008,sprint,chapter,8,Answers/Answer_2008_chapter_sprint_8.png,9,high,True,clean integer
+1056,2008,sprint,chapter,9,Answers/Answer_2008_chapter_sprint_9.png,5,high,True,clean integer
+1057,2008,sprint,national,1,Answers/Answer_2008_national_sprint_1.png,16,high,True,stripped unit cu feet
+1058,2008,sprint,national,10,Answers/Answer_2008_national_sprint_10.png,320000,high,True,stripped unit acres
+1059,2008,sprint,national,11,Answers/Answer_2008_national_sprint_11.png,11,high,True,clean integer
+1060,2008,sprint,national,12,Answers/Answer_2008_national_sprint_12.png,1/36,high,True,simplified fraction
+1061,2008,sprint,national,13,Answers/Answer_2008_national_sprint_13.png,2*pi-3,high,False,formatted pi expression
+1062,2008,sprint,national,14,Answers/Answer_2008_national_sprint_14.png,42,high,True,clean integer with units omitted
+1063,2008,sprint,national,15,Answers/Answer_2008_national_sprint_15.png,8,high,True,clean integer
+1065,2008,sprint,national,17,Answers/Answer_2008_national_sprint_17.png,30,high,True,clean integer
+1067,2008,sprint,national,19,Answers/Answer_2008_national_sprint_19.png,md/(3n),high,False,extracted algebraic expression from blank
+1068,2008,sprint,national,2,Answers/Answer_2008_national_sprint_2.png,6,high,True,clean integer with unit ounc stripped
+1071,2008,sprint,national,22,Answers/Answer_2008_national_sprint_22.png,37,high,True,clean integer with partial unit
+1075,2008,sprint,national,26,Answers/Answer_2008_national_sprint_26.png,14,high,True,clean integer
+1077,2008,sprint,national,28,Answers/Answer_2008_national_sprint_28.png,9,high,True,clean integer
+1079,2008,sprint,national,3,Answers/Answer_2008_national_sprint_3.png,6,high,True,clean integer
+1080,2008,sprint,national,30,Answers/Answer_2008_national_sprint_30.png,5/128,high,True,fraction format
+1081,2008,sprint,national,4,Answers/Answer_2008_national_sprint_4.png,16,high,True,stripped unit daps
+1082,2008,sprint,national,5,Answers/Answer_2008_national_sprint_5.png,79,high,True,clean integer
+1083,2008,sprint,national,6,Answers/Answer_2008_national_sprint_6.png,16,high,True,clean integer
+1084,2008,sprint,national,7,Answers/Answer_2008_national_sprint_7.png,25,high,True,clean integer
+1085,2008,sprint,national,8,Answers/Answer_2008_national_sprint_8.png,2.5,high,True,stripped unit children
+1086,2008,sprint,national,9,Answers/Answer_2008_national_sprint_9.png,6,high,True,clean integer
+1088,2008,sprint,school,10,Answers/Answer_2008_school_sprint_10.png,179,high,True,stripped unit degrees
+1089,2008,sprint,school,11,Answers/Answer_2008_school_sprint_11.png,181,high,True,stripped dollar sign
+1090,2008,sprint,school,12,Answers/Answer_2008_school_sprint_12.png,11,high,True,stripped trailing unit unit squares
+1091,2008,sprint,school,13,Answers/Answer_2008_school_sprint_13.png,140,high,True,stripped unit square inches
+1095,2008,sprint,school,17,Answers/Answer_2008_school_sprint_17.png,750,high,True,stripped unit revolutions
+1098,2008,sprint,school,2,Answers/Answer_2008_school_sprint_2.png,50,high,True,stripped unit hours
+1099,2008,sprint,school,20,Answers/Answer_2008_school_sprint_20.png,2008,high,True,clean integer with question number
+1100,2008,sprint,school,21,Answers/Answer_2008_school_sprint_21.png,94,high,True,stripped unit points
+1101,2008,sprint,school,22,Answers/Answer_2008_school_sprint_22.png,56,high,True,stripped unit square inches
+1102,2008,sprint,school,23,Answers/Answer_2008_school_sprint_23.png,7,high,True,stripped unit cows
+1103,2008,sprint,school,24,Answers/Answer_2008_school_sprint_24.png,13,high,True,stripped trailing unit ways
+1104,2008,sprint,school,25,Answers/Answer_2008_school_sprint_25.png,325,high,True,"clean integer, problem number 25"
+1105,2008,sprint,school,26,Answers/Answer_2008_school_sprint_26.png,18,high,True,clean integer
+1106,2008,sprint,school,27,Answers/Answer_2008_school_sprint_27.png,6,high,True,stripped unit units
+1107,2008,sprint,school,28,Answers/Answer_2008_school_sprint_28.png,81,high,True,"clean integer answer, ignoring problem number 28"
+1108,2008,sprint,school,29,Answers/Answer_2008_school_sprint_29.png,sqrt(22),high,False,stripped unit units
+1109,2008,sprint,school,3,Answers/Answer_2008_school_sprint_3.png,9,high,True,clean integer
+1110,2008,sprint,school,30,Answers/Answer_2008_school_sprint_30.png,18,high,True,stripped unit miles
+1114,2008,sprint,school,7,Answers/Answer_2008_school_sprint_7.png,135,high,True,stripped unit degrees
+1115,2008,sprint,school,8,Answers/Answer_2008_school_sprint_8.png,4:16 p.m.,high,False,time answer
+1116,2008,sprint,school,9,Answers/Answer_2008_school_sprint_9.png,4796,high,True,clean integer
+1119,2008,sprint,state,11,Answers/Answer_2008_state_sprint_11.png,13,high,True,clean integer
+1120,2008,sprint,state,12,Answers/Answer_2008_state_sprint_12.png,16/15,high,True,fraction format
+1123,2008,sprint,state,15,Answers/Answer_2008_state_sprint_15.png,9,high,True,clean integer
+1124,2008,sprint,state,16,Answers/Answer_2008_state_sprint_16.png,3/8,high,True,simplified fraction
+1128,2008,sprint,state,2,Answers/Answer_2008_state_sprint_2.png,16,high,True,stripped dollar sign and alternate notation
+1141,2008,sprint,state,4,Answers/Answer_2008_state_sprint_4.png,78,high,True,stripped unit %
+1142,2008,sprint,state,5,Answers/Answer_2008_state_sprint_5.png,2,high,True,clean integer with stripped trailing unit
+1143,2008,sprint,state,6,Answers/Answer_2008_state_sprint_6.png,18,high,True,stripped unit workers
+1144,2008,sprint,state,7,Answers/Answer_2008_state_sprint_7.png,133,high,True,stripped unit degrees
+1145,2008,sprint,state,8,Answers/Answer_2008_state_sprint_8.png,8/5,high,True,simplified fraction
+1146,2008,sprint,state,9,Answers/Answer_2008_state_sprint_9.png,10,high,True,stripped unit minutes
+1154,2008,target,chapter,8,Answers/Answer_2008_chapter_target_8.png,35,high,True,stripped unit gold coins
+1155,2008,target,national,1,Answers/Answer_2008_national_target_1.png,42,high,True,clean integer
+1156,2008,target,national,2,Answers/Answer_2008_national_target_2.png,80,high,True,stripped unit cents per pound
+1159,2008,target,national,5,Answers/Answer_2008_national_target_5.png,12/35,high,True,fraction format
+1160,2008,target,national,6,Answers/Answer_2008_national_target_6.png,14,high,True,clean integer
+1161,2008,target,national,7,Answers/Answer_2008_national_target_7.png,10,high,True,clean integer with unit 'ways' omitted
+1162,2008,target,national,8,Answers/Answer_2008_national_target_8.png,21/1024,high,True,fraction answer
+1163,2008,target,school,1,Answers/Answer_2008_school_target_1.png,3.7,high,True,clean decimal
+1164,2008,target,school,2,Answers/Answer_2008_school_target_2.png,12,high,True,stripped unit centimeters
+1165,2008,target,school,3,Answers/Answer_2008_school_target_3.png,1/10,high,True,simplified fraction
+1166,2008,target,school,4,Answers/Answer_2008_school_target_4.png,200,high,True,stripped dollar sign
+1167,2008,target,school,5,Answers/Answer_2008_school_target_5.png,6,high,True,stripped unit years
+1168,2008,target,school,6,Answers/Answer_2008_school_target_6.png,12,high,True,stripped unit ways
+1169,2008,target,school,7,Answers/Answer_2008_school_target_7.png,391872,high,True,stripped unit inches
+1170,2008,target,school,8,Answers/Answer_2008_school_target_8.png,5.8,high,True,stripped unit centimeters
+1174,2009,sprint,chapter,12,Answers/Answer_2009_chapter_sprint_12.png,3,high,True,clean integer
+1175,2009,sprint,chapter,13,Answers/Answer_2009_chapter_sprint_13.png,2450,high,True,stripped currency symbol and alternative formatting
+1180,2009,sprint,chapter,18,Answers/Answer_2009_chapter_sprint_18.png,9,high,True,stripped unit divisors
+1181,2009,sprint,chapter,19,Answers/Answer_2009_chapter_sprint_19.png,9,high,True,clean integer
+1185,2009,sprint,chapter,22,Answers/Answer_2009_chapter_sprint_22.png,40,high,True,clean integer
+1186,2009,sprint,chapter,23,Answers/Answer_2009_chapter_sprint_23.png,22,high,True,clean integer
+1189,2009,sprint,chapter,26,Answers/Answer_2009_chapter_sprint_26.png,150,high,True,stripped unit members
+1191,2009,sprint,chapter,28,Answers/Answer_2009_chapter_sprint_28.png,89,high,True,clean integer
+1192,2009,sprint,chapter,29,Answers/Answer_2009_chapter_sprint_29.png,1/14,high,True,simplified fraction
+1193,2009,sprint,chapter,3,Answers/Answer_2009_chapter_sprint_3.png,650,high,True,stripped unit students
+1196,2009,sprint,chapter,5,Answers/Answer_2009_chapter_sprint_5.png,B,high,False,single letter answer
+1197,2009,sprint,chapter,6,Answers/Answer_2009_chapter_sprint_6.png,3.25,high,True,stripped unit inches
+1200,2009,sprint,chapter,9,Answers/Answer_2009_chapter_sprint_9.png,Sunday,high,False,clean text answer
+1203,2009,sprint,school,11,Answers/Answer_2009_school_sprint_11.png,14,high,True,stripped unit pounds
+1204,2009,sprint,school,12,Answers/Answer_2009_school_sprint_12.png,9,high,True,stripped unit integers
+1205,2009,sprint,school,13,Answers/Answer_2009_school_sprint_13.png,-20,high,True,clean negative integer
+1206,2009,sprint,school,14,Answers/Answer_2009_school_sprint_14.png,1/4,high,True,fraction answer
+1207,2009,sprint,school,15,Answers/Answer_2009_school_sprint_15.png,255,high,True,clean integer
+1208,2009,sprint,school,16,Answers/Answer_2009_school_sprint_16.png,19,high,True,stripped unit attempts
+1209,2009,sprint,school,17,Answers/Answer_2009_school_sprint_17.png,3588,high,True,clean integer
+1210,2009,sprint,school,18,Answers/Answer_2009_school_sprint_18.png,60,high,True,stripped unit degrees
+1211,2009,sprint,school,19,Answers/Answer_2009_school_sprint_19.png,37,high,True,clean integer
+1213,2009,sprint,school,20,Answers/Answer_2009_school_sprint_20.png,58,high,True,clean integer
+1214,2009,sprint,school,21,Answers/Answer_2009_school_sprint_21.png,16,high,True,clean integer
+1215,2009,sprint,school,22,Answers/Answer_2009_school_sprint_22.png,3,high,True,stripped unit nickels
+1216,2009,sprint,school,23,Answers/Answer_2009_school_sprint_23.png,5,high,True,stripped unit inches
+1217,2009,sprint,school,24,Answers/Answer_2009_school_sprint_24.png,1005,high,True,clean integer
+1218,2009,sprint,school,25,Answers/Answer_2009_school_sprint_25.png,2,high,True,clean integer
+1219,2009,sprint,school,26,Answers/Answer_2009_school_sprint_26.png,17,high,True,stripped unit units
+1220,2009,sprint,school,27,Answers/Answer_2009_school_sprint_27.png,pi/4,high,False,fraction with pi
+1221,2009,sprint,school,28,Answers/Answer_2009_school_sprint_28.png,34,high,True,clean integer with question number
+1222,2009,sprint,school,29,Answers/Answer_2009_school_sprint_29.png,25/13,high,True,converted mixed number to improper fraction and stripped unit units
+1224,2009,sprint,school,30,Answers/Answer_2009_school_sprint_30.png,30,high,True,clean decimal integer
+1225,2009,sprint,school,4,Answers/Answer_2009_school_sprint_4.png,13/8,high,True,simplified fraction
+1226,2009,sprint,school,5,Answers/Answer_2009_school_sprint_5.png,20,high,True,stripped unit sq units
+1227,2009,sprint,school,6,Answers/Answer_2009_school_sprint_6.png,2,high,True,stripped unit faces
+1229,2009,sprint,school,8,Answers/Answer_2009_school_sprint_8.png,11,high,True,stripped unit questions
+1230,2009,sprint,school,9,Answers/Answer_2009_school_sprint_9.png,6,high,True,stripped unit times
+1232,2009,sprint,state,10,Answers/Answer_2009_state_sprint_10.png,300,high,True,stripped unit gallons
+1233,2009,sprint,state,11,Answers/Answer_2009_state_sprint_11.png,9.2,high,True,clean decimal
+1234,2009,sprint,state,12,Answers/Answer_2009_state_sprint_12.png,146,high,True,clean integer
+1235,2009,sprint,state,13,Answers/Answer_2009_state_sprint_13.png,140,high,True,stripped unit degrees
+1236,2009,sprint,state,14,Answers/Answer_2009_state_sprint_14.png,25/216,high,True,simplified fraction
+1253,2009,sprint,state,3,Answers/Answer_2009_state_sprint_3.png,58,high,True,clean integer
+1255,2009,sprint,state,4,Answers/Answer_2009_state_sprint_4.png,73,high,True,clean integer
+1256,2009,sprint,state,5,Answers/Answer_2009_state_sprint_5.png,175,high,True,stripped unit geese
+1257,2009,sprint,state,6,Answers/Answer_2009_state_sprint_6.png,15,high,True,clean integer
+1258,2009,sprint,state,7,Answers/Answer_2009_state_sprint_7.png,25,high,True,stripped unit millimeters
+1259,2009,sprint,state,8,Answers/Answer_2009_state_sprint_8.png,1,high,True,clean integer
+1260,2009,sprint,state,9,Answers/Answer_2009_state_sprint_9.png,63,high,True,clean integer with partial unit cropped
+1263,2009,target,chapter,3,Answers/Answer_2009_chapter_target_3.png,735,high,True,stripped dollar sign
+1265,2009,target,chapter,5,Answers/Answer_2009_chapter_target_5.png,1/12,high,True,clean fraction
+1266,2009,target,chapter,6,Answers/Answer_2009_chapter_target_6.png,117,high,True,stripped unit sq unit
+1267,2009,target,chapter,7,Answers/Answer_2009_chapter_target_7.png,19,high,True,clean integer
+1268,2009,target,chapter,8,Answers/Answer_2009_chapter_target_8.png,9,high,True,clean integer
+1269,2009,target,school,1,Answers/Answer_2009_school_target_1.png,198,high,True,stripped dollar sign and alternative format
+1270,2009,target,school,2,Answers/Answer_2009_school_target_2.png,4805,high,True,stripped unit pounds
+1271,2009,target,school,3,Answers/Answer_2009_school_target_3.png,26,high,True,stripped unit fans
+1272,2009,target,school,4,Answers/Answer_2009_school_target_4.png,37.5,high,True,stripped unit sq units
+1273,2009,target,school,5,Answers/Answer_2009_school_target_5.png,1/2,high,True,simplified fraction
+1275,2009,target,school,7,Answers/Answer_2009_school_target_7.png,120,high,True,stripped unit minutes
+1276,2009,target,school,8,Answers/Answer_2009_school_target_8.png,82.5,high,True,stripped unit degrees
+1279,2009,target,state,3,Answers/Answer_2009_state_target_3.png,10*sqrt(6),high,False,stripped unit inches
+1284,2009,target,state,8,Answers/Answer_2009_state_target_8.png,11,high,True,clean integer with stripped trailing text
+1287,2010,sprint,chapter,11,Answers/Answer_2010_chapter_sprint_11.png,83,high,True,clean integer
+1288,2010,sprint,chapter,12,Answers/Answer_2010_chapter_sprint_12.png,132,high,True,stripped unit deg
+1290,2010,sprint,chapter,14,Answers/Answer_2010_chapter_sprint_14.png,5,high,True,clean integer
+1292,2010,sprint,chapter,16,Answers/Answer_2010_chapter_sprint_16.png,18,high,True,clean integer
+1293,2010,sprint,chapter,17,Answers/Answer_2010_chapter_sprint_17.png,22,high,True,stripped unit seconds
+1294,2010,sprint,chapter,18,Answers/Answer_2010_chapter_sprint_18.png,8/15,high,True,clean fraction
+1296,2010,sprint,chapter,2,Answers/Answer_2010_chapter_sprint_2.png,10,high,True,clean integer
+1297,2010,sprint,chapter,20,Answers/Answer_2010_chapter_sprint_20.png,24,high,True,clean integer
+1299,2010,sprint,chapter,22,Answers/Answer_2010_chapter_sprint_22.png,8/3,high,True,fraction format
+1301,2010,sprint,chapter,24,Answers/Answer_2010_chapter_sprint_24.png,27,high,True,"clean integer, stripped unit peop"
+1303,2010,sprint,chapter,26,Answers/Answer_2010_chapter_sprint_26.png,200,high,True,stripped unit sq units
+1304,2010,sprint,chapter,27,Answers/Answer_2010_chapter_sprint_27.png,-5/3,high,True,fraction answer
+1305,2010,sprint,chapter,28,Answers/Answer_2010_chapter_sprint_28.png,44,high,True,clean integer
+1306,2010,sprint,chapter,29,Answers/Answer_2010_chapter_sprint_29.png,36,high,True,stripped unit degrees
+1309,2010,sprint,chapter,4,Answers/Answer_2010_chapter_sprint_4.png,11,high,True,clean integer
+1311,2010,sprint,chapter,6,Answers/Answer_2010_chapter_sprint_6.png,126,high,True,stripped unit degrees
+1312,2010,sprint,chapter,7,Answers/Answer_2010_chapter_sprint_7.png,3.15,high,True,stripped dollar sign
+1313,2010,sprint,chapter,8,Answers/Answer_2010_chapter_sprint_8.png,4/3,high,True,fraction format
+1315,2010,sprint,national,1,Answers/Answer_2010_national_sprint_1.png,18,high,True,stripped unit sq cm
+1317,2010,sprint,national,11,Answers/Answer_2010_national_sprint_11.png,15,high,True,clean integer
+1318,2010,sprint,national,12,Answers/Answer_2010_national_sprint_12.png,49,high,True,clean integer
+1319,2010,sprint,national,13,Answers/Answer_2010_national_sprint_13.png,128,high,True,clean integer
+1320,2010,sprint,national,14,Answers/Answer_2010_national_sprint_14.png,360,high,True,clean integer with unit stripped
+1321,2010,sprint,national,15,Answers/Answer_2010_national_sprint_15.png,97,high,True,clean integer
+1323,2010,sprint,national,17,Answers/Answer_2010_national_sprint_17.png,55,high,True,clean integer
+1324,2010,sprint,national,18,Answers/Answer_2010_national_sprint_18.png,24,high,True,clean integer
+1325,2010,sprint,national,19,Answers/Answer_2010_national_sprint_19.png,3/14,high,True,simplified fraction
+1326,2010,sprint,national,2,Answers/Answer_2010_national_sprint_2.png,43,high,True,clean integer
+1327,2010,sprint,national,20,Answers/Answer_2010_national_sprint_20.png,1004,high,True,clean integer
+1337,2010,sprint,national,3,Answers/Answer_2010_national_sprint_3.png,152,high,True,stripped unit cm
+1339,2010,sprint,national,4,Answers/Answer_2010_national_sprint_4.png,14,high,True,clean integer
+1340,2010,sprint,national,5,Answers/Answer_2010_national_sprint_5.png,6,high,True,clean integer with unit inches partially visible
+1341,2010,sprint,national,6,Answers/Answer_2010_national_sprint_6.png,7,high,True,clean integer with trailing unit ho
+1342,2010,sprint,national,7,Answers/Answer_2010_national_sprint_7.png,13,high,True,clean integer
+1343,2010,sprint,national,8,Answers/Answer_2010_national_sprint_8.png,220,high,True,clean integer
+1344,2010,sprint,national,9,Answers/Answer_2010_national_sprint_9.png,2*sqrt(19),high,False,stripped unit m
+1346,2010,sprint,school,10,Answers/Answer_2010_school_sprint_10.png,135,high,True,stripped unit degrees
+1348,2010,sprint,school,12,Answers/Answer_2010_school_sprint_12.png,3*sqrt(10),high,False,stripped unit cm
+1349,2010,sprint,school,13,Answers/Answer_2010_school_sprint_13.png,5,high,False,manual
+1351,2010,sprint,school,15,Answers/Answer_2010_school_sprint_15.png,22000,high,True,stripped dollar sign and commas
+1352,2010,sprint,school,16,Answers/Answer_2010_school_sprint_16.png,60,high,True,stripped unit revolutions
+1353,2010,sprint,school,17,Answers/Answer_2010_school_sprint_17.png,32%,high,True,stripped question number 17
+1354,2010,sprint,school,18,Answers/Answer_2010_school_sprint_18.png,3/7,high,True,simplified fraction
+1356,2010,sprint,school,2,Answers/Answer_2010_school_sprint_2.png,552,high,True,stripped dollar sign
+1357,2010,sprint,school,20,Answers/Answer_2010_school_sprint_20.png,102,high,True,stripped unit square units
+1358,2010,sprint,school,21,Answers/Answer_2010_school_sprint_21.png,21,high,True,stripped unit students
+1359,2010,sprint,school,22,Answers/Answer_2010_school_sprint_22.png,11/120,high,True,fraction
+1360,2010,sprint,school,23,Answers/Answer_2010_school_sprint_23.png,5/9,high,True,fraction answer
+1361,2010,sprint,school,24,Answers/Answer_2010_school_sprint_24.png,40,high,True,stripped unit inches
+1362,2010,sprint,school,25,Answers/Answer_2010_school_sprint_25.png,50,high,True,stripped unit questions
+1363,2010,sprint,school,26,Answers/Answer_2010_school_sprint_26.png,6*sqrt(2),high,False,stripped unit cm
+1364,2010,sprint,school,27,Answers/Answer_2010_school_sprint_27.png,1/5,high,True,fraction answer
+1365,2010,sprint,school,28,Answers/Answer_2010_school_sprint_28.png,45,high,True,"stripped unit mph, question number 28"
+1366,2010,sprint,school,29,Answers/Answer_2010_school_sprint_29.png,48,high,True,"clean integer, problem number 29"
+1367,2010,sprint,school,3,Answers/Answer_2010_school_sprint_3.png,3,high,True,stripped unit years
+1368,2010,sprint,school,30,Answers/Answer_2010_school_sprint_30.png,16,high,True,clean integer
+1371,2010,sprint,school,6,Answers/Answer_2010_school_sprint_6.png,7,high,True,cropped image showing part of the text
+1376,2010,sprint,state,10,Answers/Answer_2010_state_sprint_10.png,6,high,True,clean integer
+1378,2010,sprint,state,12,Answers/Answer_2010_state_sprint_12.png,2,high,True,clean integer
+1379,2010,sprint,state,13,Answers/Answer_2010_state_sprint_13.png,108,high,True,clean integer
+1381,2010,sprint,state,15,Answers/Answer_2010_state_sprint_15.png,111,high,True,clean integer
+1383,2010,sprint,state,17,Answers/Answer_2010_state_sprint_17.png,sqrt(55),high,False,square root formatted as sqrt(x)
+1384,2010,sprint,state,18,Answers/Answer_2010_state_sprint_18.png,47,high,True,"clean integer, stripped unit sq uni"
+1385,2010,sprint,state,19,Answers/Answer_2010_state_sprint_19.png,15,high,True,stripped unit minutes
+1386,2010,sprint,state,2,Answers/Answer_2010_state_sprint_2.png,1/2,high,True,simplified fraction
+1387,2010,sprint,state,20,Answers/Answer_2010_state_sprint_20.png,15,high,True,clean integer
+1397,2010,sprint,state,3,Answers/Answer_2010_state_sprint_3.png,78,high,True,clean integer
+1398,2010,sprint,state,30,Answers/Answer_2010_state_sprint_30.png,(sqrt(3)-1)/2,high,False,formatted radical expression
+1399,2010,sprint,state,4,Answers/Answer_2010_state_sprint_4.png,24,high,True,stripped currency symbol $
+1400,2010,sprint,state,5,Answers/Answer_2010_state_sprint_5.png,10,high,True,clean integer
+1401,2010,sprint,state,6,Answers/Answer_2010_state_sprint_6.png,24,high,True,stripped unit y
+1402,2010,sprint,state,7,Answers/Answer_2010_state_sprint_7.png,48,high,True,"clean integer, stripped unit"
+1403,2010,sprint,state,8,Answers/Answer_2010_state_sprint_8.png,42,high,True,clean integer
+1404,2010,sprint,state,9,Answers/Answer_2010_state_sprint_9.png,6,high,True,clean integer
+1405,2010,target,chapter,1,Answers/Answer_2010_chapter_target_1.png,1.50,high,True,decimal monetary value
+1406,2010,target,chapter,2,Answers/Answer_2010_chapter_target_2.png,69,high,True,stripped unit sq units
+1407,2010,target,chapter,3,Answers/Answer_2010_chapter_target_3.png,22,high,True,stripped unit %
+1408,2010,target,chapter,4,Answers/Answer_2010_chapter_target_4.png,6,high,True,clean integer
+1409,2010,target,chapter,5,Answers/Answer_2010_chapter_target_5.png,43,high,True,clean integer
+1412,2010,target,chapter,8,Answers/Answer_2010_chapter_target_8.png,4,high,True,clean integer
+1413,2010,target,national,1,Answers/Answer_2010_national_target_1.png,5,high,True,clean integer with unit 'mile'
+1415,2010,target,national,3,Answers/Answer_2010_national_target_3.png,4,high,True,stripped unit miles
+1416,2010,target,national,4,Answers/Answer_2010_national_target_4.png,12,high,True,stripped unit centimeter
+1417,2010,target,national,5,Answers/Answer_2010_national_target_5.png,1.5,high,True,stripped unit sq feet
+1419,2010,target,national,7,Answers/Answer_2010_national_target_7.png,24,high,True,clean integer
+1420,2010,target,national,8,Answers/Answer_2010_national_target_8.png,56,high,True,"clean integer, stripped unit arrangements"
+1422,2010,target,school,2,Answers/Answer_2010_school_target_2.png,7.2,high,True,stripped unit units
+1423,2010,target,school,3,Answers/Answer_2010_school_target_3.png,Barbara,high,False,text answer
+1424,2010,target,school,4,Answers/Answer_2010_school_target_4.png,23%,high,True,stripped percent sign
+1425,2010,target,school,5,Answers/Answer_2010_school_target_5.png,24.8,high,True,stripped unit minutes
+1426,2010,target,school,6,Answers/Answer_2010_school_target_6.png,2742,high,True,stripped unit liters
+1427,2010,target,school,7,Answers/Answer_2010_school_target_7.png,5022,high,True,clean integer
+1428,2010,target,school,8,Answers/Answer_2010_school_target_8.png,4/3,high,True,stripped unit hours
+1431,2010,target,state,3,Answers/Answer_2010_state_target_3.png,5/9,high,True,simplified fraction
+1432,2010,target,state,4,Answers/Answer_2010_state_target_4.png,281,high,False,manual
+1436,2010,target,state,8,Answers/Answer_2010_state_target_8.png,80,high,True,clean integer
+1440,2011,sprint,chapter,12,Answers/Answer_2011_chapter_sprint_12.png,27,high,True,clean integer answer
+1445,2011,sprint,chapter,17,Answers/Answer_2011_chapter_sprint_17.png,20,high,True,"clean integer, stripped unit cm"
+1448,2011,sprint,chapter,2,Answers/Answer_2011_chapter_sprint_2.png,110,high,True,stripped unit degrees
+1452,2011,sprint,chapter,23,Answers/Answer_2011_chapter_sprint_23.png,101,high,True,clean integer
+1453,2011,sprint,chapter,24,Answers/Answer_2011_chapter_sprint_24.png,100,high,True,stripped unit sq units
+1454,2011,sprint,chapter,25,Answers/Answer_2011_chapter_sprint_25.png,35,high,True,stripped unit inches
+1456,2011,sprint,chapter,27,Answers/Answer_2011_chapter_sprint_27.png,28,high,True,stripped unit sq units
+1457,2011,sprint,chapter,28,Answers/Answer_2011_chapter_sprint_28.png,11:15 a.m.,high,False,time answer with a.m.
+1458,2011,sprint,chapter,29,Answers/Answer_2011_chapter_sprint_29.png,18,high,True,clean integer
+1461,2011,sprint,chapter,4,Answers/Answer_2011_chapter_sprint_4.png,12,high,True,stripped unit runs
+1462,2011,sprint,chapter,5,Answers/Answer_2011_chapter_sprint_5.png,3,high,True,"clean integer, stripped unit items"
+1466,2011,sprint,chapter,9,Answers/Answer_2011_chapter_sprint_9.png,61,high,True,clean integer
+1467,2011,sprint,national,1,Answers/Answer_2011_national_sprint_1.png,42,high,True,clean integer
+1468,2011,sprint,national,10,Answers/Answer_2011_national_sprint_10.png,234,high,True,clean integer (ignoring question number 10)
+1469,2011,sprint,national,11,Answers/Answer_2011_national_sprint_11.png,6,high,True,stripped unit junior volunteers
+1470,2011,sprint,national,12,Answers/Answer_2011_national_sprint_12.png,162,high,True,stripped unit words
+1471,2011,sprint,national,13,Answers/Answer_2011_national_sprint_13.png,-8,high,True,clean negative integer
+1472,2011,sprint,national,14,Answers/Answer_2011_national_sprint_14.png,4,high,True,clean integer
+1473,2011,sprint,national,15,Answers/Answer_2011_national_sprint_15.png,-1/11,high,True,negative fraction
+1474,2011,sprint,national,16,Answers/Answer_2011_national_sprint_16.png,36,high,True,stripped unit cu in
+1475,2011,sprint,national,17,Answers/Answer_2011_national_sprint_17.png,3.5,high,True,clean decimal answer with problem number
+1476,2011,sprint,national,18,Answers/Answer_2011_national_sprint_18.png,1/6,high,True,fraction answer
+1477,2011,sprint,national,19,Answers/Answer_2011_national_sprint_19.png,3/5,high,True,fraction 3/5
+1478,2011,sprint,national,2,Answers/Answer_2011_national_sprint_2.png,4,high,True,clean integer
+1479,2011,sprint,national,20,Answers/Answer_2011_national_sprint_20.png,1,high,True,"clean integer, problem number 20 answer 1"
+1488,2011,sprint,national,29,Answers/Answer_2011_national_sprint_29.png,6,high,True,clean integer
+1489,2011,sprint,national,3,Answers/Answer_2011_national_sprint_3.png,75,high,True,stripped unit students
+1491,2011,sprint,national,4,Answers/Answer_2011_national_sprint_4.png,15,high,True,"clean integer, ignoring problem number 4"
+1492,2011,sprint,national,5,Answers/Answer_2011_national_sprint_5.png,4,high,True,clean integer
+1493,2011,sprint,national,6,Answers/Answer_2011_national_sprint_6.png,7.5,high,True,stripped unit hours
+1494,2011,sprint,national,7,Answers/Answer_2011_national_sprint_7.png,sqrt(29),high,False,formatted square root
+1495,2011,sprint,national,8,Answers/Answer_2011_national_sprint_8.png,80,high,True,stripped unit questions
+1496,2011,sprint,national,9,Answers/Answer_2011_national_sprint_9.png,4,high,True,clean integer with question number
+1499,2011,sprint,school,11,Answers/Answer_2011_school_sprint_11.png,135,high,True,stripped unit minutes
+1500,2011,sprint,school,12,Answers/Answer_2011_school_sprint_12.png,256,high,True,clean integer
+1501,2011,sprint,school,13,Answers/Answer_2011_school_sprint_13.png,19,high,True,stripped unit feet
+1502,2011,sprint,school,14,Answers/Answer_2011_school_sprint_14.png,120,high,True,clean integer
+1503,2011,sprint,school,15,Answers/Answer_2011_school_sprint_15.png,47,high,True,clean integer
+1504,2011,sprint,school,16,Answers/Answer_2011_school_sprint_16.png,350,high,True,stripped unit students
+1505,2011,sprint,school,17,Answers/Answer_2011_school_sprint_17.png,845,high,True,clean integer
+1507,2011,sprint,school,19,Answers/Answer_2011_school_sprint_19.png,36%,high,True,stripped unit % not applicable since it's the value itself
+1509,2011,sprint,school,20,Answers/Answer_2011_school_sprint_20.png,1/9,high,True,fraction
+1510,2011,sprint,school,21,Answers/Answer_2011_school_sprint_21.png,69/125,high,True,simplified fraction
+1511,2011,sprint,school,22,Answers/Answer_2011_school_sprint_22.png,5/18,high,True,clean fraction
+1512,2011,sprint,school,23,Answers/Answer_2011_school_sprint_23.png,26,high,True,clean integer with question number
+1513,2011,sprint,school,24,Answers/Answer_2011_school_sprint_24.png,45,high,True,clean integer
+1514,2011,sprint,school,25,Answers/Answer_2011_school_sprint_25.png,5,high,True,clean integer
+1515,2011,sprint,school,26,Answers/Answer_2011_school_sprint_26.png,56,high,True,stripped unit unit cubes
+1516,2011,sprint,school,27,Answers/Answer_2011_school_sprint_27.png,17,high,True,stripped unit sq feet
+1520,2011,sprint,school,30,Answers/Answer_2011_school_sprint_30.png,-2,high,True,clean negative integer
+1521,2011,sprint,school,4,Answers/Answer_2011_school_sprint_4.png,16,high,True,stripped dollar sign and alternate formatting
+1522,2011,sprint,school,5,Answers/Answer_2011_school_sprint_5.png,21,high,True,stripped unit units
+1523,2011,sprint,school,6,Answers/Answer_2011_school_sprint_6.png,6,high,True,stripped unit feet
+1530,2011,sprint,state,12,Answers/Answer_2011_state_sprint_12.png,11,high,True,clean integer with trailing text
+1557,2011,target,chapter,1,Answers/Answer_2011_chapter_target_1.png,64,high,True,stripped unit regions
+1558,2011,target,chapter,2,Answers/Answer_2011_chapter_target_2.png,4020,high,True,clean integer
+1559,2011,target,chapter,3,Answers/Answer_2011_chapter_target_3.png,7.1,high,True,stripped unit sq inches
+1561,2011,target,chapter,5,Answers/Answer_2011_chapter_target_5.png,47.25,high,True,stripped unit sq meters
+1562,2011,target,chapter,6,Answers/Answer_2011_chapter_target_6.png,April 24,high,False,non-numeric date answer
+1563,2011,target,chapter,7,Answers/Answer_2011_chapter_target_7.png,7.5,high,True,clean decimal
+1564,2011,target,chapter,8,Answers/Answer_2011_chapter_target_8.png,3,high,True,clean integer
+1565,2011,target,national,1,Answers/Answer_2011_national_target_1.png,120,high,True,stripped unit degrees
+1566,2011,target,national,2,Answers/Answer_2011_national_target_2.png,160/3,high,True,fraction format
+1567,2011,target,national,3,Answers/Answer_2011_national_target_3.png,6,high,True,"clean integer, problem number 3"
+1568,2011,target,national,4,Answers/Answer_2011_national_target_4.png,13,high,True,stripped unit years
+1569,2011,target,national,5,Answers/Answer_2011_national_target_5.png,1/2,high,True,stripped unit sq units
+1570,2011,target,national,6,Answers/Answer_2011_national_target_6.png,3,high,True,clean integer with question number 6
+1572,2011,target,national,8,Answers/Answer_2011_national_target_8.png,505,high,True,clean integer
+1574,2011,target,school,2,Answers/Answer_2011_school_target_2.png,1/6,high,True,simplified fraction
+1575,2011,target,school,3,Answers/Answer_2011_school_target_3.png,256,high,True,stripped unit gift bags
+1576,2011,target,school,4,Answers/Answer_2011_school_target_4.png,20%,high,True,"stripped trailing unit/symbol not strictly necessary or keeping % if standard, actually instruction says omit trailing units like cm, students, etc. Percent is often required or omitted, but let's write 20% or 1/5. Usually mathcounts answers with % include the % sign. Wait, instructions say: 'Omit trailing units like cm, sq in, degrees, students, etc., unless the answer is non-numeric.' Percent is a unit/dimensionless, let's keep it or just '20%'."
+1577,2011,target,school,5,Answers/Answer_2011_school_target_5.png,7,high,True,stripped unit triangles
+1578,2011,target,school,6,Answers/Answer_2011_school_target_6.png,35,high,True,stripped dollar sign
+1579,2011,target,school,7,Answers/Answer_2011_school_target_7.png,41.25,high,True,stripped dollar sign
+1580,2011,target,school,8,Answers/Answer_2011_school_target_8.png,144,high,True,stripped unit sq feet
+1588,2011,target,state,8,Answers/Answer_2011_state_target_8.png,45,high,True,clean integer
+1605,2012,sprint,chapter,24,Answers/Answer_2012_chapter_sprint_24.png,30,high,True,clean integer
+1607,2012,sprint,chapter,26,Answers/Answer_2012_chapter_sprint_26.png,-3,high,True,clean negative integer
+1608,2012,sprint,chapter,27,Answers/Answer_2012_chapter_sprint_27.png,36,high,True,stripped unit triangles
+1609,2012,sprint,chapter,28,Answers/Answer_2012_chapter_sprint_28.png,12*sqrt(3),high,False,stripped unit units
+1610,2012,sprint,chapter,29,Answers/Answer_2012_chapter_sprint_29.png,1/5,high,True,simple fraction
+1619,2012,sprint,national,1,Answers/Answer_2012_national_sprint_1.png,21,high,True,clean integer
+1620,2012,sprint,national,10,Answers/Answer_2012_national_sprint_10.png,11,high,True,stripped unit ways
+1621,2012,sprint,national,11,Answers/Answer_2012_national_sprint_11.png,4,high,True,stripped unit integers
+1622,2012,sprint,national,12,Answers/Answer_2012_national_sprint_12.png,-4/11,high,True,clean fraction
+1623,2012,sprint,national,13,Answers/Answer_2012_national_sprint_13.png,sqrt(3)/3,high,False,fraction with square root
+1624,2012,sprint,national,14,Answers/Answer_2012_national_sprint_14.png,54,high,True,stripped unit units^2
+1625,2012,sprint,national,15,Answers/Answer_2012_national_sprint_15.png,3,high,True,"clean integer, answer is 3 after question number 15"
+1626,2012,sprint,national,16,Answers/Answer_2012_national_sprint_16.png,243,high,True,clean integer
+1628,2012,sprint,national,18,Answers/Answer_2012_national_sprint_18.png,49/6,high,True,simplified fraction
+1629,2012,sprint,national,19,Answers/Answer_2012_national_sprint_19.png,10*sqrt(5),high,False,stripped unit feet
+1630,2012,sprint,national,2,Answers/Answer_2012_national_sprint_2.png,66,high,True,stripped unit degrees
+1631,2012,sprint,national,20,Answers/Answer_2012_national_sprint_20.png,2.5,high,True,clean decimal with problem number
+1632,2012,sprint,national,21,Answers/Answer_2012_national_sprint_21.png,14.4,high,True,stripped unit inches
+1641,2012,sprint,national,3,Answers/Answer_2012_national_sprint_3.png,44,high,True,clean integer
+1642,2012,sprint,national,30,Answers/Answer_2012_national_sprint_30.png,54,high,True,stripped unit short paths
+1643,2012,sprint,national,4,Answers/Answer_2012_national_sprint_4.png,3,high,True,stripped unit sets
+1644,2012,sprint,national,5,Answers/Answer_2012_national_sprint_5.png,36,high,True,clean integer
+1645,2012,sprint,national,6,Answers/Answer_2012_national_sprint_6.png,8,high,True,stripped currency symbol $
+1646,2012,sprint,national,7,Answers/Answer_2012_national_sprint_7.png,17/32,high,True,fraction
+1647,2012,sprint,national,8,Answers/Answer_2012_national_sprint_8.png,18000,high,True,stripped unit people
+1648,2012,sprint,national,9,Answers/Answer_2012_national_sprint_9.png,52,high,True,clean integer
+1650,2012,sprint,school,10,Answers/Answer_2012_school_sprint_10.png,4,high,True,stripped unit pairs
+1651,2012,sprint,school,11,Answers/Answer_2012_school_sprint_11.png,11/36,high,True,simplified fraction
+1653,2012,sprint,school,13,Answers/Answer_2012_school_sprint_13.png,6,high,True,stripped unit sides
+1655,2012,sprint,school,15,Answers/Answer_2012_school_sprint_15.png,212,high,True,stripped unit brownies
+1656,2012,sprint,school,16,Answers/Answer_2012_school_sprint_16.png,"(-2,0)",high,False,coordinate pair
+1657,2012,sprint,school,17,Answers/Answer_2012_school_sprint_17.png,4,high,True,clean integer with question number
+1658,2012,sprint,school,18,Answers/Answer_2012_school_sprint_18.png,729/1000,high,True,fraction
+1659,2012,sprint,school,19,Answers/Answer_2012_school_sprint_19.png,71,high,True,stripped unit in
+1661,2012,sprint,school,20,Answers/Answer_2012_school_sprint_20.png,8/9,high,True,clean fraction
+1662,2012,sprint,school,21,Answers/Answer_2012_school_sprint_21.png,33/2,high,True,"improper fraction from mixed number 16 1/2, stripped unit units^2"
+1663,2012,sprint,school,22,Answers/Answer_2012_school_sprint_22.png,24,high,True,stripped unit units
+1664,2012,sprint,school,23,Answers/Answer_2012_school_sprint_23.png,pi,high,False,stripped unit in
+1665,2012,sprint,school,24,Answers/Answer_2012_school_sprint_24.png,15/14,high,True,fraction
+1666,2012,sprint,school,25,Answers/Answer_2012_school_sprint_25.png,18pi,high,False,stripped unit cm^3
+1668,2012,sprint,school,27,Answers/Answer_2012_school_sprint_27.png,4,high,True,clean integer
+1669,2012,sprint,school,28,Answers/Answer_2012_school_sprint_28.png,5,high,True,clean integer with question number 28
+1670,2012,sprint,school,29,Answers/Answer_2012_school_sprint_29.png,1/3,high,True,clean fraction
+1672,2012,sprint,school,30,Answers/Answer_2012_school_sprint_30.png,4,high,True,stripped unit units
+1676,2012,sprint,school,7,Answers/Answer_2012_school_sprint_7.png,65,high,True,clean integer
+1685,2012,sprint,state,15,Answers/Answer_2012_state_sprint_15.png,1,high,True,stripped unit pairs
+1700,2012,sprint,state,29,Answers/Answer_2012_state_sprint_29.png,27,high,True,stripped unit subsets
+1709,2012,target,chapter,1,Answers/Answer_2012_chapter_target_1.png,33.11,high,True,stripped currency symbol $
+1710,2012,target,chapter,2,Answers/Answer_2012_chapter_target_2.png,1335,high,True,stripped unit minutes
+1711,2012,target,chapter,3,Answers/Answer_2012_chapter_target_3.png,4,high,True,clean integer
+1713,2012,target,chapter,5,Answers/Answer_2012_chapter_target_5.png,5,high,True,clean integer
+1714,2012,target,chapter,6,Answers/Answer_2012_chapter_target_6.png,44,high,True,clean integer
+1715,2012,target,chapter,7,Answers/Answer_2012_chapter_target_7.png,1/6,high,True,clean fraction
+1716,2012,target,chapter,8,Answers/Answer_2012_chapter_target_8.png,16,high,True,stripped unit cm
+1717,2012,target,national,1,Answers/Answer_2012_national_target_1.png,45*sqrt(7),high,False,square root expression formatted correctly
+1718,2012,target,national,2,Answers/Answer_2012_national_target_2.png,2/7,high,True,clean fraction
+1719,2012,target,national,3,Answers/Answer_2012_national_target_3.png,1/3,high,True,simple fraction
+1720,2012,target,national,4,Answers/Answer_2012_national_target_4.png,516,high,True,stripped unit triangles
+1721,2012,target,national,5,Answers/Answer_2012_national_target_5.png,216,high,True,clean integer
+1722,2012,target,national,6,Answers/Answer_2012_national_target_6.png,162,high,True,clean integer
+1724,2012,target,national,8,Answers/Answer_2012_national_target_8.png,1/6,high,True,fraction answer
+1726,2012,target,school,2,Answers/Answer_2012_school_target_2.png,93,high,True,clean integer
+1727,2012,target,school,3,Answers/Answer_2012_school_target_3.png,36,high,True,stripped unit rectangles
+1728,2012,target,school,4,Answers/Answer_2012_school_target_4.png,10,high,True,stripped unit cups
+1729,2012,target,school,5,Answers/Answer_2012_school_target_5.png,12,high,True,stripped unit units
+1730,2012,target,school,6,Answers/Answer_2012_school_target_6.png,36,high,True,stripped unit degrees
+1731,2012,target,school,7,Answers/Answer_2012_school_target_7.png,-62,high,True,clean integer with problem number
+1732,2012,target,school,8,Answers/Answer_2012_school_target_8.png,31.1,high,True,stripped unit in^2
+1733,2012,target,state,1,Answers/Answer_2012_state_target_1.png,2.10,high,True,stripped currency symbol $
+1734,2012,target,state,2,Answers/Answer_2012_state_target_2.png,8,high,True,stripped unit values
+1735,2012,target,state,3,Answers/Answer_2012_state_target_3.png,3/8,high,True,fraction
+1740,2012,target,state,8,Answers/Answer_2012_state_target_8.png,5/9,high,True,fraction 5/9
+1751,2013,sprint,chapter,19,Answers/Answer_2013_chapter_sprint_19.png,4.6,high,True,stripped unit ft^2
+1753,2013,sprint,chapter,20,Answers/Answer_2013_chapter_sprint_20.png,10400000,high,True,clean integer with commas removed
+1757,2013,sprint,chapter,24,Answers/Answer_2013_chapter_sprint_24.png,7*sqrt(5),high,False,stripped unit cm
+1758,2013,sprint,chapter,25,Answers/Answer_2013_chapter_sprint_25.png,7/16,high,True,simplified fraction
+1759,2013,sprint,chapter,26,Answers/Answer_2013_chapter_sprint_26.png,3/2,high,True,fraction answer
+1760,2013,sprint,chapter,27,Answers/Answer_2013_chapter_sprint_27.png,24/13,high,True,stripped unit hours
+1761,2013,sprint,chapter,28,Answers/Answer_2013_chapter_sprint_28.png,7/25,high,True,simplified fraction
+1764,2013,sprint,chapter,30,Answers/Answer_2013_chapter_sprint_30.png,60,high,True,stripped unit percent
+1771,2013,sprint,national,1,Answers/Answer_2013_national_sprint_1.png,60,high,True,stripped unit cents
+1772,2013,sprint,national,10,Answers/Answer_2013_national_sprint_10.png,27,high,True,clean integer
+1773,2013,sprint,national,11,Answers/Answer_2013_national_sprint_11.png,7,high,True,clean integer with question number 11
+1774,2013,sprint,national,12,Answers/Answer_2013_national_sprint_12.png,3-2*sqrt(2),high,False,"equivalent forms provided, using first form"
+1775,2013,sprint,national,13,Answers/Answer_2013_national_sprint_13.png,16,high,True,stripped unit subsets
+1776,2013,sprint,national,14,Answers/Answer_2013_national_sprint_14.png,81,high,True,stripped unit units^2
+1777,2013,sprint,national,15,Answers/Answer_2013_national_sprint_15.png,3,high,True,stripped unit weeks
+1778,2013,sprint,national,16,Answers/Answer_2013_national_sprint_16.png,1/3,high,True,fraction answer
+1779,2013,sprint,national,17,Answers/Answer_2013_national_sprint_17.png,84,high,True,stripped unit teachers
+1781,2013,sprint,national,19,Answers/Answer_2013_national_sprint_19.png,8775,high,True,clean integer
+1782,2013,sprint,national,2,Answers/Answer_2013_national_sprint_2.png,5,high,True,stripped unit ordered pairs
+1783,2013,sprint,national,20,Answers/Answer_2013_national_sprint_20.png,21,high,True,stripped trailing units ordered triples
+1793,2013,sprint,national,3,Answers/Answer_2013_national_sprint_3.png,1/9,high,True,fraction
+1795,2013,sprint,national,4,Answers/Answer_2013_national_sprint_4.png,-2013,high,True,clean negative integer
+1796,2013,sprint,national,5,Answers/Answer_2013_national_sprint_5.png,37,high,True,clean integer
+1797,2013,sprint,national,6,Answers/Answer_2013_national_sprint_6.png,24,high,True,stripped unit ways
+1798,2013,sprint,national,7,Answers/Answer_2013_national_sprint_7.png,36,high,True,stripped unit students
+1799,2013,sprint,national,8,Answers/Answer_2013_national_sprint_8.png,6,high,True,stripped unit ft
+1800,2013,sprint,national,9,Answers/Answer_2013_national_sprint_9.png,13,high,True,clean integer
+1807,2013,sprint,school,15,Answers/Answer_2013_school_sprint_15.png,720,high,True,stripped unit days
+1808,2013,sprint,school,16,Answers/Answer_2013_school_sprint_16.png,63,high,True,stripped unit students
+1809,2013,sprint,school,17,Answers/Answer_2013_school_sprint_17.png,10,high,True,stripped unit field goals
+1810,2013,sprint,school,18,Answers/Answer_2013_school_sprint_18.png,465,high,True,stripped unit deliveries
+1811,2013,sprint,school,19,Answers/Answer_2013_school_sprint_19.png,36xy,high,False,algebraic expression answer
+1814,2013,sprint,school,21,Answers/Answer_2013_school_sprint_21.png,2pi,high,False,stripped unit units^2
+1815,2013,sprint,school,22,Answers/Answer_2013_school_sprint_22.png,120,high,True,stripped dollar sign and unit variant
+1816,2013,sprint,school,23,Answers/Answer_2013_school_sprint_23.png,10,high,True,stripped unit miles
+1817,2013,sprint,school,24,Answers/Answer_2013_school_sprint_24.png,70,high,True,stripped unit degrees
+1818,2013,sprint,school,25,Answers/Answer_2013_school_sprint_25.png,12,high,True,stripped unit years old
+1819,2013,sprint,school,26,Answers/Answer_2013_school_sprint_26.png,-10,high,True,clean negative integer
+1820,2013,sprint,school,27,Answers/Answer_2013_school_sprint_27.png,40,high,True,stripped unit mi/h
+1821,2013,sprint,school,28,Answers/Answer_2013_school_sprint_28.png,16/31,high,True,simplified fraction
+1822,2013,sprint,school,29,Answers/Answer_2013_school_sprint_29.png,31,high,True,stripped unit cm
+1824,2013,sprint,school,30,Answers/Answer_2013_school_sprint_30.png,12pi,high,False,stripped unit in
+1828,2013,sprint,school,7,Answers/Answer_2013_school_sprint_7.png,3,high,True,stripped unit days
+1832,2013,sprint,state,10,Answers/Answer_2013_state_sprint_10.png,3/5,high,True,fraction answer
+1833,2013,sprint,state,11,Answers/Answer_2013_state_sprint_11.png,4,high,True,clean integer
+1836,2013,sprint,state,14,Answers/Answer_2013_state_sprint_14.png,5,high,True,stripped unit ways
+1842,2013,sprint,state,2,Answers/Answer_2013_state_sprint_2.png,8,high,True,stripped unit miles
+1851,2013,sprint,state,28,Answers/Answer_2013_state_sprint_28.png,277,high,True,stripped trailing unit arrangements
+1855,2013,sprint,state,4,Answers/Answer_2013_state_sprint_4.png,72,high,True,clean integer
+1856,2013,sprint,state,5,Answers/Answer_2013_state_sprint_5.png,100pi,high,False,stripped unit in^2
+1857,2013,sprint,state,6,Answers/Answer_2013_state_sprint_6.png,2.40,high,True,stripped dollar sign
+1858,2013,sprint,state,7,Answers/Answer_2013_state_sprint_7.png,555,high,True,clean integer
+1859,2013,sprint,state,8,Answers/Answer_2013_state_sprint_8.png,111145,high,True,removed comma from integer
+1860,2013,sprint,state,9,Answers/Answer_2013_state_sprint_9.png,18pi-36,high,False,stripped unit cm^2
+1861,2013,target,chapter,1,Answers/Answer_2013_chapter_target_1.png,20.5,high,True,decimal answer with unit 'units' omitted
+1862,2013,target,chapter,2,Answers/Answer_2013_chapter_target_2.png,30,high,True,stripped unit %
+1863,2013,target,chapter,3,Answers/Answer_2013_chapter_target_3.png,33,high,True,stripped unit tickets
+1864,2013,target,chapter,4,Answers/Answer_2013_chapter_target_4.png,471.75,high,True,clean decimal
+1865,2013,target,chapter,5,Answers/Answer_2013_chapter_target_5.png,2/15,high,True,simplified fraction
+1866,2013,target,chapter,6,Answers/Answer_2013_chapter_target_6.png,42,high,True,clean integer
+1867,2013,target,chapter,7,Answers/Answer_2013_chapter_target_7.png,20,high,True,stripped unit ways
+1868,2013,target,chapter,8,Answers/Answer_2013_chapter_target_8.png,58,high,True,clean integer with units stripped
+1869,2013,target,national,1,Answers/Answer_2013_national_target_1.png,80,high,True,stripped dollar sign and units
+1870,2013,target,national,2,Answers/Answer_2013_national_target_2.png,320,high,True,stripped unit units^2
+1871,2013,target,national,3,Answers/Answer_2013_national_target_3.png,28,high,True,clean integer
+1872,2013,target,national,4,Answers/Answer_2013_national_target_4.png,13*sqrt(3)/16,high,False,stripped unit units^2
+1874,2013,target,national,6,Answers/Answer_2013_national_target_6.png,5/2,high,True,fraction answer
+1876,2013,target,national,8,Answers/Answer_2013_national_target_8.png,27/32,high,True,stripped unit units^2
+1877,2013,target,school,1,Answers/Answer_2013_school_target_1.png,6,high,True,stripped unit integers
+1878,2013,target,school,2,Answers/Answer_2013_school_target_2.png,102,high,True,stripped unit cm
+1879,2013,target,school,3,Answers/Answer_2013_school_target_3.png,7,high,True,stripped unit minutes
+1880,2013,target,school,4,Answers/Answer_2013_school_target_4.png,3/1024,high,True,fraction format
+1881,2013,target,school,5,Answers/Answer_2013_school_target_5.png,48.48,high,True,stripped dollar sign
+1882,2013,target,school,6,Answers/Answer_2013_school_target_6.png,1+sqrt(3),high,False,stripped unit cm
+1883,2013,target,school,7,Answers/Answer_2013_school_target_7.png,2,high,True,stripped unit ft^3
+1884,2013,target,school,8,Answers/Answer_2013_school_target_8.png,3,high,True,stripped unit years
+1885,2013,target,state,1,Answers/Answer_2013_state_target_1.png,6,high,True,stripped unit game
+1887,2013,target,state,3,Answers/Answer_2013_state_target_3.png,8,high,True,stripped unit m/s
+1891,2013,target,state,7,Answers/Answer_2013_state_target_7.png,10,high,True,clean integer
+1892,2013,target,state,8,Answers/Answer_2013_state_target_8.png,576/175,high,True,simplified fraction
+1893,2013,team,national,1,Answers/Answer_2013_national_team_1.png,2,high,True,clean integer
+1895,2013,team,national,2,Answers/Answer_2013_national_team_2.png,33.5,high,True,clean decimal
+1896,2013,team,national,3,Answers/Answer_2013_national_team_3.png,413280,high,True,stripped unit permutations and comma
+1897,2013,team,national,4,Answers/Answer_2013_national_team_4.png,27,high,True,clean integer
+1898,2013,team,national,5,Answers/Answer_2013_national_team_5.png,64,high,True,stripped unit pairs
+1899,2013,team,national,6,Answers/Answer_2013_national_team_6.png,846,high,True,clean integer with problem number
+1900,2013,team,national,7,Answers/Answer_2013_national_team_7.png,400,high,True,stripped unit gallons
+1901,2013,team,national,8,Answers/Answer_2013_national_team_8.png,2,high,True,stripped unit games
+1902,2013,team,national,9,Answers/Answer_2013_national_team_9.png,-1.44,high,True,clean decimal
+1903,2013,team,school,1,Answers/Answer_2013_school_team_1.png,31,high,True,stripped unit coins
+1904,2013,team,school,10,Answers/Answer_2013_school_team_10.png,36,high,True,"Question number is 10, answer is 36"
+1905,2013,team,school,2,Answers/Answer_2013_school_team_2.png,4578,high,True,stripped dollar sign
+1906,2013,team,school,3,Answers/Answer_2013_school_team_3.png,12,high,True,stripped unit pigs
+1907,2013,team,school,4,Answers/Answer_2013_school_team_4.png,72,high,True,stripped unit revolutions
+1908,2013,team,school,5,Answers/Answer_2013_school_team_5.png,2/15,high,True,clean fraction
+1909,2013,team,school,6,Answers/Answer_2013_school_team_6.png,60,high,True,clean integer
+1910,2013,team,school,7,Answers/Answer_2013_school_team_7.png,pi/4,high,False,"fraction with pi, stripped units2"
+1911,2013,team,school,8,Answers/Answer_2013_school_team_8.png,8,high,True,stripped dollar sign
+1912,2013,team,school,9,Answers/Answer_2013_school_team_9.png,314928,high,True,clean integer with comma removed
+1915,2013,team,state,2,Answers/Answer_2013_state_team_2.png,6,high,True,clean integer
+1917,2013,team,state,4,Answers/Answer_2013_state_team_4.png,190,high,True,stripped unit ft^3
+1919,2013,team,state,6,Answers/Answer_2013_state_team_6.png,36,high,True,stripped unit units^2
+1920,2013,team,state,7,Answers/Answer_2013_state_team_7.png,11,high,True,stripped unit collections
+1921,2013,team,state,8,Answers/Answer_2013_state_team_8.png,31,high,True,stripped unit ways
+1922,2013,team,state,9,Answers/Answer_2013_state_team_9.png,381649,high,True,removed comma from integer
+1935,2014,sprint,chapter,20,Answers/Answer_2014_chapter_sprint_20.png,"(0,-16)",high,False,coordinate point
+1938,2014,sprint,chapter,23,Answers/Answer_2014_chapter_sprint_23.png,sqrt(3),high,False,stripped trailing units 'units'
+1939,2014,sprint,chapter,24,Answers/Answer_2014_chapter_sprint_24.png,12,high,True,stripped unit units
+1941,2014,sprint,chapter,26,Answers/Answer_2014_chapter_sprint_26.png,22,high,True,stripped unit combinations
+1943,2014,sprint,chapter,28,Answers/Answer_2014_chapter_sprint_28.png,11,high,True,clean integer
+1944,2014,sprint,chapter,29,Answers/Answer_2014_chapter_sprint_29.png,2*sqrt(22),high,False,stripped unit units
+1946,2014,sprint,chapter,30,Answers/Answer_2014_chapter_sprint_30.png,sqrt(3),high,False,square root formatted correctly
+1947,2014,sprint,chapter,4,Answers/Answer_2014_chapter_sprint_4.png,16,high,True,stripped unit triangles
+1951,2014,sprint,chapter,8,Answers/Answer_2014_chapter_sprint_8.png,20*sqrt(2),high,False,stripped unit cm
+1953,2014,sprint,national,1,Answers/Answer_2014_national_sprint_1.png,5000.5,high,True,clean decimal
+1954,2014,sprint,national,10,Answers/Answer_2014_national_sprint_10.png,2+sqrt(3),high,False,"stripped unit cm, alternate form sqrt(3)+2 also valid"
+1955,2014,sprint,national,11,Answers/Answer_2014_national_sprint_11.png,90,high,True,clean integer
+1956,2014,sprint,national,12,Answers/Answer_2014_national_sprint_12.png,2013,high,True,clean integer
+1957,2014,sprint,national,13,Answers/Answer_2014_national_sprint_13.png,4,high,True,stripped unit solutions
+1958,2014,sprint,national,14,Answers/Answer_2014_national_sprint_14.png,9,high,True,stripped unit pairs
+1959,2014,sprint,national,15,Answers/Answer_2014_national_sprint_15.png,13/1024,high,True,fraction format
+1961,2014,sprint,national,17,Answers/Answer_2014_national_sprint_17.png,19,high,True,clean integer
+1962,2014,sprint,national,18,Answers/Answer_2014_national_sprint_18.png,35/72,high,True,fraction answer
+1963,2014,sprint,national,19,Answers/Answer_2014_national_sprint_19.png,26/9,high,True,clean fraction
+1964,2014,sprint,national,2,Answers/Answer_2014_national_sprint_2.png,30,high,True,stripped unit %
+1965,2014,sprint,national,20,Answers/Answer_2014_national_sprint_20.png,5,high,True,clean integer with question number
+1966,2014,sprint,national,21,Answers/Answer_2014_national_sprint_21.png,1/4,high,True,fraction
+1971,2014,sprint,national,26,Answers/Answer_2014_national_sprint_26.png,3.75,high,True,stripped currency symbol $
+1975,2014,sprint,national,3,Answers/Answer_2014_national_sprint_3.png,8,high,True,stripped unit years
+1977,2014,sprint,national,4,Answers/Answer_2014_national_sprint_4.png,6.50,high,True,stripped dollar sign
+1978,2014,sprint,national,5,Answers/Answer_2014_national_sprint_5.png,20,high,True,"clean integer, question number 5"
+1979,2014,sprint,national,6,Answers/Answer_2014_national_sprint_6.png,"(1, -1)",high,False,ordered pair
+1980,2014,sprint,national,7,Answers/Answer_2014_national_sprint_7.png,28,high,True,clean integer
+1981,2014,sprint,national,8,Answers/Answer_2014_national_sprint_8.png,24,high,True,stripped unit cm
+1982,2014,sprint,national,9,Answers/Answer_2014_national_sprint_9.png,-11,high,True,clean negative integer
+1985,2014,sprint,school,11,Answers/Answer_2014_school_sprint_11.png,11,high,True,clean integer
+1987,2014,sprint,school,13,Answers/Answer_2014_school_sprint_13.png,13/6,high,True,simplified fraction
+1990,2014,sprint,school,16,Answers/Answer_2014_school_sprint_16.png,60,high,True,stripped dollar sign and alternative format
+1991,2014,sprint,school,17,Answers/Answer_2014_school_sprint_17.png,"(4, 3)",high,False,coordinate pair
+1992,2014,sprint,school,18,Answers/Answer_2014_school_sprint_18.png,21,high,True,clean integer
+1993,2014,sprint,school,19,Answers/Answer_2014_school_sprint_19.png,2/5,high,True,clean fraction
+1996,2014,sprint,school,21,Answers/Answer_2014_school_sprint_21.png,10,high,True,stripped unit drops
+1997,2014,sprint,school,22,Answers/Answer_2014_school_sprint_22.png,5,high,True,stripped unit ways
+1998,2014,sprint,school,23,Answers/Answer_2014_school_sprint_23.png,93,high,True,stripped unit games
+1999,2014,sprint,school,24,Answers/Answer_2014_school_sprint_24.png,85,high,True,"clean integer, problem number 24"
+2000,2014,sprint,school,25,Answers/Answer_2014_school_sprint_25.png,20,high,True,stripped unit units
+2001,2014,sprint,school,26,Answers/Answer_2014_school_sprint_26.png,8,high,True,stripped unit in^2
+2002,2014,sprint,school,27,Answers/Answer_2014_school_sprint_27.png,200000,high,True,stripped unit people
+2003,2014,sprint,school,28,Answers/Answer_2014_school_sprint_28.png,55,high,True,stripped unit coins
+2004,2014,sprint,school,29,Answers/Answer_2014_school_sprint_29.png,-1/2,high,True,simplified fraction
+2005,2014,sprint,school,3,Answers/Answer_2014_school_sprint_3.png,65,high,True,stripped unit degrees Fahrenheit
+2006,2014,sprint,school,30,Answers/Answer_2014_school_sprint_30.png,64,high,True,stripped unit units^2
+2010,2014,sprint,school,7,Answers/Answer_2014_school_sprint_7.png,100,high,True,stripped unit yards
+2011,2014,sprint,school,8,Answers/Answer_2014_school_sprint_8.png,4,high,True,clean integer with question number
+2012,2014,sprint,school,9,Answers/Answer_2014_school_sprint_9.png,16200,high,True,stripped unit pounds and comma
+2022,2014,sprint,state,18,Answers/Answer_2014_state_sprint_18.png,20,high,True,stripped unit codes
+2043,2014,target,chapter,1,Answers/Answer_2014_chapter_target_1.png,9,high,True,stripped unit marbles
+2045,2014,target,chapter,3,Answers/Answer_2014_chapter_target_3.png,12,high,True,stripped unit ways
+2046,2014,target,chapter,4,Answers/Answer_2014_chapter_target_4.png,33,high,True,stripped unit quantities
+2049,2014,target,chapter,7,Answers/Answer_2014_chapter_target_7.png,6,high,True,stripped unit unit cubes
+2050,2014,target,chapter,8,Answers/Answer_2014_chapter_target_8.png,3*sqrt(3),high,False,"formatted square root, stripped unit units^2"
+2051,2014,target,national,1,Answers/Answer_2014_national_target_1.png,5,high,True,clean integer
+2052,2014,target,national,2,Answers/Answer_2014_national_target_2.png,3.83,high,True,decimal with currency symbol stripped
+2053,2014,target,national,3,Answers/Answer_2014_national_target_3.png,65,high,True,clean integer
+2057,2014,target,national,7,Answers/Answer_2014_national_target_7.png,19/118,high,True,fraction format
+2058,2014,target,national,8,Answers/Answer_2014_national_target_8.png,7/10,high,True,stripped unit in
+2059,2014,target,school,1,Answers/Answer_2014_school_target_1.png,Saturday,high,False,non-numeric answer
+2060,2014,target,school,2,Answers/Answer_2014_school_target_2.png,394184000,high,True,stripped dollar sign and commas
+2061,2014,target,school,3,Answers/Answer_2014_school_target_3.png,16,high,True,stripped unit paths
+2062,2014,target,school,4,Answers/Answer_2014_school_target_4.png,6,high,True,stripped unit minutes
+2063,2014,target,school,5,Answers/Answer_2014_school_target_5.png,6.25%,high,True,decimal with percent sign
+2064,2014,target,school,6,Answers/Answer_2014_school_target_6.png,1/21,high,True,clean fraction
+2065,2014,target,school,7,Answers/Answer_2014_school_target_7.png,483,high,True,stripped unit cm^2
+2066,2014,target,school,8,Answers/Answer_2014_school_target_8.png,4.1,high,True,stripped unit cm
+2067,2014,target,state,1,Answers/Answer_2014_state_target_1.png,89.99,high,True,stripped currency symbol $
+2069,2014,target,state,3,Answers/Answer_2014_state_target_3.png,4050,high,True,stripped unit ft^2
+2074,2014,target,state,8,Answers/Answer_2014_state_target_8.png,176,high,True,stripped unit m^2
+2076,2014,team,chapter,10,Answers/Answer_2014_chapter_team_10.png,2/3,high,True,fraction answer for problem 10
+2077,2014,team,chapter,2,Answers/Answer_2014_chapter_team_2.png,44.4,high,True,clean decimal
+2078,2014,team,chapter,3,Answers/Answer_2014_chapter_team_3.png,105,high,True,stripped unit routes
+2079,2014,team,chapter,4,Answers/Answer_2014_chapter_team_4.png,100,high,True,stripped unit shirts
+2080,2014,team,chapter,5,Answers/Answer_2014_chapter_team_5.png,4,high,True,stripped unit years
+2081,2014,team,chapter,6,Answers/Answer_2014_chapter_team_6.png,8,high,True,stripped unit primes
+2082,2014,team,chapter,7,Answers/Answer_2014_chapter_team_7.png,728,high,True,stripped unit integers
+2083,2014,team,chapter,8,Answers/Answer_2014_chapter_team_8.png,87,high,True,stripped unit points
+2084,2014,team,chapter,9,Answers/Answer_2014_chapter_team_9.png,360,high,True,stripped unit integers
+2085,2014,team,national,1,Answers/Answer_2014_national_team_1.png,25,high,True,stripped unit boxes
+2086,2014,team,national,10,Answers/Answer_2014_national_team_10.png,80,high,True,stripped unit degrees
+2087,2014,team,national,2,Answers/Answer_2014_national_team_2.png,1150,high,True,stripped dollar sign and alternative format
+2088,2014,team,national,3,Answers/Answer_2014_national_team_3.png,2685,high,True,clean integer
+2089,2014,team,national,4,Answers/Answer_2014_national_team_4.png,65,high,True,clean integer
+2090,2014,team,national,5,Answers/Answer_2014_national_team_5.png,1/54,high,True,clean fraction
+2091,2014,team,national,6,Answers/Answer_2014_national_team_6.png,32,high,True,stripped unit units^2
+2092,2014,team,national,7,Answers/Answer_2014_national_team_7.png,46,high,True,stripped unit in^2
+2093,2014,team,national,8,Answers/Answer_2014_national_team_8.png,27/15625,high,True,fraction from image
+2094,2014,team,national,9,Answers/Answer_2014_national_team_9.png,1020,high,True,stripped unit ways
+2096,2014,team,school,10,Answers/Answer_2014_school_team_10.png,180/13,high,True,stripped unit units
+2097,2014,team,school,2,Answers/Answer_2014_school_team_2.png,11259,high,True,clean integer with comma removed
+2098,2014,team,school,3,Answers/Answer_2014_school_team_3.png,14.2,high,True,stripped unit cm
+2099,2014,team,school,4,Answers/Answer_2014_school_team_4.png,21,high,True,clean integer
+2100,2014,team,school,5,Answers/Answer_2014_school_team_5.png,12,high,True,stripped unit triangles
+2101,2014,team,school,6,Answers/Answer_2014_school_team_6.png,30,high,True,stripped unit feet
+2102,2014,team,school,7,Answers/Answer_2014_school_team_7.png,176,high,True,stripped unit feet
+2103,2014,team,school,8,Answers/Answer_2014_school_team_8.png,14256,high,True,stripped unit ft^2
+2104,2014,team,school,9,Answers/Answer_2014_school_team_9.png,157,high,True,stripped unit mi/h
+2107,2014,team,state,2,Answers/Answer_2014_state_team_2.png,1/4,high,True,fraction
+2108,2014,team,state,3,Answers/Answer_2014_state_team_3.png,-1/2,high,True,fraction format
+2109,2014,team,state,4,Answers/Answer_2014_state_team_4.png,25,high,True,stripped unit cm
+2110,2014,team,state,5,Answers/Answer_2014_state_team_5.png,8,high,True,stripped unit integers
+2111,2014,team,state,6,Answers/Answer_2014_state_team_6.png,82.5,high,True,stripped unit miles
+2112,2014,team,state,7,Answers/Answer_2014_state_team_7.png,8,high,True,stripped unit solids
+2114,2014,team,state,9,Answers/Answer_2014_state_team_9.png,51,high,True,clean integer
+2118,2015,sprint,chapter,12,Answers/Answer_2015_chapter_sprint_12.png,8,high,True,stripped unit units^2
+2127,2015,sprint,chapter,20,Answers/Answer_2015_chapter_sprint_20.png,2/3,high,True,clean fraction
+2130,2015,sprint,chapter,23,Answers/Answer_2015_chapter_sprint_23.png,4,high,True,clean integer
+2131,2015,sprint,chapter,24,Answers/Answer_2015_chapter_sprint_24.png,1.5,high,True,stripped unit units^2
+2132,2015,sprint,chapter,25,Answers/Answer_2015_chapter_sprint_25.png,-8,high,True,clean negative integer
+2133,2015,sprint,chapter,26,Answers/Answer_2015_chapter_sprint_26.png,-5,high,True,clean negative integer
+2134,2015,sprint,chapter,27,Answers/Answer_2015_chapter_sprint_27.png,35/128,high,True,fraction answer
+2135,2015,sprint,chapter,28,Answers/Answer_2015_chapter_sprint_28.png,131,high,True,stripped unit ordered pairs
+2136,2015,sprint,chapter,29,Answers/Answer_2015_chapter_sprint_29.png,6,high,True,clean integer
+2138,2015,sprint,chapter,30,Answers/Answer_2015_chapter_sprint_30.png,56,high,True,clean integer
+2141,2015,sprint,chapter,6,Answers/Answer_2015_chapter_sprint_6.png,3,high,True,clean integer
+2145,2015,sprint,national,1,Answers/Answer_2015_national_sprint_1.png,2,high,True,clean integer
+2146,2015,sprint,national,10,Answers/Answer_2015_national_sprint_10.png,58,high,True,clean integer
+2147,2015,sprint,national,11,Answers/Answer_2015_national_sprint_11.png,4*sqrt(5),high,False,stripped unit units
+2148,2015,sprint,national,12,Answers/Answer_2015_national_sprint_12.png,-6,high,True,clean negative integer
+2149,2015,sprint,national,13,Answers/Answer_2015_national_sprint_13.png,36pi,high,False,stripped unit units^2
+2150,2015,sprint,national,14,Answers/Answer_2015_national_sprint_14.png,1/3,high,True,clean fraction
+2151,2015,sprint,national,15,Answers/Answer_2015_national_sprint_15.png,578,high,True,clean integer
+2152,2015,sprint,national,16,Answers/Answer_2015_national_sprint_16.png,863,high,True,"clean integer, problem number 16 omitted"
+2153,2015,sprint,national,17,Answers/Answer_2015_national_sprint_17.png,1100_3,high,False,math problem text showing 1100 base 3
+2154,2015,sprint,national,18,Answers/Answer_2015_national_sprint_18.png,7,high,True,clean integer
+2155,2015,sprint,national,19,Answers/Answer_2015_national_sprint_19.png,288,high,True,stripped unit cm^3
+2156,2015,sprint,national,2,Answers/Answer_2015_national_sprint_2.png,7,high,True,clean integer
+2157,2015,sprint,national,20,Answers/Answer_2015_national_sprint_20.png,10099,high,True,clean integer with comma removed
+2167,2015,sprint,national,3,Answers/Answer_2015_national_sprint_3.png,3,high,True,clean integer
+2169,2015,sprint,national,4,Answers/Answer_2015_national_sprint_4.png,7,high,True,clean integer with question number
+2170,2015,sprint,national,5,Answers/Answer_2015_national_sprint_5.png,39,high,True,stripped unit cm
+2171,2015,sprint,national,6,Answers/Answer_2015_national_sprint_6.png,360,high,True,stripped unit ft^2
+2172,2015,sprint,national,7,Answers/Answer_2015_national_sprint_7.png,37.5,high,True,stripped unit mi/h
+2173,2015,sprint,national,8,Answers/Answer_2015_national_sprint_8.png,13,high,True,clean integer with problem number 8
+2174,2015,sprint,national,9,Answers/Answer_2015_national_sprint_9.png,12,high,True,stripped unit inches
+2176,2015,sprint,school,10,Answers/Answer_2015_school_sprint_10.png,216,high,True,clean integer
+2177,2015,sprint,school,11,Answers/Answer_2015_school_sprint_11.png,24,high,True,stripped unit seconds
+2179,2015,sprint,school,13,Answers/Answer_2015_school_sprint_13.png,12,high,True,stripped unit unit cubes
+2180,2015,sprint,school,14,Answers/Answer_2015_school_sprint_14.png,11,high,True,clean integer
+2181,2015,sprint,school,15,Answers/Answer_2015_school_sprint_15.png,13,high,True,clean integer
+2183,2015,sprint,school,17,Answers/Answer_2015_school_sprint_17.png,12,high,True,stripped unit minutes
+2184,2015,sprint,school,18,Answers/Answer_2015_school_sprint_18.png,10/3,high,True,mixed number converted to improper fraction
+2187,2015,sprint,school,20,Answers/Answer_2015_school_sprint_20.png,361/10,high,True,mixed number converted to improper fraction
+2188,2015,sprint,school,21,Answers/Answer_2015_school_sprint_21.png,20,high,True,clean integer
+2189,2015,sprint,school,22,Answers/Answer_2015_school_sprint_22.png,5,high,True,clean integer with question number
+2190,2015,sprint,school,23,Answers/Answer_2015_school_sprint_23.png,3456,high,True,stripped unit in^3
+2191,2015,sprint,school,24,Answers/Answer_2015_school_sprint_24.png,140300,high,True,clean integer
+2192,2015,sprint,school,25,Answers/Answer_2015_school_sprint_25.png,5.6,high,True,stripped unit mi/h
+2193,2015,sprint,school,26,Answers/Answer_2015_school_sprint_26.png,1/2,high,True,simplified fraction
+2194,2015,sprint,school,27,Answers/Answer_2015_school_sprint_27.png,104,high,True,stripped unit mg
+2195,2015,sprint,school,28,Answers/Answer_2015_school_sprint_28.png,24,high,True,clean integer
+2196,2015,sprint,school,29,Answers/Answer_2015_school_sprint_29.png,2pi,high,False,stripped unit units
+2198,2015,sprint,school,30,Answers/Answer_2015_school_sprint_30.png,74,high,True,stripped unit cm^2
+2199,2015,sprint,school,4,Answers/Answer_2015_school_sprint_4.png,63,high,True,stripped unit games
+2201,2015,sprint,school,6,Answers/Answer_2015_school_sprint_6.png,44,high,True,clean integer
+2203,2015,sprint,school,8,Answers/Answer_2015_school_sprint_8.png,65,high,True,clean integer
+2214,2015,sprint,state,18,Answers/Answer_2015_state_sprint_18.png,4,high,True,clean integer
+2215,2015,sprint,state,19,Answers/Answer_2015_state_sprint_19.png,28.5,high,True,stripped unit cm^2
+2217,2015,sprint,state,20,Answers/Answer_2015_state_sprint_20.png,143,high,True,clean integer
+2225,2015,sprint,state,28,Answers/Answer_2015_state_sprint_28.png,3*sqrt(5),high,False,formatted square root answer
+2226,2015,sprint,state,29,Answers/Answer_2015_state_sprint_29.png,89/245,high,True,fraction answer
+2235,2015,target,chapter,1,Answers/Answer_2015_chapter_target_1.png,24,high,True,stripped unit rectangles
+2236,2015,target,chapter,2,Answers/Answer_2015_chapter_target_2.png,342,high,True,stripped unit calories
+2237,2015,target,chapter,3,Answers/Answer_2015_chapter_target_3.png,29,high,True,clean integer
+2239,2015,target,chapter,5,Answers/Answer_2015_chapter_target_5.png,11100,high,True,comma removed
+2240,2015,target,chapter,6,Answers/Answer_2015_chapter_target_6.png,49,high,True,clean integer
+2241,2015,target,chapter,7,Answers/Answer_2015_chapter_target_7.png,60,high,True,stripped unit m^2
+2242,2015,target,chapter,8,Answers/Answer_2015_chapter_target_8.png,3/4,high,True,simplified fraction
+2243,2015,target,national,1,Answers/Answer_2015_national_target_1.png,-2015,high,True,clean integer
+2244,2015,target,national,2,Answers/Answer_2015_national_target_2.png,5/2,high,True,simplified fraction
+2245,2015,target,national,3,Answers/Answer_2015_national_target_3.png,195,high,True,stripped unit integers
+2246,2015,target,national,4,Answers/Answer_2015_national_target_4.png,54,high,True,stripped unit units^2
+2247,2015,target,national,5,Answers/Answer_2015_national_target_5.png,7,high,True,clean integer
+2248,2015,target,national,6,Answers/Answer_2015_national_target_6.png,6,high,True,stripped unit minutes
+2249,2015,target,national,7,Answers/Answer_2015_national_target_7.png,4/5,high,True,simplified fraction
+2250,2015,target,national,8,Answers/Answer_2015_national_target_8.png,60,high,True,stripped trailing units ordered pairs
+2251,2015,target,school,1,Answers/Answer_2015_school_target_1.png,54.40,high,True,stripped dollar sign
+2252,2015,target,school,2,Answers/Answer_2015_school_target_2.png,32,high,True,stripped unit paths
+2253,2015,target,school,3,Answers/Answer_2015_school_target_3.png,3,high,True,stripped unit adults
+2254,2015,target,school,4,Answers/Answer_2015_school_target_4.png,60,high,True,stripped unit questions
+2255,2015,target,school,5,Answers/Answer_2015_school_target_5.png,60000,high,True,stripped dollar sign and commas
+2256,2015,target,school,6,Answers/Answer_2015_school_target_6.png,7.7,high,True,stripped unit cm
+2257,2015,target,school,7,Answers/Answer_2015_school_target_7.png,26,high,True,stripped unit cm
+2258,2015,target,school,8,Answers/Answer_2015_school_target_8.png,70,high,True,clean integer
+2259,2015,target,state,1,Answers/Answer_2015_state_target_1.png,5,high,True,stripped unit years old
+2266,2015,target,state,8,Answers/Answer_2015_state_target_8.png,1.22,high,True,clean decimal
+2268,2015,team,chapter,10,Answers/Answer_2015_chapter_team_10.png,16,high,True,stripped unit cm
+2269,2015,team,chapter,2,Answers/Answer_2015_chapter_team_2.png,sqrt(17),high,False,stripped unit cm
+2270,2015,team,chapter,3,Answers/Answer_2015_chapter_team_3.png,508,high,True,clean integer
+2271,2015,team,chapter,4,Answers/Answer_2015_chapter_team_4.png,130,high,True,stripped unit degrees
+2272,2015,team,chapter,5,Answers/Answer_2015_chapter_team_5.png,1/4,high,True,fraction
+2273,2015,team,chapter,6,Answers/Answer_2015_chapter_team_6.png,36,high,True,clean integer
+2274,2015,team,chapter,7,Answers/Answer_2015_chapter_team_7.png,96,high,True,stripped unit degrees
+2275,2015,team,chapter,8,Answers/Answer_2015_chapter_team_8.png,502,high,True,stripped unit integers
+2276,2015,team,chapter,9,Answers/Answer_2015_chapter_team_9.png,8,high,True,stripped unit paths
+2279,2015,team,national,2,Answers/Answer_2015_national_team_2.png,12,high,True,clean integer
+2280,2015,team,national,3,Answers/Answer_2015_national_team_3.png,26,high,True,stripped unit regions
+2281,2015,team,national,4,Answers/Answer_2015_national_team_4.png,15,high,True,clean integer
+2282,2015,team,national,5,Answers/Answer_2015_national_team_5.png,1/4,high,True,fraction
+2283,2015,team,national,6,Answers/Answer_2015_national_team_6.png,-13,high,True,clean negative integer
+2284,2015,team,national,7,Answers/Answer_2015_national_team_7.png,21964800,high,False,manual
+2285,2015,team,national,8,Answers/Answer_2015_national_team_8.png,1/2,high,True,fraction answer
+2286,2015,team,national,9,Answers/Answer_2015_national_team_9.png,41,high,True,stripped trailing units
+2288,2015,team,school,10,Answers/Answer_2015_school_team_10.png,13,high,True,stripped unit numbers
+2290,2015,team,school,3,Answers/Answer_2015_school_team_3.png,17,high,True,stripped unit routes
+2291,2015,team,school,4,Answers/Answer_2015_school_team_4.png,-3,high,True,clean negative integer
+2292,2015,team,school,5,Answers/Answer_2015_school_team_5.png,6,high,True,stripped unit units
+2293,2015,team,school,6,Answers/Answer_2015_school_team_6.png,14580,high,True,stripped unit ways
+2294,2015,team,school,7,Answers/Answer_2015_school_team_7.png,69,high,True,clean integer
+2295,2015,team,school,8,Answers/Answer_2015_school_team_8.png,51,high,True,clean integer
+2296,2015,team,school,9,Answers/Answer_2015_school_team_9.png,1/2,high,True,simple fraction
+2298,2015,team,state,10,Answers/Answer_2015_state_team_10.png,80,high,True,clean integer
+2299,2015,team,state,2,Answers/Answer_2015_state_team_2.png,28,high,True,stripped unit sets
+2300,2015,team,state,3,Answers/Answer_2015_state_team_3.png,4*sqrt(3),high,False,stripped unit cm^2
+2301,2015,team,state,4,Answers/Answer_2015_state_team_4.png,6,high,True,stripped unit minutes
+2302,2015,team,state,5,Answers/Answer_2015_state_team_5.png,11/2,high,True,simplified fraction
+2303,2015,team,state,6,Answers/Answer_2015_state_team_6.png,9,high,True,stripped unit students
+2305,2015,team,state,8,Answers/Answer_2015_state_team_8.png,8,high,True,clean integer
+2306,2015,team,state,9,Answers/Answer_2015_state_team_9.png,33,high,True,clean integer
+2310,2016,sprint,chapter,12,Answers/Answer_2016_chapter_sprint_12.png,25,high,True,clean integer
+2311,2016,sprint,chapter,13,Answers/Answer_2016_chapter_sprint_13.png,17/41,high,True,simplified fraction
+2313,2016,sprint,chapter,15,Answers/Answer_2016_chapter_sprint_15.png,100pi,high,False,stripped unit units^2
+2321,2016,sprint,chapter,22,Answers/Answer_2016_chapter_sprint_22.png,3/5,high,True,simple fraction
+2324,2016,sprint,chapter,25,Answers/Answer_2016_chapter_sprint_25.png,140,high,True,stripped unit degrees
+2326,2016,sprint,chapter,27,Answers/Answer_2016_chapter_sprint_27.png,66,high,True,stripped unit minutes
+2327,2016,sprint,chapter,28,Answers/Answer_2016_chapter_sprint_28.png,1/9,high,True,clean fraction
+2328,2016,sprint,chapter,29,Answers/Answer_2016_chapter_sprint_29.png,4/15,high,True,"fraction answer, stripped unit mi/h"
+2330,2016,sprint,chapter,30,Answers/Answer_2016_chapter_sprint_30.png,88088,high,True,clean integer
+2332,2016,sprint,chapter,5,Answers/Answer_2016_chapter_sprint_5.png,81,high,True,clean integer
+2333,2016,sprint,chapter,6,Answers/Answer_2016_chapter_sprint_6.png,11.50,high,True,stripped dollar sign
+2334,2016,sprint,chapter,7,Answers/Answer_2016_chapter_sprint_7.png,144,high,True,stripped unit degrees
+2335,2016,sprint,chapter,8,Answers/Answer_2016_chapter_sprint_8.png,5,high,True,stripped currency symbol and alternative format
+2337,2016,sprint,national,1,Answers/Answer_2016_national_sprint_1.png,1/5,high,True,clean fraction
+2338,2016,sprint,national,10,Answers/Answer_2016_national_sprint_10.png,6,high,True,clean integer
+2339,2016,sprint,national,11,Answers/Answer_2016_national_sprint_11.png,13,high,True,clean integer
+2340,2016,sprint,national,12,Answers/Answer_2016_national_sprint_12.png,3/5,high,True,fraction answer
+2341,2016,sprint,national,13,Answers/Answer_2016_national_sprint_13.png,28,high,True,stripped unit ways
+2342,2016,sprint,national,14,Answers/Answer_2016_national_sprint_14.png,16,high,True,stripped unit students
+2343,2016,sprint,national,15,Answers/Answer_2016_national_sprint_15.png,247,high,True,clean integer
+2344,2016,sprint,national,16,Answers/Answer_2016_national_sprint_16.png,18*sqrt(3),high,False,stripped unit in^2
+2345,2016,sprint,national,17,Answers/Answer_2016_national_sprint_17.png,359 47/64,high,True,"mixed fraction, stripped unit in^2"
+2346,2016,sprint,national,18,Answers/Answer_2016_national_sprint_18.png,73pi/4,high,False,stripped unit cm^2
+2347,2016,sprint,national,19,Answers/Answer_2016_national_sprint_19.png,7,high,True,stripped unit sides
+2348,2016,sprint,national,2,Answers/Answer_2016_national_sprint_2.png,36,high,True,stripped unit patterns
+2350,2016,sprint,national,21,Answers/Answer_2016_national_sprint_21.png,8/15,high,True,simplified fraction
+2358,2016,sprint,national,29,Answers/Answer_2016_national_sprint_29.png,9/14,high,True,fraction answer
+2359,2016,sprint,national,3,Answers/Answer_2016_national_sprint_3.png,6/7,high,True,fraction
+2361,2016,sprint,national,4,Answers/Answer_2016_national_sprint_4.png,62 62/63,high,True,mixed number
+2362,2016,sprint,national,5,Answers/Answer_2016_national_sprint_5.png,4,high,True,stripped unit laps
+2363,2016,sprint,national,6,Answers/Answer_2016_national_sprint_6.png,27/65,high,True,clean fraction
+2364,2016,sprint,national,7,Answers/Answer_2016_national_sprint_7.png,67,high,True,clean integer
+2365,2016,sprint,national,8,Answers/Answer_2016_national_sprint_8.png,14,high,True,clean integer
+2366,2016,sprint,national,9,Answers/Answer_2016_national_sprint_9.png,20,high,True,stripped unit mi/h
+2368,2016,sprint,school,10,Answers/Answer_2016_school_sprint_10.png,20.5,high,True,stripped unit units^2
+2369,2016,sprint,school,11,Answers/Answer_2016_school_sprint_11.png,15,high,True,stripped unit cookies
+2371,2016,sprint,school,13,Answers/Answer_2016_school_sprint_13.png,110,high,True,stripped unit pounds
+2372,2016,sprint,school,14,Answers/Answer_2016_school_sprint_14.png,12,high,True,stripped unit inches
+2375,2016,sprint,school,17,Answers/Answer_2016_school_sprint_17.png,500,high,True,stripped unit boxes
+2377,2016,sprint,school,19,Answers/Answer_2016_school_sprint_19.png,5,high,True,stripped unit integers
+2379,2016,sprint,school,20,Answers/Answer_2016_school_sprint_20.png,18,high,True,clean integer with problem number
+2380,2016,sprint,school,21,Answers/Answer_2016_school_sprint_21.png,7,high,True,stripped unit coins
+2381,2016,sprint,school,22,Answers/Answer_2016_school_sprint_22.png,11/3,high,True,simplified fraction
+2382,2016,sprint,school,23,Answers/Answer_2016_school_sprint_23.png,900,high,True,stripped dollar sign
+2383,2016,sprint,school,24,Answers/Answer_2016_school_sprint_24.png,65,high,True,stripped unit degrees
+2384,2016,sprint,school,25,Answers/Answer_2016_school_sprint_25.png,3/8,high,True,simplified fraction
+2385,2016,sprint,school,26,Answers/Answer_2016_school_sprint_26.png,36,high,True,stripped unit triangles
+2386,2016,sprint,school,27,Answers/Answer_2016_school_sprint_27.png,1892,high,True,clean integer with question number 27
+2387,2016,sprint,school,28,Answers/Answer_2016_school_sprint_28.png,2,high,True,stripped unit hours
+2388,2016,sprint,school,29,Answers/Answer_2016_school_sprint_29.png,96,high,True,stripped unit units^3
+2390,2016,sprint,school,30,Answers/Answer_2016_school_sprint_30.png,1/1140,high,True,fraction answer
+2392,2016,sprint,school,5,Answers/Answer_2016_school_sprint_5.png,-29,high,True,clean negative integer
+2393,2016,sprint,school,6,Answers/Answer_2016_school_sprint_6.png,7,high,True,clean integer
+2394,2016,sprint,school,7,Answers/Answer_2016_school_sprint_7.png,28,high,True,stripped unit dots
+2395,2016,sprint,school,8,Answers/Answer_2016_school_sprint_8.png,6.75,high,True,stripped dollar sign
+2396,2016,sprint,school,9,Answers/Answer_2016_school_sprint_9.png,20,high,True,stripped unit feet
+2404,2016,sprint,state,16,Answers/Answer_2016_state_sprint_16.png,1/2,high,True,clean fraction
+2407,2016,sprint,state,19,Answers/Answer_2016_state_sprint_19.png,721,high,True,clean integer
+2409,2016,sprint,state,20,Answers/Answer_2016_state_sprint_20.png,12*sqrt(2),high,False,stripped unit units^2
+2416,2016,sprint,state,27,Answers/Answer_2016_state_sprint_27.png,119,high,True,stripped unit points
+2418,2016,sprint,state,29,Answers/Answer_2016_state_sprint_29.png,1899,high,True,stripped unit strings
+2432,2016,target,chapter,6,Answers/Answer_2016_chapter_target_6.png,1309,high,True,stripped unit seconds
+2434,2016,target,chapter,8,Answers/Answer_2016_chapter_target_8.png,39/128,high,True,fraction answer
+2435,2016,target,national,1,Answers/Answer_2016_national_target_1.png,648000,high,True,stripped unit sheets
+2436,2016,target,national,2,Answers/Answer_2016_national_target_2.png,24,high,True,clean integer
+2437,2016,target,national,3,Answers/Answer_2016_national_target_3.png,35,high,True,clean integer
+2438,2016,target,national,4,Answers/Answer_2016_national_target_4.png,3/7,high,True,clean fraction
+2439,2016,target,national,5,Answers/Answer_2016_national_target_5.png,17.45,high,True,stripped unit inches
+2440,2016,target,national,6,Answers/Answer_2016_national_target_6.png,701100,high,True,stripped comma from integer
+2441,2016,target,national,7,Answers/Answer_2016_national_target_7.png,14/15,high,True,simplified fraction
+2442,2016,target,national,8,Answers/Answer_2016_national_target_8.png,2/5,high,True,simplified fraction
+2443,2016,target,school,1,Answers/Answer_2016_school_target_1.png,30,high,True,stripped unit dimes
+2444,2016,target,school,2,Answers/Answer_2016_school_target_2.png,10,high,True,stripped unit day
+2445,2016,target,school,3,Answers/Answer_2016_school_target_3.png,9,high,True,stripped unit students
+2446,2016,target,school,4,Answers/Answer_2016_school_target_4.png,25,high,True,clean integer
+2447,2016,target,school,5,Answers/Answer_2016_school_target_5.png,9/2,high,True,mixed number converted to fraction and stripped unit
+2448,2016,target,school,6,Answers/Answer_2016_school_target_6.png,18,high,True,stripped unit paths
+2449,2016,target,school,7,Answers/Answer_2016_school_target_7.png,12,high,True,stripped unit sets
+2450,2016,target,school,8,Answers/Answer_2016_school_target_8.png,74,high,True,stripped unit ft^2
+2451,2016,target,state,1,Answers/Answer_2016_state_target_1.png,-8064,high,True,clean negative integer
+2452,2016,target,state,2,Answers/Answer_2016_state_target_2.png,6*pi+4,high,False,stripped unit inches and selected first valid expression
+2453,2016,target,state,3,Answers/Answer_2016_state_target_3.png,37.5,high,True,stripped unit percent
+2456,2016,target,state,6,Answers/Answer_2016_state_target_6.png,73/95,high,True,clean fraction
+2458,2016,target,state,8,Answers/Answer_2016_state_target_8.png,72*sqrt(2),high,False,stripped unit units^3
+2459,2016,team,chapter,1,Answers/Answer_2016_chapter_team_1.png,29,high,True,stripped unit percent
+2460,2016,team,chapter,10,Answers/Answer_2016_chapter_team_10.png,24,high,True,stripped unit tokens
+2461,2016,team,chapter,2,Answers/Answer_2016_chapter_team_2.png,1/4,high,True,simple fraction
+2462,2016,team,chapter,3,Answers/Answer_2016_chapter_team_3.png,146235,high,True,clean integer with comma removed
+2463,2016,team,chapter,4,Answers/Answer_2016_chapter_team_4.png,250pi,high,False,stripped unit feet
+2464,2016,team,chapter,5,Answers/Answer_2016_chapter_team_5.png,2160,high,True,clean integer
+2465,2016,team,chapter,6,Answers/Answer_2016_chapter_team_6.png,18,high,True,clean integer
+2466,2016,team,chapter,7,Answers/Answer_2016_chapter_team_7.png,16.3,high,True,stripped unit ml
+2467,2016,team,chapter,8,Answers/Answer_2016_chapter_team_8.png,24,high,True,stripped unit numbers
+2468,2016,team,chapter,9,Answers/Answer_2016_chapter_team_9.png,64,high,True,stripped unit paths
+2469,2016,team,national,1,Answers/Answer_2016_national_team_1.png,3/119,high,True,clean fraction
+2471,2016,team,national,2,Answers/Answer_2016_national_team_2.png,320,high,True,stripped unit in^2
+2472,2016,team,national,3,Answers/Answer_2016_national_team_3.png,-8,high,True,clean negative integer
+2473,2016,team,national,4,Answers/Answer_2016_national_team_4.png,384*sqrt(2),high,False,stripped unit feet
+2474,2016,team,national,5,Answers/Answer_2016_national_team_5.png,1200,high,True,stripped unit assignments
+2475,2016,team,national,6,Answers/Answer_2016_national_team_6.png,35,high,True,clean integer
+2476,2016,team,national,7,Answers/Answer_2016_national_team_7.png,31.2,high,True,stripped unit in^2
+2477,2016,team,national,8,Answers/Answer_2016_national_team_8.png,420,high,True,clean integer
+2478,2016,team,national,9,Answers/Answer_2016_national_team_9.png,90,high,True,stripped unit snakes
+2479,2016,team,school,1,Answers/Answer_2016_school_team_1.png,0.5,high,True,stripped unit grams
+2480,2016,team,school,10,Answers/Answer_2016_school_team_10.png,sqrt(2),high,False,square root formatted as sqrt(x)
+2481,2016,team,school,2,Answers/Answer_2016_school_team_2.png,24,high,True,stripped unit ordered pairs
+2482,2016,team,school,3,Answers/Answer_2016_school_team_3.png,60,high,True,stripped dollar sign and unit alternatives
+2483,2016,team,school,4,Answers/Answer_2016_school_team_4.png,7,high,True,stripped unit marbles
+2484,2016,team,school,5,Answers/Answer_2016_school_team_5.png,20,high,True,stripped unit in^2
+2485,2016,team,school,6,Answers/Answer_2016_school_team_6.png,15,high,True,clean integer
+2486,2016,team,school,7,Answers/Answer_2016_school_team_7.png,80,high,True,stripped unit hits
+2487,2016,team,school,8,Answers/Answer_2016_school_team_8.png,4,high,True,clean integer
+2488,2016,team,school,9,Answers/Answer_2016_school_team_9.png,68pi,high,False,stripped unit ft^3
+2489,2016,team,state,1,Answers/Answer_2016_state_team_1.png,25.7,high,True,stripped unit mi/h
+2491,2016,team,state,2,Answers/Answer_2016_state_team_2.png,0.056,high,True,clean decimal
+2492,2016,team,state,3,Answers/Answer_2016_state_team_3.png,54,high,True,stripped unit percent
+2493,2016,team,state,4,Answers/Answer_2016_state_team_4.png,"(2, 1, 2, 0, 0)",high,False,coordinate tuple answer
+2495,2016,team,state,6,Answers/Answer_2016_state_team_6.png,4.4,high,True,stripped unit times
+2501,2017,sprint,chapter,11,Answers/Answer_2017_chapter_sprint_11.png,80,high,True,stripped unit students
+2502,2017,sprint,chapter,12,Answers/Answer_2017_chapter_sprint_12.png,23,high,True,stripped unit triangles
+2514,2017,sprint,chapter,23,Answers/Answer_2017_chapter_sprint_23.png,26,high,True,stripped unit boys
+2516,2017,sprint,chapter,25,Answers/Answer_2017_chapter_sprint_25.png,11,high,True,stripped unit pairs
+2517,2017,sprint,chapter,26,Answers/Answer_2017_chapter_sprint_26.png,15,high,True,clean integer
+2519,2017,sprint,chapter,28,Answers/Answer_2017_chapter_sprint_28.png,24,high,True,stripped unit in^2
+2520,2017,sprint,chapter,29,Answers/Answer_2017_chapter_sprint_29.png,23/2048,high,True,fraction format
+2522,2017,sprint,chapter,30,Answers/Answer_2017_chapter_sprint_30.png,55,high,True,stripped unit ordered quintuples
+2526,2017,sprint,chapter,7,Answers/Answer_2017_chapter_sprint_7.png,94,high,True,clean integer
+2529,2017,sprint,national,1,Answers/Answer_2017_national_sprint_1.png,5600,high,True,stripped unit gallons
+2530,2017,sprint,national,10,Answers/Answer_2017_national_sprint_10.png,72,high,True,stripped unit squares
+2531,2017,sprint,national,11,Answers/Answer_2017_national_sprint_11.png,1,high,True,clean integer with question number
+2532,2017,sprint,national,12,Answers/Answer_2017_national_sprint_12.png,8,high,True,stripped unit gallons
+2533,2017,sprint,national,13,Answers/Answer_2017_national_sprint_13.png,8*sqrt(10),high,False,stripped unit units
+2534,2017,sprint,national,14,Answers/Answer_2017_national_sprint_14.png,9/64,high,True,fraction answer
+2535,2017,sprint,national,15,Answers/Answer_2017_national_sprint_15.png,550,high,True,clean integer
+2536,2017,sprint,national,16,Answers/Answer_2017_national_sprint_16.png,29,high,True,stripped unit students
+2537,2017,sprint,national,17,Answers/Answer_2017_national_sprint_17.png,12*sqrt(3),high,False,stripped unit cm
+2539,2017,sprint,national,19,Answers/Answer_2017_national_sprint_19.png,5/16,high,True,simplified fraction
+2540,2017,sprint,national,2,Answers/Answer_2017_national_sprint_2.png,72,high,True,clean integer
+2547,2017,sprint,national,26,Answers/Answer_2017_national_sprint_26.png,5/23,high,True,clean fraction
+2550,2017,sprint,national,29,Answers/Answer_2017_national_sprint_29.png,90.8,high,True,stripped unit inches
+2551,2017,sprint,national,3,Answers/Answer_2017_national_sprint_3.png,44,high,True,stripped unit percent
+2553,2017,sprint,national,4,Answers/Answer_2017_national_sprint_4.png,144,high,True,stripped unit units^2
+2554,2017,sprint,national,5,Answers/Answer_2017_national_sprint_5.png,-6/5,high,True,simple fraction
+2556,2017,sprint,national,7,Answers/Answer_2017_national_sprint_7.png,-4,high,True,clean negative integer
+2557,2017,sprint,national,8,Answers/Answer_2017_national_sprint_8.png,16 base 8,high,False,clean text answer
+2558,2017,sprint,national,9,Answers/Answer_2017_national_sprint_9.png,11,high,True,stripped unit integers
+2561,2017,sprint,state,11,Answers/Answer_2017_state_sprint_11.png,103423,high,True,"stripped unit grains, removed comma"
+2564,2017,sprint,state,14,Answers/Answer_2017_state_sprint_14.png,61,high,True,stripped unit ways
+2566,2017,sprint,state,16,Answers/Answer_2017_state_sprint_16.png,100,high,True,clean integer
+2567,2017,sprint,state,17,Answers/Answer_2017_state_sprint_17.png,432,high,True,clean integer
+2580,2017,sprint,state,29,Answers/Answer_2017_state_sprint_29.png,2/3,high,True,simple fraction
+2586,2017,sprint,state,7,Answers/Answer_2017_state_sprint_7.png,16.7,high,True,stripped unit percent
+2589,2017,target,national,1,Answers/Answer_2017_national_target_1.png,49,high,True,clean integer
+2590,2017,target,national,2,Answers/Answer_2017_national_target_2.png,61,high,True,stripped unit percent
+2591,2017,target,national,3,Answers/Answer_2017_national_target_3.png,67800320,high,True,stripped unit ways and commas from integer
+2592,2017,target,national,4,Answers/Answer_2017_national_target_4.png,72,high,True,stripped unit degrees
+2593,2017,target,national,5,Answers/Answer_2017_national_target_5.png,23,high,True,clean integer
+2594,2017,target,national,6,Answers/Answer_2017_national_target_6.png,-17,high,True,clean integer
+2595,2017,target,national,7,Answers/Answer_2017_national_target_7.png,sqrt(42)-5,high,False,extracted expression containing square root
+2596,2017,target,national,8,Answers/Answer_2017_national_target_8.png,288,high,True,stripped unit cryptocodes
+2599,2017,target,state,3,Answers/Answer_2017_state_target_3.png,7/30,high,True,simplified fraction
+2601,2017,target,state,5,Answers/Answer_2017_state_target_5.png,87/4,high,True,fraction
+2603,2017,target,state,7,Answers/Answer_2017_state_target_7.png,458,high,True,clean integer with units^2 omitted
+2604,2017,target,state,8,Answers/Answer_2017_state_target_8.png,2*sqrt(5)/5,high,False,"fraction with square root, stripped unit units"
+2611,2017,team,chapter,6,Answers/Answer_2017_chapter_team_6.png,3,high,True,clean integer
+2612,2017,team,chapter,7,Answers/Answer_2017_chapter_team_7.png,1/49,high,True,fraction
+2615,2017,team,national,1,Answers/Answer_2017_national_team_1.png,4,high,True,stripped unit prime numbers
+2616,2017,team,national,10,Answers/Answer_2017_national_team_10.png,3420,high,True,stripped unit ways
+2617,2017,team,national,2,Answers/Answer_2017_national_team_2.png,12,high,True,stripped unit lines
+2618,2017,team,national,3,Answers/Answer_2017_national_team_3.png,444,high,True,clean integer
+2619,2017,team,national,4,Answers/Answer_2017_national_team_4.png,1/4,high,True,fraction answer
+2620,2017,team,national,5,Answers/Answer_2017_national_team_5.png,40,high,True,stripped unit mi/h
+2621,2017,team,national,6,Answers/Answer_2017_national_team_6.png,21,high,True,stripped unit ways
+2622,2017,team,national,7,Answers/Answer_2017_national_team_7.png,55,high,True,clean integer
+2623,2017,team,national,8,Answers/Answer_2017_national_team_8.png,21,high,True,clean integer
+2624,2017,team,national,9,Answers/Answer_2017_national_team_9.png,165,high,True,stripped unit meters
+2625,2017,team,state,1,Answers/Answer_2017_state_team_1.png,162,high,True,clean integer
+2626,2017,team,state,10,Answers/Answer_2017_state_team_10.png,920/117,high,True,fraction answer
+2627,2017,team,state,2,Answers/Answer_2017_state_team_2.png,100,high,True,stripped unit kg
+2628,2017,team,state,3,Answers/Answer_2017_state_team_3.png,19,high,True,stripped unit triples
+2629,2017,team,state,4,Answers/Answer_2017_state_team_4.png,16,high,True,clean integer
+2630,2017,team,state,5,Answers/Answer_2017_state_team_5.png,12,high,True,clean integer
+2631,2017,team,state,6,Answers/Answer_2017_state_team_6.png,255025,high,True,stripped unit ways and comma
+2632,2017,team,state,7,Answers/Answer_2017_state_team_7.png,360/7,high,True,"fraction format, stripped unit degrees"
+2633,2017,team,state,8,Answers/Answer_2017_state_team_8.png,11,high,True,clean integer
+2634,2017,team,state,9,Answers/Answer_2017_state_team_9.png,176,high,True,stripped unit feet
+2667,2019,sprint,state,11,Answers/Answer_2019_state_sprint_11.png,2024,high,True,clean integer
+2686,2019,sprint,state,29,Answers/Answer_2019_state_sprint_29.png,16/91,high,True,fraction format
+2699,2021,sprint,state,13,Answers/Answer_2021_state_sprint_13.png,1/3,high,True,simplified fraction
+2700,2021,sprint,state,14,Answers/Answer_2021_state_sprint_14.png,2/5,high,True,fraction
+2703,2021,sprint,state,17,Answers/Answer_2021_state_sprint_17.png,20,high,True,stripped unit people
+2704,2021,sprint,state,18,Answers/Answer_2021_state_sprint_18.png,22,high,True,clean integer
+2707,2021,sprint,state,20,Answers/Answer_2021_state_sprint_20.png,65,high,True,stripped unit games
+2728,2022,sprint,chapter,12,Answers/Answer_2022_chapter_sprint_12.png,80.5,high,True,stripped unit points
+2729,2022,sprint,chapter,13,Answers/Answer_2022_chapter_sprint_13.png,21/16,high,True,"converted mixed number to improper fraction, stripped unit cups"
+2740,2022,sprint,chapter,23,Answers/Answer_2022_chapter_sprint_23.png,1.33,high,True,stripped unit m/s
+2742,2022,sprint,chapter,25,Answers/Answer_2022_chapter_sprint_25.png,7,high,True,stripped unit movies per month
+2743,2022,sprint,chapter,26,Answers/Answer_2022_chapter_sprint_26.png,18,high,True,clean integer
+2744,2022,sprint,chapter,27,Answers/Answer_2022_chapter_sprint_27.png,84,high,True,stripped unit groups
+2745,2022,sprint,chapter,28,Answers/Answer_2022_chapter_sprint_28.png,-16,high,True,clean negative integer
+2748,2022,sprint,chapter,30,Answers/Answer_2022_chapter_sprint_30.png,-392,high,True,clean integer
+2751,2022,sprint,chapter,6,Answers/Answer_2022_chapter_sprint_6.png,13,high,True,stripped unit rooms
+2753,2022,sprint,chapter,8,Answers/Answer_2022_chapter_sprint_8.png,102,high,True,stripped unit students
+2754,2022,sprint,chapter,9,Answers/Answer_2022_chapter_sprint_9.png,3,high,True,stripped unit colors
+2787,2023,sprint,chapter,11,Answers/Answer_2023_chapter_sprint_11.png,13/12,high,True,simplified fraction
+2788,2023,sprint,chapter,12,Answers/Answer_2023_chapter_sprint_12.png,18,high,True,clean integer
+2793,2023,sprint,chapter,17,Answers/Answer_2023_chapter_sprint_17.png,5,high,True,clean integer
+2794,2023,sprint,chapter,18,Answers/Answer_2023_chapter_sprint_18.png,294,high,True,clean integer
+2795,2023,sprint,chapter,19,Answers/Answer_2023_chapter_sprint_19.png,6,high,True,clean integer
+2797,2023,sprint,chapter,20,Answers/Answer_2023_chapter_sprint_20.png,40,high,True,stripped unit minutes
+2803,2023,sprint,chapter,26,Answers/Answer_2023_chapter_sprint_26.png,sqrt(30)/8,high,False,fraction with square root in numerator
+2805,2023,sprint,chapter,28,Answers/Answer_2023_chapter_sprint_28.png,-7,high,True,clean negative integer
+2812,2023,sprint,chapter,7,Answers/Answer_2023_chapter_sprint_7.png,2,high,True,clean integer
+2815,2023,sprint,state,1,Answers/Answer_2023_state_sprint_1.png,2,high,True,clean integer
+2817,2023,sprint,state,11,Answers/Answer_2023_state_sprint_11.png,4,high,True,stripped unit routes
+2819,2023,sprint,state,13,Answers/Answer_2023_state_sprint_13.png,3,high,True,stripped unit hours
+2820,2023,sprint,state,14,Answers/Answer_2023_state_sprint_14.png,25,high,True,clean integer
+2823,2023,sprint,state,17,Answers/Answer_2023_state_sprint_17.png,8,high,True,stripped unit meters
+2824,2023,sprint,state,18,Answers/Answer_2023_state_sprint_18.png,sqrt(21)-2,high,False,extracted radical expression
+2827,2023,sprint,state,20,Answers/Answer_2023_state_sprint_20.png,146,high,True,clean integer answer
+2835,2023,sprint,state,28,Answers/Answer_2023_state_sprint_28.png,-2.3,high,True,decimal answer
+2837,2023,sprint,state,3,Answers/Answer_2023_state_sprint_3.png,86,high,True,clean integer
+2839,2023,sprint,state,4,Answers/Answer_2023_state_sprint_4.png,55,high,True,stripped unit degrees
+2840,2023,sprint,state,5,Answers/Answer_2023_state_sprint_5.png,3,high,True,clean integer
+2841,2023,sprint,state,6,Answers/Answer_2023_state_sprint_6.png,2039,high,True,clean integer
+2842,2023,sprint,state,7,Answers/Answer_2023_state_sprint_7.png,81,high,True,stripped unit mm^2
+2843,2023,sprint,state,8,Answers/Answer_2023_state_sprint_8.png,25/6,high,True,converted mixed number to improper fraction 25/6
+2844,2023,sprint,state,9,Answers/Answer_2023_state_sprint_9.png,13,high,True,clean integer
+2845,2023,target,chapter,1,Answers/Answer_2023_chapter_target_1.png,1.50,high,True,stripped currency symbol $
+2846,2023,target,chapter,2,Answers/Answer_2023_chapter_target_2.png,1.21,high,True,stripped unit seconds
+2847,2023,target,chapter,3,Answers/Answer_2023_chapter_target_3.png,-4,high,True,clean negative integer
+2848,2023,target,chapter,4,Answers/Answer_2023_chapter_target_4.png,22.1,high,True,stripped unit cm^2
+2849,2023,target,chapter,5,Answers/Answer_2023_chapter_target_5.png,148,high,True,stripped unit blocks
+2851,2023,target,chapter,7,Answers/Answer_2023_chapter_target_7.png,576pi,high,False,stripped unit m^2
+2852,2023,target,chapter,8,Answers/Answer_2023_chapter_target_8.png,17/32,high,True,simplified fraction
+2855,2023,target,state,3,Answers/Answer_2023_state_target_3.png,53,high,True,stripped unit Sundays
+2857,2023,target,state,5,Answers/Answer_2023_state_target_5.png,18,high,True,clean integer
+2859,2023,target,state,7,Answers/Answer_2023_state_target_7.png,849660,high,True,stripped unit m^2 and comma
+2860,2023,target,state,8,Answers/Answer_2023_state_target_8.png,5320,high,True,clean integer
+2861,2023,team,chapter,1,Answers/Answer_2023_chapter_team_1.png,35040,high,True,clean integer without comma
+2862,2023,team,chapter,10,Answers/Answer_2023_chapter_team_10.png,16,high,True,stripped unit integers
+2863,2023,team,chapter,2,Answers/Answer_2023_chapter_team_2.png,7,high,True,stripped unit buses
+2864,2023,team,chapter,3,Answers/Answer_2023_chapter_team_3.png,30,high,True,clean integer
+2865,2023,team,chapter,4,Answers/Answer_2023_chapter_team_4.png,500,high,True,stripped unit residents
+2866,2023,team,chapter,5,Answers/Answer_2023_chapter_team_5.png,83,high,True,clean integer
+2867,2023,team,chapter,6,Answers/Answer_2023_chapter_team_6.png,1.4,high,True,clean decimal
+2868,2023,team,chapter,7,Answers/Answer_2023_chapter_team_7.png,11,high,True,stripped unit triangles
+2869,2023,team,chapter,8,Answers/Answer_2023_chapter_team_8.png,24,high,True,stripped unit units^2
+2870,2023,team,chapter,9,Answers/Answer_2023_chapter_team_9.png,18/25,high,True,simplified fraction
+2871,2023,team,state,1,Answers/Answer_2023_state_team_1.png,6,high,True,clean integer
+2873,2023,team,state,2,Answers/Answer_2023_state_team_2.png,121,high,True,"clean integer, stripped unit 7th graders"
+2875,2023,team,state,4,Answers/Answer_2023_state_team_4.png,52,high,True,stripped unit %
+2876,2023,team,state,5,Answers/Answer_2023_state_team_5.png,1.4,high,True,stripped unit units^2
+2877,2023,team,state,6,Answers/Answer_2023_state_team_6.png,60,high,True,"clean integer, stripped unit 'ordered pairs'"
+2879,2023,team,state,8,Answers/Answer_2023_state_team_8.png,71,high,True,"clean integer, stripped unit configurations"
+2880,2023,team,state,9,Answers/Answer_2023_state_team_9.png,33800,high,True,clean integer without comma
+2883,2024,sprint,chapter,11,Answers/Answer_2024_chapter_sprint_11.png,600,high,True,stripped unit students
+2884,2024,sprint,chapter,12,Answers/Answer_2024_chapter_sprint_12.png,9,high,True,stripped unit zips
+2890,2024,sprint,chapter,18,Answers/Answer_2024_chapter_sprint_18.png,40,high,True,stripped unit cm^2
+2891,2024,sprint,chapter,19,Answers/Answer_2024_chapter_sprint_19.png,15,high,True,clean integer
+2893,2024,sprint,chapter,20,Answers/Answer_2024_chapter_sprint_20.png,37/63,high,True,clean fraction
+2901,2024,sprint,chapter,28,Answers/Answer_2024_chapter_sprint_28.png,123475869,high,True,stripped commas from integer
+2902,2024,sprint,chapter,29,Answers/Answer_2024_chapter_sprint_29.png,2/3,high,True,simplified fraction
+2904,2024,sprint,chapter,30,Answers/Answer_2024_chapter_sprint_30.png,54,high,True,stripped unit cm^2
+2906,2024,sprint,chapter,5,Answers/Answer_2024_chapter_sprint_5.png,12,high,True,stripped unit cm
+2908,2024,sprint,chapter,7,Answers/Answer_2024_chapter_sprint_7.png,18,high,True,stripped unit cm
+2910,2024,sprint,chapter,9,Answers/Answer_2024_chapter_sprint_9.png,50,high,True,clean integer
+2913,2024,sprint,school,11,Answers/Answer_2024_school_sprint_11.png,10,high,True,clean integer
+2914,2024,sprint,school,12,Answers/Answer_2024_school_sprint_12.png,65,high,True,stripped unit matches
+2915,2024,sprint,school,13,Answers/Answer_2024_school_sprint_13.png,10560,high,True,stripped unit inches
+2917,2024,sprint,school,15,Answers/Answer_2024_school_sprint_15.png,30%,high,True,"stripped trailing unit or kept percentage sign? Wait, prompt says: Omit trailing units like cm, sq in, degrees, students, etc., unless the answer is non-numeric. Usually percentages are treated like units or decimals, but let's check standard practice. Often MATHCOUNTS accepts 30 or 30%. The image says 30%. Let's look at the instruction: 'Omit trailing units like cm...'. Is % a unit? Usually yes, but 30% is a standard answer format. Let's provide '30%' or '30'. Wait, usually percent is required if asked for a percent, or stripped if numerical. Let's keep it as '30%' since it's explicitly shown."
+2918,2024,sprint,school,16,Answers/Answer_2024_school_sprint_16.png,17,high,True,stripped unit feet
+2920,2024,sprint,school,18,Answers/Answer_2024_school_sprint_18.png,10,high,True,stripped unit units^2
+2921,2024,sprint,school,19,Answers/Answer_2024_school_sprint_19.png,23,high,True,stripped unit people
+2923,2024,sprint,school,20,Answers/Answer_2024_school_sprint_20.png,30,high,True,stripped unit units^2
+2924,2024,sprint,school,21,Answers/Answer_2024_school_sprint_21.png,21,high,True,clean integer
+2925,2024,sprint,school,22,Answers/Answer_2024_school_sprint_22.png,66,high,True,stripped unit units^2
+2926,2024,sprint,school,23,Answers/Answer_2024_school_sprint_23.png,5/16,high,True,simplified fraction
+2927,2024,sprint,school,24,Answers/Answer_2024_school_sprint_24.png,42,high,True,clean integer
+2928,2024,sprint,school,25,Answers/Answer_2024_school_sprint_25.png,-81,high,True,clean negative integer
+2929,2024,sprint,school,26,Answers/Answer_2024_school_sprint_26.png,2/9,high,True,simplified fraction
+2930,2024,sprint,school,27,Answers/Answer_2024_school_sprint_27.png,3/5,high,True,stripped unit gallon
+2931,2024,sprint,school,28,Answers/Answer_2024_school_sprint_28.png,7/2,high,True,converted mixed number to improper fraction and removed unit hours
+2932,2024,sprint,school,29,Answers/Answer_2024_school_sprint_29.png,4/9,high,True,clean fraction
+2934,2024,sprint,school,30,Answers/Answer_2024_school_sprint_30.png,32,high,True,clean integer with question number
+2935,2024,sprint,school,4,Answers/Answer_2024_school_sprint_4.png,872000,high,True,clean integer
+2936,2024,sprint,school,5,Answers/Answer_2024_school_sprint_5.png,15,high,True,stripped unit inches
+2938,2024,sprint,school,7,Answers/Answer_2024_school_sprint_7.png,1,high,True,stripped unit degree
+2939,2024,sprint,school,8,Answers/Answer_2024_school_sprint_8.png,11%,high,True,percentage answer
+2945,2024,sprint,state,13,Answers/Answer_2024_state_sprint_13.png,8/11,high,True,stripped unit hours
+2948,2024,sprint,state,16,Answers/Answer_2024_state_sprint_16.png,-1,high,True,clean integer
+2949,2024,sprint,state,17,Answers/Answer_2024_state_sprint_17.png,11/15,high,True,simplified fraction
+2951,2024,sprint,state,19,Answers/Answer_2024_state_sprint_19.png,40,high,True,clean integer
+2953,2024,sprint,state,20,Answers/Answer_2024_state_sprint_20.png,100pi,high,False,stripped unit m^3
+2956,2024,sprint,state,23,Answers/Answer_2024_state_sprint_23.png,7pi/3,high,False,stripped unit cm^2
+2961,2024,sprint,state,28,Answers/Answer_2024_state_sprint_28.png,72,high,True,"clean integer, stripped unit factors"
+2962,2024,sprint,state,29,Answers/Answer_2024_state_sprint_29.png,4*sqrt(10),high,False,"formatted square root expression, stripped trailing units"
+2971,2024,target,chapter,1,Answers/Answer_2024_chapter_target_1.png,17,high,True,stripped unit picnic tables
+2972,2024,target,chapter,2,Answers/Answer_2024_chapter_target_2.png,36,high,True,stripped unit in^2
+2973,2024,target,chapter,3,Answers/Answer_2024_chapter_target_3.png,300,high,True,stripped unit minutes
+2974,2024,target,chapter,4,Answers/Answer_2024_chapter_target_4.png,182,high,True,stripped unit cm
+2975,2024,target,chapter,5,Answers/Answer_2024_chapter_target_5.png,21,high,True,stripped unit blocks
+2977,2024,target,chapter,7,Answers/Answer_2024_chapter_target_7.png,15,high,True,stripped unit mL
+2978,2024,target,chapter,8,Answers/Answer_2024_chapter_target_8.png,15,high,True,stripped unit lilypads
+2979,2024,target,school,1,Answers/Answer_2024_school_target_1.png,339,high,True,stripped dollar sign and unit alternatives
+2980,2024,target,school,2,Answers/Answer_2024_school_target_2.png,8,high,True,stripped unit points
+2981,2024,target,school,3,Answers/Answer_2024_school_target_3.png,28,high,True,stripped unit days
+2982,2024,target,school,4,Answers/Answer_2024_school_target_4.png,1600,high,True,stripped unit bushels
+2983,2024,target,school,5,Answers/Answer_2024_school_target_5.png,9.34%,high,True,stripped unit %
+2984,2024,target,school,6,Answers/Answer_2024_school_target_6.png,-4,high,True,clean negative integer
+2985,2024,target,school,7,Answers/Answer_2024_school_target_7.png,20,high,True,stripped unit orders
+2986,2024,target,school,8,Answers/Answer_2024_school_target_8.png,731,high,True,clean integer
+2987,2024,target,state,1,Answers/Answer_2024_state_target_1.png,12,high,True,stripped unit ounces
+2989,2024,target,state,3,Answers/Answer_2024_state_target_3.png,56,high,True,stripped unit people
+2990,2024,target,state,4,Answers/Answer_2024_state_target_4.png,3.1,high,True,stripped unit years
+2994,2024,target,state,8,Answers/Answer_2024_state_target_8.png,6.96,high,True,stripped unit %
+2995,2024,team,chapter,1,Answers/Answer_2024_chapter_team_1.png,5,high,True,stripped unit darts
+2996,2024,team,chapter,10,Answers/Answer_2024_chapter_team_10.png,6600,high,True,stripped unit cents
+2997,2024,team,chapter,2,Answers/Answer_2024_chapter_team_2.png,26.6,high,True,stripped unit years
+2998,2024,team,chapter,3,Answers/Answer_2024_chapter_team_3.png,37.3,high,True,stripped unit cm^2
+2999,2024,team,chapter,4,Answers/Answer_2024_chapter_team_4.png,270,high,True,stripped unit computers
+3000,2024,team,chapter,5,Answers/Answer_2024_chapter_team_5.png,15,high,True,stripped unit Golden Retrievers
+3001,2024,team,chapter,6,Answers/Answer_2024_chapter_team_6.png,12139,high,True,removed comma from integer
+3002,2024,team,chapter,7,Answers/Answer_2024_chapter_team_7.png,29,high,True,stripped trailing text 'ordered triples'
+3004,2024,team,chapter,9,Answers/Answer_2024_chapter_team_9.png,15/7,high,True,mixed number converted to improper fraction
+3005,2024,team,state,1,Answers/Answer_2024_state_team_1.png,2.24,high,True,stripped unit miles
+3007,2024,team,state,2,Answers/Answer_2024_state_team_2.png,23,high,True,stripped unit cents
+3008,2024,team,state,3,Answers/Answer_2024_state_team_3.png,6,high,True,stripped unit terms
+3009,2024,team,state,4,Answers/Answer_2024_state_team_4.png,29,high,True,stripped unit points
+3011,2024,team,state,6,Answers/Answer_2024_state_team_6.png,-30,high,True,clean integer with negative sign
+3013,2024,team,state,8,Answers/Answer_2024_state_team_8.png,1024/1033,high,True,fraction format
+3014,2024,team,state,9,Answers/Answer_2024_state_team_9.png,52,high,True,stripped unit integers
+3015,2025,sprint,chapter,1,Answers/Answer_2025_chapter_sprint_1.png,14,high,True,clean integer
+3016,2025,sprint,chapter,10,Answers/Answer_2025_chapter_sprint_10.png,36pi,high,False,stripped unit cm^3
+3017,2025,sprint,chapter,11,Answers/Answer_2025_chapter_sprint_11.png,11,high,True,clean integer
+3018,2025,sprint,chapter,12,Answers/Answer_2025_chapter_sprint_12.png,315,high,True,stripped unit in^3
+3019,2025,sprint,chapter,13,Answers/Answer_2025_chapter_sprint_13.png,5,high,True,stripped unit ways
+3020,2025,sprint,chapter,14,Answers/Answer_2025_chapter_sprint_14.png,9,high,True,stripped unit cm^2
+3021,2025,sprint,chapter,15,Answers/Answer_2025_chapter_sprint_15.png,3/88,high,True,simplified fraction
+3022,2025,sprint,chapter,16,Answers/Answer_2025_chapter_sprint_16.png,6,high,True,stripped unit ft^3
+3023,2025,sprint,chapter,17,Answers/Answer_2025_chapter_sprint_17.png,14,high,True,clean integer
+3024,2025,sprint,chapter,18,Answers/Answer_2025_chapter_sprint_18.png,80,high,True,clean integer
+3025,2025,sprint,chapter,19,Answers/Answer_2025_chapter_sprint_19.png,15,high,True,clean integer
+3026,2025,sprint,chapter,2,Answers/Answer_2025_chapter_sprint_2.png,59,high,True,clean integer
+3027,2025,sprint,chapter,20,Answers/Answer_2025_chapter_sprint_20.png,90,high,True,clean integer
+3028,2025,sprint,chapter,21,Answers/Answer_2025_chapter_sprint_21.png,19,high,True,stripped unit cm
+3029,2025,sprint,chapter,22,Answers/Answer_2025_chapter_sprint_22.png,8,high,True,clean integer
+3030,2025,sprint,chapter,23,Answers/Answer_2025_chapter_sprint_23.png,6,high,True,clean integer
+3031,2025,sprint,chapter,24,Answers/Answer_2025_chapter_sprint_24.png,15,high,True,stripped trailing units ordered pairs
+3032,2025,sprint,chapter,25,Answers/Answer_2025_chapter_sprint_25.png,2*sqrt(3),high,False,stripped unit inches
+3033,2025,sprint,chapter,26,Answers/Answer_2025_chapter_sprint_26.png,44,high,True,clean integer with stripped units
+3034,2025,sprint,chapter,27,Answers/Answer_2025_chapter_sprint_27.png,3,high,True,clean integer
+3035,2025,sprint,chapter,28,Answers/Answer_2025_chapter_sprint_28.png,6,high,True,clean integer
+3036,2025,sprint,chapter,29,Answers/Answer_2025_chapter_sprint_29.png,8,high,True,stripped unit ordered pairs
+3037,2025,sprint,chapter,3,Answers/Answer_2025_chapter_sprint_3.png,3,high,True,clean integer
+3038,2025,sprint,chapter,30,Answers/Answer_2025_chapter_sprint_30.png,3^(3)sqrt(450),high,False,stripped unit cm
+3039,2025,sprint,chapter,4,Answers/Answer_2025_chapter_sprint_4.png,2/5,high,True,clean fraction
+3040,2025,sprint,chapter,5,Answers/Answer_2025_chapter_sprint_5.png,7,high,True,stripped unit years
+3041,2025,sprint,chapter,6,Answers/Answer_2025_chapter_sprint_6.png,9,high,True,clean integer
+3042,2025,sprint,chapter,7,Answers/Answer_2025_chapter_sprint_7.png,600,high,True,stripped unit cm^2
+3043,2025,sprint,chapter,8,Answers/Answer_2025_chapter_sprint_8.png,14,high,True,clean integer
+3044,2025,sprint,chapter,9,Answers/Answer_2025_chapter_sprint_9.png,4,high,True,clean integer

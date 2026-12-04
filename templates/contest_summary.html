@@ -52,6 +52,9 @@ th {
         <button onclick="window.location.href='/logout'">Logout</button>
     </div>
     <h2>Scores:</h2>
+    {% if mode == 'collaborative' %}
+    <p style="font-size: 18px;"><strong>Team Score: {{ team_score }}</strong></p>
+    {% endif %}
     <table>
         <thead>
             <tr>
@@ -68,6 +71,108 @@ th {
             {% endfor %}
         </tbody>
     </table>
+
+    {% if mode == 'collaborative' and collaborative_results %}
+    <div style="margin-top: 30px;">
+        <h2>Collaborative Results Breakdown</h2>
+        {% set has_pending_self_grade = collaborative_results | selectattr('needs_self_grade') | selectattr('self_grade_result', 'none') | list | length > 0 %}
+        {% if has_pending_self_grade %}
+            {% if is_host %}
+            <p style="background-color: #fff3cd; border: 1px solid #ffeeba; color: #856404; padding: 10px 14px; border-radius: 4px;">
+                <strong>Self-Grading Needed:</strong> Some problems do not have an unambiguous answer in the database. Please compare the team's Final Answer against the Answer Image below and mark each as Correct or Incorrect.
+            </p>
+            {% else %}
+            <p style="background-color: #e8f4fd; border: 1px solid #bee5eb; color: #0c5460; padding: 10px 14px; border-radius: 4px;">
+                Some problems do not have an unambiguous answer in the database and are awaiting self-grading by the room host.
+            </p>
+            {% endif %}
+        {% endif %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Problem</th>
+                    <th>Assigned User</th>
+                    <th>User1 Answer</th>
+                    <th>Double Check User</th>
+                    <th>User2 Answer</th>
+                    <th>Final Answer</th>
+                    <th>Correct Answer</th>
+                    <th>Result</th>
+                    <th>Points</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in collaborative_results %}
+                <tr>
+                    <td>{{ r.description }}</td>
+                    <td>{{ r.assigned_user }}</td>
+                    <td>{{ r.user1_answer }}</td>
+                    <td>{{ r.double_check_user }}</td>
+                    <td>{{ r.user2_answer }}</td>
+                    <td><strong>{{ r.final_answer }}</strong></td>
+                    <td>
+                        {% if r.true_answer %}
+                            <div>{{ r.true_answer }}</div>
+                        {% endif %}
+                        {% if r.needs_self_grade and r.A_url %}
+                            <div style="margin-top: 4px;">
+                                <img src="{{ r.A_url }}" alt="Answer Image" style="max-width: 280px; max-height: 160px; border: 1px solid #ccc; border-radius: 4px; cursor: pointer;" onclick="window.open(this.src, '_blank')" title="Click to view full size">
+                            </div>
+                        {% elif not r.true_answer and r.A_url %}
+                            <button type="button" onclick="toggleAnswerView('collab-ans-{{ r.problem_id }}', this)" style="padding: 4px 8px; background-color: #27ae60; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px;">
+                                Show Answer
+                            </button>
+                            <div id="collab-ans-{{ r.problem_id }}" style="display: none; margin-top: 6px;">
+                                <img src="{{ r.A_url }}" alt="Answer Image" style="max-width: 280px; max-height: 160px; border: 1px solid #ccc; border-radius: 4px; cursor: pointer;" onclick="window.open(this.src, '_blank')" title="Click to view full size">
+                            </div>
+                        {% elif not r.true_answer and not r.A_url %}
+                            <span style="color: #888;">N/A</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if r.needs_self_grade %}
+                            {% if r.self_grade_result == 2 %}
+                                <span style="color: #27ae60; font-weight: bold;">✓ Correct (Self-graded)</span>
+                            {% elif r.self_grade_result == 0 %}
+                                <span style="color: #c0392b; font-weight: bold;">✗ Incorrect (Self-graded)</span>
+                            {% else %}
+                                <span style="color: #d35400; font-weight: bold;">Pending Self-Grade</span>
+                            {% endif %}
+                            {% if is_host %}
+                            <div style="margin-top: 6px; display: flex; gap: 6px;">
+                                <form method="post" action="{{ url_for('arena.collaborative_self_grade') }}" style="display: inline;">
+                                    <input type="hidden" name="room_id" value="{{ room_id }}">
+                                    <input type="hidden" name="problem_id" value="{{ r.problem_id }}">
+                                    <input type="hidden" name="grade_result" value="2">
+                                    <button type="submit" style="padding: 4px 10px; background-color: {{ '#1e8449' if r.self_grade_result == 2 else '#27ae60' }}; color: white; border: {{ '2px solid #145a32' if r.self_grade_result == 2 else 'none' }}; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold;">
+                                        ✓ Correct
+                                    </button>
+                                </form>
+                                <form method="post" action="{{ url_for('arena.collaborative_self_grade') }}" style="display: inline;">
+                                    <input type="hidden" name="room_id" value="{{ room_id }}">
+                                    <input type="hidden" name="problem_id" value="{{ r.problem_id }}">
+                                    <input type="hidden" name="grade_result" value="0">
+                                    <button type="submit" style="padding: 4px 10px; background-color: {{ '#922b21' if r.self_grade_result == 0 else '#c0392b' }}; color: white; border: {{ '2px solid #641e16' if r.self_grade_result == 0 else 'none' }}; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold;">
+                                        ✗ Incorrect
+                                    </button>
+                                </form>
+                            </div>
+                            {% endif %}
+                        {% elif r.is_correct %}
+                            <span style="color: #27ae60; font-weight: bold;">✓ Correct</span>
+                        {% elif r.final_answer %}
+                            <span style="color: #c0392b; font-weight: bold;">✗ Incorrect</span>
+                        {% else %}
+                            <span style="color: #888;">Unanswered</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ r.points }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
 
     {% if requested_problems %}
     <div style="margin-top: 30px;">
@@ -150,6 +255,7 @@ th {
             </tbody>
         </table>
     </div>
+    {% endif %}
 
     <script>
         function toggleProblemView(rowId, btn) {
@@ -178,6 +284,5 @@ th {
             }
         }
     </script>
-    {% endif %}
 </body>
 </html>

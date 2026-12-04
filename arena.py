@@ -2,10 +2,97 @@ from flask import Blueprint, request, redirect, url_for, session, render_templat
 import sqlalchemy
 import time
 import datetime
-from utils import login_required, fetch_problems_by_filter, get_all_filters
+from utils import (
+    login_required, fetch_problems_by_filter, get_all_filters,
+    check_answer_match, calculate_regular_points, is_unambiguous_math_answer
+)
+import json
 from db_aws import sql_db
 
 arena_bp = Blueprint('arena', __name__)
+
+
+def _ensure_collaborative_schema(conn):
+    """Ensure room_collaborative_state table and rooms.collaborative_scored column exist."""
+    conn.execute(sqlalchemy.text('''
+        CREATE TABLE IF NOT EXISTS room_collaborative_state (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            room_id INT NOT NULL,
+            problem_id INT NOT NULL,
+            problem_index INT NOT NULL,
+            assigned_user VARCHAR(255) DEFAULT NULL,
+            user1_answer TEXT DEFAULT NULL,
+            double_check_user VARCHAR(255) DEFAULT NULL,
+            user2_answer TEXT DEFAULT NULL,
+            final_answer TEXT DEFAULT NULL,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            UNIQUE KEY unique_room_prob (room_id, problem_id)
+        )
+    '''))
+    col = conn.execute(sqlalchemy.text("SHOW COLUMNS FROM rooms LIKE 'collaborative_scored'")).fetchone()
+    if not col:
+        conn.execute(sqlalchemy.text("ALTER TABLE rooms ADD COLUMN collaborative_scored TINYINT DEFAULT 0"))
+    sg_col = conn.execute(sqlalchemy.text("SHOW COLUMNS FROM room_collaborative_state LIKE 'self_grade_result'")).fetchone()
+    if not sg_col:
+        conn.execute(sqlalchemy.text("ALTER TABLE room_collaborative_state ADD COLUMN self_grade_result INT DEFAULT NULL"))
+
+
+def _ensure_collaborative_rows(conn, room_id, problem_ids):
+    """Ensure every problem in the room's contest has a row in room_collaborative_state."""
+    _ensure_collaborative_schema(conn)
+    for idx, pid in enumerate(problem_ids):
+        conn.execute(sqlalchemy.text('''
+            INSERT IGNORE INTO room_collaborative_state (room_id, problem_id, problem_index)
+            VALUES (:room_id, :problem_id, :problem_index)
+        '''), {'room_id': int(room_id), 'problem_id': int(pid), 'problem_index': idx})
+    conn.commit()
+
+
+def _evaluate_collaborative_answer(final_ans, self_grade_result, true_ans, accepted_ans, q_num, lvl, fmt):
+    """Evaluate a collaborative final answer, returning (is_correct, needs_self_grade, pts)."""
+    final_ans = (final_ans or '').strip()
+    if not final_ans:
+        return False, False, 0
+
+    cand_answers = []
+    if true_ans and str(true_ans).strip():
+        cand_answers.append(str(true_ans).strip())
+    if accepted_ans and str(accepted_ans).strip():
+        try:
+            parsed = json.loads(accepted_ans)
+            if isinstance(parsed, list):
+                cand_answers.extend(str(x).strip() for x in parsed if x is not None and str(x).strip())
+            elif isinstance(parsed, str) and parsed.strip():
+                cand_answers.append(parsed.strip())
+        except Exception:
+            cand_answers.append(str(accepted_ans).strip())
+
+    is_unambiguous = any(is_unambiguous_math_answer(c) for c in cand_answers) if cand_answers else False
+
+    is_correct = False
+    needs_self_grade = False
+    if cand_answers and check_answer_match(final_ans, accepted_ans, true_ans):
+        is_correct = True
+    elif cand_answers and is_unambiguous:
+        is_correct = False
+    else:
+        # No answer in DB or ambiguous answer: host self-scores using answer image
+        needs_self_grade = True
+        if self_grade_result == 2:
+            is_correct = True
+        elif self_grade_result == 0:
+            is_correct = False
+
+    pts = 0
+    if is_correct and q_num is not None:
+        pts = calculate_regular_points(q_num, lvl, fmt, button_factor=2)
+    return is_correct, needs_self_grade, pts
+
+
+def _get_room_host(conn, room_id):
+    """Return the username of the room host (first user in room{room_id})."""
+    row = conn.execute(sqlalchemy.text(f"SELECT username FROM room{int(room_id)} ORDER BY id ASC LIMIT 1")).fetchone()
+    return row[0] if row else None
 
 
 def update_in_lobby_flag(username, set_flag):
@@ -201,9 +288,20 @@ def arena_setup():
                 conn.execute(sqlalchemy.text('''
                     DELETE FROM room_problem_solvers WHERE room_id = :room_id
                 '''), {'room_id': room_id})
+                try:
+                    _ensure_collaborative_schema(conn)
+                    conn.execute(sqlalchemy.text('''
+                        DELETE FROM room_collaborative_state WHERE room_id = :room_id
+                    '''), {'room_id': room_id})
+                    conn.execute(sqlalchemy.text('''
+                        UPDATE rooms SET collaborative_scored = 0 WHERE id = :room_id
+                    '''), {'room_id': room_id})
+                except Exception as ce:
+                    print(f"Note clearing collaborative state: {ce}")
                 conn.commit()
                 #session['filter_criteria'] = None
-                session['filter_name'] = f"arena_{room_id}"
+                if not (session.get('playlist_id') and not session.get('filter_criteria')):
+                    session['filter_name'] = f"arena_{room_id}"
                 return redirect(url_for('arena.arena_setup', room_id=room_id))
             elif room and room[0] == 'init':
                 print("Room is init...")
@@ -812,6 +910,14 @@ def arena_problem():
                 except Exception as e:
                     print(f"Error fetching live scores: {e}")
 
+            is_host = False
+            if mode == 'collaborative' and room_id:
+                try:
+                    _ensure_collaborative_rows(conn, room_id, problem_ids)
+                    is_host = (_get_room_host(conn, room_id) == session.get('username'))
+                except Exception as ce:
+                    print(f"Error initializing collaborative rows: {ce}")
+
             return render_template(
                 'arena_problem.html',
                 question_number=question_number,
@@ -836,6 +942,7 @@ def arena_problem():
                 badge_notification=badge_notification,
                 star_notification=star_notification,
                 mode=mode,
+                is_host=is_host,
                 demo_requested=demo_requested,
                 live_scoreboard=bool(live_scoreboard),
                 scores=scores
@@ -843,6 +950,189 @@ def arena_problem():
     except Exception as e:
         print(f"Error during display problem: {e}")
         return "An error occurred while displaying the problem."
+
+
+@arena_bp.route('/jump_to_problem/<int:idx>')
+@login_required
+def jump_to_problem(idx):
+    problem_ids = session.get('problem_ids', [])
+    if problem_ids and 0 <= idx < len(problem_ids):
+        session['problem_index'] = idx
+        session['show_answer'] = False
+        session['allow_self_grade'] = False
+    return redirect(url_for('arena.arena_problem'))
+
+
+@arena_bp.route('/collaborative_state/<int:room_id>', methods=['GET'])
+@login_required
+def collaborative_state(room_id):
+    current_user = session.get('username')
+    try:
+        with sql_db.connect() as conn:
+            _ensure_collaborative_schema(conn)
+            problem_ids = session.get('problem_ids', [])
+            if problem_ids and int(room_id) == int(session.get('room_id') or 0):
+                _ensure_collaborative_rows(conn, room_id, problem_ids)
+
+            host_username = _get_room_host(conn, room_id)
+            rows = conn.execute(sqlalchemy.text('''
+                SELECT
+                    rcs.problem_id,
+                    rcs.problem_index,
+                    rcs.assigned_user,
+                    rcs.user1_answer,
+                    rcs.double_check_user,
+                    rcs.user2_answer,
+                    rcs.final_answer,
+                    p.year,
+                    p.format,
+                    p.level,
+                    p.question_number
+                FROM room_collaborative_state rcs
+                LEFT JOIN problems p ON p.id = rcs.problem_id
+                WHERE rcs.room_id = :room_id
+                ORDER BY rcs.problem_index ASC
+            '''), {'room_id': room_id}).fetchall()
+
+            result_rows = []
+            for r in rows:
+                u1 = r[3] or ''
+                u2 = r[5] or ''
+                final_a = r[6] or ''
+                has_user_ans = bool(u1.strip() or u2.strip())
+                highlight_blue = has_user_ans and not bool(final_a.strip())
+                fmt_str = r[8].capitalize() if r[8] else ''
+                lvl_str = r[9].capitalize() if r[9] else ''
+                desc = f"#{r[1] + 1} — {fmt_str}, {r[7]}, {lvl_str} (Q{r[10]})" if r[7] else f"#{r[1] + 1}"
+                result_rows.append({
+                    'problem_id': r[0],
+                    'problem_index': r[1],
+                    'description': desc,
+                    'assigned_user': r[2] or '',
+                    'user1_answer': u1,
+                    'double_check_user': r[4] or '',
+                    'user2_answer': u2,
+                    'final_answer': final_a,
+                    'highlight_blue': highlight_blue,
+                })
+
+            return jsonify({
+                'is_host': (host_username == current_user),
+                'host_username': host_username or '',
+                'current_user': current_user or '',
+                'rows': result_rows,
+            })
+    except Exception as e:
+        print(f"Error fetching collaborative state: {e}")
+        return jsonify({'error': str(e)}), 500
+
+
+@arena_bp.route('/collaborative_action', methods=['POST'])
+@login_required
+def collaborative_action():
+    username = session.get('username')
+    data = request.get_json(silent=True) or {}
+    room_id = data.get('room_id') or session.get('room_id')
+    problem_id = data.get('problem_id')
+    action = data.get('action')
+    answer = (data.get('answer') or '').strip()
+
+    if not room_id or not problem_id or not action or not username:
+        return jsonify({'success': False, 'error': 'Missing parameters'}), 400
+
+    room_id = int(room_id)
+    problem_id = int(problem_id)
+
+    try:
+        with sql_db.connect() as conn:
+            _ensure_collaborative_schema(conn)
+            if action == 'reserve_assigned':
+                res = conn.execute(sqlalchemy.text('''
+                    UPDATE room_collaborative_state
+                    SET assigned_user = :username
+                    WHERE room_id = :room_id AND problem_id = :problem_id
+                      AND (assigned_user IS NULL OR assigned_user = '')
+                '''), {'username': username, 'room_id': room_id, 'problem_id': problem_id})
+                conn.commit()
+                if res.rowcount != 1:
+                    return jsonify({'success': False, 'error': 'Already reserved by another user.'}), 409
+
+            elif action == 'unvolunteer_assigned':
+                res = conn.execute(sqlalchemy.text('''
+                    UPDATE room_collaborative_state
+                    SET assigned_user = NULL, user1_answer = NULL
+                    WHERE room_id = :room_id AND problem_id = :problem_id
+                      AND assigned_user = :username
+                '''), {'username': username, 'room_id': room_id, 'problem_id': problem_id})
+                conn.commit()
+                if res.rowcount != 1:
+                    return jsonify({'success': False, 'error': 'You are not the assigned user.'}), 403
+
+            elif action == 'submit_user1_answer':
+                res = conn.execute(sqlalchemy.text('''
+                    UPDATE room_collaborative_state
+                    SET user1_answer = :answer
+                    WHERE room_id = :room_id AND problem_id = :problem_id
+                      AND assigned_user = :username
+                '''), {'answer': answer, 'username': username, 'room_id': room_id, 'problem_id': problem_id})
+                conn.commit()
+                if res.rowcount != 1:
+                    return jsonify({'success': False, 'error': 'Only the assigned user can enter User1 answer.'}), 403
+
+            elif action == 'reserve_double_check':
+                res = conn.execute(sqlalchemy.text('''
+                    UPDATE room_collaborative_state
+                    SET double_check_user = :username
+                    WHERE room_id = :room_id AND problem_id = :problem_id
+                      AND (double_check_user IS NULL OR double_check_user = '')
+                      AND (assigned_user IS NULL OR assigned_user != :username)
+                      AND user1_answer IS NOT NULL AND TRIM(user1_answer) != ''
+                '''), {'username': username, 'room_id': room_id, 'problem_id': problem_id})
+                conn.commit()
+                if res.rowcount != 1:
+                    return jsonify({'success': False, 'error': 'Cannot reserve double check (User1 answer not submitted yet, already taken, or you are assigned).'}), 409
+
+            elif action == 'unvolunteer_double_check':
+                res = conn.execute(sqlalchemy.text('''
+                    UPDATE room_collaborative_state
+                    SET double_check_user = NULL, user2_answer = NULL
+                    WHERE room_id = :room_id AND problem_id = :problem_id
+                      AND double_check_user = :username
+                '''), {'username': username, 'room_id': room_id, 'problem_id': problem_id})
+                conn.commit()
+                if res.rowcount != 1:
+                    return jsonify({'success': False, 'error': 'You are not the double-check user.'}), 403
+
+            elif action == 'submit_user2_answer':
+                res = conn.execute(sqlalchemy.text('''
+                    UPDATE room_collaborative_state
+                    SET user2_answer = :answer
+                    WHERE room_id = :room_id AND problem_id = :problem_id
+                      AND double_check_user = :username
+                '''), {'answer': answer, 'username': username, 'room_id': room_id, 'problem_id': problem_id})
+                conn.commit()
+                if res.rowcount != 1:
+                    return jsonify({'success': False, 'error': 'Only the double-check user can enter User2 answer.'}), 403
+
+            elif action == 'submit_final_answer':
+                host_username = _get_room_host(conn, room_id)
+                if host_username != username:
+                    return jsonify({'success': False, 'error': 'Only the room host can enter the final answer.'}), 403
+                conn.execute(sqlalchemy.text('''
+                    UPDATE room_collaborative_state
+                    SET final_answer = :answer
+                    WHERE room_id = :room_id AND problem_id = :problem_id
+                '''), {'answer': answer, 'room_id': room_id, 'problem_id': problem_id})
+                conn.commit()
+
+            else:
+                return jsonify({'success': False, 'error': 'Unknown action'}), 400
+
+        return jsonify({'success': True})
+    except Exception as e:
+        print(f"Error in collaborative_action: {e}")
+        return jsonify({'success': False, 'error': str(e)}), 500
+
 
 @arena_bp.route('/toggle_demo_request', methods=['POST'])
 @login_required
@@ -962,6 +1252,93 @@ def contest_summary(room_id):
             scores = [(row[0], row[1]) for row in scores_result]
             users_in_room = [row[0] for row in scores_result]
 
+            collaborative_results = []
+            team_score = 0
+            is_host = False
+            if room_mode == 'collaborative':
+                _ensure_collaborative_schema(conn)
+                is_host = (_get_room_host(conn, room_id) == session.get('username'))
+                collab_rows = conn.execute(sqlalchemy.text('''
+                    SELECT
+                        rcs.problem_id,
+                        rcs.problem_index,
+                        rcs.assigned_user,
+                        rcs.user1_answer,
+                        rcs.double_check_user,
+                        rcs.user2_answer,
+                        rcs.final_answer,
+                        rcs.self_grade_result,
+                        p.year,
+                        p.format,
+                        p.level,
+                        p.question_number,
+                        p.true_answer,
+                        p.accepted_answers,
+                        p.answer_ref
+                    FROM room_collaborative_state rcs
+                    LEFT JOIN problems p ON p.id = rcs.problem_id
+                    WHERE rcs.room_id = :room_id
+                    ORDER BY rcs.problem_index ASC
+                '''), {'room_id': int(room_id)}).fetchall()
+
+                for cr in collab_rows:
+                    prob_id = cr[0]
+                    final_ans = (cr[6] or '').strip()
+                    self_grade_result = cr[7]
+                    true_ans = cr[12]
+                    accepted_ans = cr[13]
+                    ans_ref = cr[14]
+                    A_name = ans_ref.replace('Answers/', '') if ans_ref else ''
+                    A_url = url_for('serve_image', image_type='Answers', image_name=A_name) if A_name else ''
+
+                    is_correct, needs_self_grade, pts = _evaluate_collaborative_answer(
+                        final_ans, self_grade_result, true_ans, accepted_ans,
+                        cr[11], cr[10], cr[9]
+                    )
+                    team_score += pts
+                    collaborative_results.append({
+                        'problem_id': prob_id,
+                        'problem_num': cr[1] + 1,
+                        'description': f"#{cr[1] + 1} — {cr[9].capitalize() if cr[9] else ''}, {cr[8]}, {cr[10].capitalize() if cr[10] else ''} (Q{cr[11]})",
+                        'assigned_user': cr[2] or '',
+                        'user1_answer': cr[3] or '',
+                        'double_check_user': cr[4] or '',
+                        'user2_answer': cr[5] or '',
+                        'final_answer': final_ans,
+                        'true_answer': true_ans or '',
+                        'A_url': A_url,
+                        'is_correct': is_correct,
+                        'needs_self_grade': needs_self_grade,
+                        'self_grade_result': self_grade_result,
+                        'points': int(pts) if float(pts).is_integer() else pts,
+                    })
+
+                # Award team_score once when contest ends
+                scored_res = conn.execute(sqlalchemy.text('''
+                    UPDATE rooms
+                    SET collaborative_scored = 1
+                    WHERE id = :room_id AND (collaborative_scored IS NULL OR collaborative_scored = 0)
+                '''), {'room_id': int(room_id)})
+                if scored_res.rowcount == 1:
+                    conn.execute(sqlalchemy.text(f'''
+                        UPDATE {room_table_name} SET score = :team_score
+                    '''), {'team_score': team_score})
+                    if team_score > 0:
+                        import weekly_manager
+                        for u in users_in_room:
+                            conn.execute(sqlalchemy.text('''
+                                INSERT INTO leaderboard (username, points)
+                                VALUES (:username, :points)
+                                ON DUPLICATE KEY UPDATE points = points + :points
+                            '''), {'username': u, 'points': team_score})
+                            try:
+                                weekly_manager.add_weekly_points(conn, u, team_score)
+                            except Exception as we:
+                                print(f"Error updating weekly points for {u}: {we}")
+                    conn.commit()
+                # Refresh scores list for display
+                scores = [(u, team_score) for u in users_in_room]
+
             demo_rows = conn.execute(sqlalchemy.text('''
                 SELECT problem_id, COUNT(*) as req_count, GROUP_CONCAT(username SEPARATOR ', ') as requesting_users
                 FROM room_demo_requests
@@ -1037,6 +1414,9 @@ def contest_summary(room_id):
         print(f"Error fetching scores or demos from room {room_id}: {e}")
         scores = []
         requested_problems = []
+        collaborative_results = []
+        team_score = 0
+        is_host = False
         room_mode = 'competitive'
 
     return render_template(
@@ -1046,8 +1426,78 @@ def contest_summary(room_id):
         room_id=room_id,
         scores=scores,
         mode=room_mode,
-        requested_problems=requested_problems
+        is_host=is_host,
+        requested_problems=requested_problems,
+        collaborative_results=collaborative_results,
+        team_score=int(team_score) if float(team_score).is_integer() else team_score
     )
+
+
+@arena_bp.route('/collaborative_self_grade', methods=['POST'])
+@login_required
+def collaborative_self_grade():
+    """Allow the room host to self-grade collaborative problems with no stored/unambiguous DB answer."""
+    room_id = request.form.get('room_id', type=int)
+    problem_id = request.form.get('problem_id', type=int)
+    grade_result = request.form.get('grade_result', type=int)
+    username = session.get('username')
+
+    if not room_id or not problem_id or grade_result not in (0, 2):
+        return redirect(url_for('arena.contest_summary', room_id=room_id or 1))
+
+    try:
+        with sql_db.connect() as conn:
+            _ensure_collaborative_schema(conn)
+            if _get_room_host(conn, room_id) != username:
+                return "Only the room host can self-grade.", 403
+
+            # Compute old score before updating
+            old_score_row = conn.execute(sqlalchemy.text(f"SELECT score FROM room{room_id} ORDER BY id ASC LIMIT 1")).fetchone()
+            old_score = float(old_score_row[0] or 0) if old_score_row else 0.0
+
+            conn.execute(sqlalchemy.text('''
+                UPDATE room_collaborative_state
+                SET self_grade_result = :grade_result
+                WHERE room_id = :room_id AND problem_id = :problem_id
+            '''), {'grade_result': grade_result, 'room_id': room_id, 'problem_id': problem_id})
+
+            # Recompute total team score across all rows
+            collab_rows = conn.execute(sqlalchemy.text('''
+                SELECT
+                    rcs.final_answer, rcs.self_grade_result,
+                    p.question_number, p.level, p.format, p.true_answer, p.accepted_answers
+                FROM room_collaborative_state rcs
+                LEFT JOIN problems p ON p.id = rcs.problem_id
+                WHERE rcs.room_id = :room_id
+            '''), {'room_id': room_id}).fetchall()
+
+            new_score = 0.0
+            for cr in collab_rows:
+                _, _, pts = _evaluate_collaborative_answer(
+                    cr[0], cr[1], cr[5], cr[6], cr[2], cr[3], cr[4]
+                )
+                new_score += pts
+
+            delta = new_score - old_score
+            conn.execute(sqlalchemy.text(f"UPDATE room{room_id} SET score = :new_score"), {'new_score': new_score})
+            if abs(delta) > 1e-6:
+                users = [r[0] for r in conn.execute(sqlalchemy.text(f"SELECT username FROM room{room_id}")).fetchall()]
+                import weekly_manager
+                for u in users:
+                    conn.execute(sqlalchemy.text('''
+                        INSERT INTO leaderboard (username, points)
+                        VALUES (:username, :points)
+                        ON DUPLICATE KEY UPDATE points = GREATEST(0, points + :points)
+                    '''), {'username': u, 'points': delta})
+                    try:
+                        weekly_manager.add_weekly_points(conn, u, delta)
+                    except Exception as we:
+                        print(f"Error updating weekly points for {u}: {we}")
+            conn.commit()
+    except Exception as e:
+        print(f"Error in collaborative_self_grade: {e}")
+
+    return redirect(url_for('arena.contest_summary', room_id=room_id))
 
 @arena_bp.route('/get_room_state/<room_id>')
 @login_required
@@ -1092,26 +1542,32 @@ def arena_setup_post():
     filter_criteria = session.get('filter_criteria', None)
     playlist_id = session.get('playlist_id', None)
 
-    if not filter_criteria and not (filter_name and filter_name.startswith('playlist_')):
+    is_playlist = bool((filter_name and filter_name.startswith('playlist_')) or (playlist_id and not filter_criteria))
+    if not filter_criteria and not is_playlist:
         return "No filter criteria or playlist selected. Please select a filter or playlist first."
 
     room_id = session.get('room_id')
 
-    if filter_name and filter_name.startswith('playlist_'):
+    if is_playlist:
+        if not (filter_name and filter_name.startswith('playlist_')):
+            filter_name = f"playlist_{playlist_id}"
+            session['filter_name'] = filter_name
         # Loaded from a playlist
-        problem_ids = session.get('problem_ids', [])
+        pl_id = int(filter_name.split('_')[1])
+        problem_ids = []
+        try:
+            with sql_db.connect() as conn:
+                pl_row = conn.execute(sqlalchemy.text('SELECT problem_ids FROM playlists WHERE id = :id'), {'id': pl_id}).fetchone()
+                if pl_row and pl_row[0]:
+                    problem_ids = [int(i) for i in pl_row[0].split(',') if i.strip().isdigit()]
+        except Exception as e:
+            print(f"Error fetching playlist problem_ids for arena: {e}")
         if not problem_ids:
-            # Re-fetch from DB if session lost it
-            pl_id = int(filter_name.split('_')[1])
-            try:
-                with sql_db.connect() as conn:
-                    pl_row = conn.execute(sqlalchemy.text('SELECT problem_ids FROM playlists WHERE id = :id'), {'id': pl_id}).fetchone()
-                    if pl_row and pl_row[0]:
-                        problem_ids = [int(i) for i in pl_row[0].split(',') if i.strip().isdigit()]
-            except Exception as e:
-                print(f"Error fetching playlist problem_ids for arena: {e}")
-                problem_ids = []
+            problem_ids = session.get('problem_ids', [])
     else:
+        if not filter_name or filter_name.startswith('playlist_'):
+            filter_name = f"arena_{room_id}"
+            session['filter_name'] = filter_name
         # Save the filter criteria to the database for this room to ensure all users get the same settings
         with sql_db.connect() as conn:
             try:
