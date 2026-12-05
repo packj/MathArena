@@ -604,6 +604,18 @@ def ensure_accepted_answers_column(sql_db):
         print(f"Error ensuring accepted_answers column: {e}")
 
 
+def get_max_problem_year(sql_db, default: int = 2026) -> int:
+    """Return the maximum problem year in the `problems` table, or `default` on empty/error."""
+    try:
+        with sql_db.connect() as conn:
+            val = conn.execute(sqlalchemy.text("SELECT MAX(CAST(year AS UNSIGNED)) FROM problems")).scalar()
+            if val is not None:
+                return max(int(val), 2024)
+    except Exception as e:
+        print(f"Error fetching max problem year: {e}")
+    return default
+
+
 sql_db = init_connection_pool()
 
 

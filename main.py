@@ -21,7 +21,7 @@ from utils import (
     ensure_contribution_tables
 )  # Import from utils
 from badges import get_user_stats, evaluate_all_badges, ALL_BADGE_DEFINITIONS
-from db_aws import sql_db  # Import the SQLAlchemy engine
+from db_aws import sql_db, get_max_problem_year  # Import the SQLAlchemy engine
 import weekly_manager
 
 app = Flask(__name__)
@@ -386,7 +386,7 @@ def get_question_count(filter_criteria):
 @login_required
 def refresh_count():
     start_year = int(request.form.get('start_year', 2000))
-    end_year = int(request.form.get('end_year', 2024))
+    end_year = int(request.form.get('end_year', get_max_problem_year(sql_db)))
     start_question = int(request.form.get('start_question', 1))
     end_question = int(request.form.get('end_question', 30))
     print(f"start_year: {start_year}, end_year: {end_year}, start_question: {start_question}, end_question: {end_question}")
@@ -578,7 +578,7 @@ def load_filter(username):
 def setup_filter():
     if request.method == 'POST':
         start_year = int(request.form.get('start_year', 2000))
-        end_year = int(request.form.get('end_year', 2024))
+        end_year = int(request.form.get('end_year', get_max_problem_year(sql_db)))
 
         # check if the user is in a room
         room_id = session.get('room_id', None)
@@ -675,12 +675,13 @@ def setup_filter():
         else:
             return redirect(url_for('landing'))
 
+    max_year = get_max_problem_year(sql_db)
     # Fetch the current filter criteria from the session or use defaults this is line 482
     filter_criteria = session.get('filter_criteria')
     if filter_criteria is None:
         filter_criteria = {
             'start_year': 2000,
-            'end_year': 2024,
+            'end_year': max_year,
             'formats': ['sprint'],
             'levels': ['chapter'],
             'classifications': [],
@@ -699,7 +700,7 @@ def setup_filter():
     if 'show_tags' not in session:
         session['show_tags'] = False
     #test
-    years = range(2000, 2025)
+    years = range(2000, max_year + 1)
     formats = ['sprint', 'target', 'team']
     levels = ['school', 'chapter', 'state', 'national']
     classifications = ['Arithmetic', 'Statistics', 'Number Theory', 'Algebra', 'Probability and Counting', 'Geometry', 'None']

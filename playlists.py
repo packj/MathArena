@@ -9,7 +9,7 @@ filter) so a coach or student can curate an exact set of problems.
 from flask import Blueprint, request, redirect, url_for, session, render_template, jsonify
 import sqlalchemy
 from utils import login_required
-from db_aws import sql_db
+from db_aws import sql_db, get_max_problem_year
 
 playlists_bp = Blueprint('playlists', __name__)
 
@@ -79,7 +79,7 @@ def new_playlist():
                                    problems=[], playlist=None, username=username)
         return redirect(url_for('playlists.list_playlists'))
 
-    return render_template('playlist_editor.html', error=None, problems=[], playlist=None, username=username)
+    return render_template('playlist_editor.html', error=None, problems=[], playlist=None, username=username, max_year=get_max_problem_year(sql_db))
 
 
 @playlists_bp.route('/playlists/<int:playlist_id>/edit', methods=['GET', 'POST'])
@@ -132,7 +132,7 @@ def edit_playlist(playlist_id):
             print(f"Error updating playlist {playlist_id}: {e}")
         return redirect(url_for('playlists.list_playlists'))
 
-    return render_template('playlist_editor.html', error=None, problems=[], playlist=playlist, username=username)
+    return render_template('playlist_editor.html', error=None, problems=[], playlist=playlist, username=username, max_year=get_max_problem_year(sql_db))
 
 
 @playlists_bp.route('/playlists/<int:playlist_id>/delete', methods=['POST'])

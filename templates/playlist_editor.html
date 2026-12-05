@@ -148,7 +148,7 @@
             <div class="filter-row" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
                 <select id="f-year">
                     <option value="">Any year</option>
-                    {% for y in range(2024, 1999, -1) %}
+                    {% for y in range(max_year|default(2026), 1999, -1) %}
                         <option value="{{ y }}">{{ y }}</option>
                     {% endfor %}
                 </select>
