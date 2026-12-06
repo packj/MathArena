@@ -414,6 +414,7 @@ def refresh_count():
 @login_required
 def main_landing():
     """Landing page for regular users."""
+    session.pop('room_id', None)
     filter_criteria = session.get('filter_criteria', None)
     playlist_id = session.get('playlist_id', None)
     playlist_name = session.get('playlist_name', None)
@@ -721,6 +722,7 @@ def toggle_tags_visibility():
 @app.route('/launch_training')
 @login_required
 def launch_training():
+    session.pop('room_id', None)
     filter_criteria = session.get('filter_criteria', None)
     playlist_id = session.get('playlist_id', None)
 
@@ -1062,7 +1064,7 @@ def decrement_problem():
         session['display_tags'] = False
         session['active_hint_id'] = None
         session['active_solution_id'] = None
-    return redirect(request.referrer or url_for('arena.arena_problem'))
+    return redirect(request.referrer or next_question_url())
 
 @app.route('/increment_problem')
 @login_required
@@ -1075,7 +1077,7 @@ def increment_problem():
         session['display_tags'] = False
         session['active_hint_id'] = None
         session['active_solution_id'] = None
-    return redirect(request.referrer or url_for('arena.arena_problem'))
+    return redirect(request.referrer or next_question_url())
 
 @app.route('/award_points/<int:button_factor>')
 @login_required
