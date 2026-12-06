@@ -590,38 +590,52 @@ def lobby_leave():
     return '', 204
 
 
-@arena_bp.route('/exit_room')
-@login_required
-def exit_room():
-    username = session.get('username')
-    room_id = session.get('room_id')
-    print(f"Exiting room {room_id} for user {username}")
+def leave_current_room(username, room_id):
+    """Remove username from room{room_id} and reset room to 'empty' if no users remain."""
+    if not room_id or not username:
+        return
+    try:
+        room_num = int(room_id)
+    except (TypeError, ValueError):
+        return
+    room_table_name = f"room{room_num}"
     try:
         with sql_db.connect() as conn:
-            room_number = room_id
-            room_table_name = f"room{room_number}"
             conn.execute(sqlalchemy.text(f'''
                 DELETE FROM {room_table_name} WHERE username = :username
             '''), {'username': username})
             conn.commit()
     except Exception as e:
-        print(f"Error exiting room: {e}")
+        print(f"Error exiting room {room_num}: {e}")
 
-    # check if there are any users in the room
     try:
         with sql_db.connect() as conn:
             users_in_room = conn.execute(sqlalchemy.text(f'''
                 SELECT username FROM {room_table_name}
             ''')).fetchall()
             if not users_in_room:
-                # If no users are left, set room_state to empty
                 conn.execute(sqlalchemy.text('''
                     UPDATE rooms SET room_state = 'empty' WHERE id = :room_id
-                '''), {'room_id': room_id})
+                '''), {'room_id': room_num})
+                conn.execute(sqlalchemy.text('''
+                    DELETE FROM room_demo_requests WHERE room_id = :room_id
+                '''), {'room_id': room_num})
+                conn.execute(sqlalchemy.text('''
+                    DELETE FROM room_problem_solvers WHERE room_id = :room_id
+                '''), {'room_id': room_num})
                 conn.commit()
-                _stamp_state_change(conn, room_id)
+                _stamp_state_change(conn, room_num)
     except Exception as e:
-        print(f"Error checking users in room: {e}")
+        print(f"Error checking users in room {room_num}: {e}")
+
+
+@arena_bp.route('/exit_room')
+@login_required
+def exit_room():
+    username = session.get('username')
+    room_id = session.get('room_id')
+    print(f"Exiting room {room_id} for user {username}")
+    leave_current_room(username, room_id)
 
     update_in_lobby_flag(username, True)
     session.pop('room_id', None)  # Remove room_id from session
@@ -673,43 +687,7 @@ def start_contest(room_id):
 def leave_room_and_logout():
     username = session.get('username')
     room_id = session.get('room_id')
-
-    # Define room_table_name before any try block so it's available to all
-    room_number = room_id
-    room_table_name = f"room{room_number}" if room_number else None
-
-    if room_table_name:
-        try:
-            with sql_db.connect() as conn:
-                conn.execute(sqlalchemy.text(f'''
-                    DELETE FROM {room_table_name} WHERE username = :username
-                '''), {'username': username})
-                conn.commit()
-        except Exception as e:
-            print(f"Error exiting room: {e}")
-
-        # check if there are any users in the room
-        try:
-            with sql_db.connect() as conn:
-                users_in_room = conn.execute(sqlalchemy.text(f'''
-                    SELECT username FROM {room_table_name}
-                ''')).fetchall()
-                if not users_in_room:
-                    # If no users are left, set room_state to empty
-                    conn.execute(sqlalchemy.text('''
-                        UPDATE rooms SET room_state = 'empty' WHERE id = :room_id
-                    '''), {'room_id': room_id})
-                    conn.execute(sqlalchemy.text('''
-                        DELETE FROM room_demo_requests WHERE room_id = :room_id
-                    '''), {'room_id': room_id})
-                    conn.execute(sqlalchemy.text('''
-                        DELETE FROM room_problem_solvers WHERE room_id = :room_id
-                    '''), {'room_id': room_id})
-                    conn.commit()
-                    _stamp_state_change(conn, room_id)
-        except Exception as e:
-            print(f"Error checking users in room: {e}")
-
+    leave_current_room(username, room_id)
     update_in_lobby_flag(username, False)
     return redirect(url_for('logout'))
 

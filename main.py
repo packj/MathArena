@@ -12,7 +12,7 @@ from botocore.exceptions import ClientError # Import ClientError for S3 error ha
 from db_aws import init_connection_pool  # Import the database setup function
 from user_logs_routes import user_logs_bp
 from admin_routes import admin_bp  # Import the Blueprint
-from arena import arena_bp, update_in_lobby_flag  # Import the Blueprint
+from arena import arena_bp, update_in_lobby_flag, leave_current_room  # Import the Blueprint
 from contributions import contrib_bp
 from playlists import playlists_bp  # Import the playlists Blueprint
 from utils import (
@@ -414,11 +414,13 @@ def refresh_count():
 @login_required
 def main_landing():
     """Landing page for regular users."""
-    session.pop('room_id', None)
+    username = session.get('username', '')
+    room_id = session.pop('room_id', None)
+    if room_id:
+        leave_current_room(username, room_id)
     filter_criteria = session.get('filter_criteria', None)
     playlist_id = session.get('playlist_id', None)
     playlist_name = session.get('playlist_name', None)
-    username = session.get('username', '')
     update_in_lobby_flag(username, False)
 
     if request.method == 'POST':
