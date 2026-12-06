@@ -562,6 +562,7 @@ def load_filter(username):
                 session['awarded_problems'] = []
                 session['viewed_hints'] = []
                 session['viewed_solutions'] = []
+                session['viewed_answers'] = []
                 session['active_hint_id'] = None
                 session['active_solution_id'] = None
                 filter_clean = username[1:]  # Remove the leading underscore for display
@@ -755,6 +756,7 @@ def launch_training():
     session['awarded_problems'] = []  # Reset awarded_problems to an empty set
     session['viewed_hints'] = []
     session['viewed_solutions'] = []
+    session['viewed_answers'] = []
     session['active_hint_id'] = None
     session['active_solution_id'] = None
 
@@ -914,6 +916,7 @@ def display_problem():
 
             viewed_hint = my_id in session.get('viewed_hints', [])
             viewed_solution = my_id in session.get('viewed_solutions', [])
+            viewed_answer = my_id in session.get('viewed_answers', [])
             active_hint_id = session.get('active_hint_id') if viewed_hint else None
             active_solution_id = session.get('active_solution_id') if viewed_solution else None
             active_hint = next((h for h in hints if h['id'] == active_hint_id), None)
@@ -952,7 +955,8 @@ def display_problem():
                 active_hint=active_hint,
                 active_solution=active_solution,
                 viewed_hint=viewed_hint,
-                viewed_solution=viewed_solution
+                viewed_solution=viewed_solution,
+                viewed_answer=viewed_answer
             )
 
     except Exception as e:
@@ -1025,9 +1029,13 @@ def submit_answer():
         session['show_answer'] = True
         session['allow_self_grade'] = False
         viewed_solutions = session.get('viewed_solutions', [])
+        viewed_answers = session.get('viewed_answers', [])
         viewed_hints = session.get('viewed_hints', [])
         if current_problem_id in viewed_solutions:
             session['auto_correct_message_override'] = "✓ Correct! (0 points awarded because solution was viewed.)"
+            return award_points(button_factor=0, advance=False)
+        elif current_problem_id in viewed_answers:
+            session['auto_correct_message_override'] = "✓ Correct! (0 points awarded because the answer was viewed.)"
             return award_points(button_factor=0, advance=False)
         elif current_problem_id in viewed_hints:
             session['auto_correct_message_override'] = "✓ Correct! {points} points awarded (reduced because hint was viewed)."
@@ -1101,8 +1109,9 @@ def award_points(button_factor, advance=True):
         current_problem_id = problem_ids[problem_index]
         # Enforce hint/solution point reduction regardless of how award_points was called
         viewed_solutions = session.get('viewed_solutions', [])
+        viewed_answers = session.get('viewed_answers', [])
         viewed_hints = session.get('viewed_hints', [])
-        if current_problem_id in viewed_solutions:
+        if current_problem_id in viewed_solutions or current_problem_id in viewed_answers:
             button_factor = 0
         elif current_problem_id in viewed_hints:
             button_factor = min(button_factor, 1)

@@ -225,6 +225,8 @@
     {% if show_answer and allow_self_grade %}
     {% if viewed_solution %}
     <p style="text-align: center; color: #c0392b; font-weight: bold;">Note: You viewed a solution for this problem, so 0 points will be awarded.</p>
+    {% elif viewed_answer %}
+    <p style="text-align: center; color: #c0392b; font-weight: bold;">Note: You viewed the answer for this problem, so 0 points will be awarded.</p>
     {% elif viewed_hint %}
     <p style="text-align: center; color: #b7791f; font-weight: bold;">Note: You viewed a hint for this problem, so points are reduced (same as "I figured it out after seeing the answer").</p>
     {% endif %}

@@ -245,7 +245,7 @@ def _handle_add_contribution(problem_id, contrib_type):
         with sql_db.connect() as conn:
             ensure_contribution_tables(conn)
             problem = conn.execute(sqlalchemy.text('''
-                SELECT question_ref, question_number, level, format
+                SELECT question_ref, question_number, level, format, answer_ref
                 FROM problems WHERE id = :id
             '''), {'id': problem_id}).fetchone()
 
@@ -254,36 +254,50 @@ def _handle_add_contribution(problem_id, contrib_type):
 
             Q_name = problem[0].replace('Questions/', '')
             Q_url = url_for('serve_image', image_type='Questions', image_name=Q_name)
+            A_name = problem[4].replace('Answers/', '') if problem[4] else None
+            A_url = url_for('serve_image', image_type='Answers', image_name=A_name) if A_name else None
             question_number, level, problem_format = problem[1], problem[2], problem[3]
 
             regular_points = calculate_regular_points(question_number, level, problem_format, button_factor=2)
             potential_points = round(regular_points * CONTRIBUTION_SCALING_FACTOR)
 
+            viewed_answers = list(session.get('viewed_answers', []))
+            viewed_solutions = list(session.get('viewed_solutions', []))
+            answer_revealed = (problem_id in viewed_answers) or (problem_id in viewed_solutions)
+
             if request.method == 'POST':
-                content = request.form.get('content', '').strip()
-                if not content:
-                    error_message = f"Please enter a {contrib_type} before submitting."
-                elif contains_inappropriate_language(content):
-                    error_message = "Please edit this post to ensure the language is appropriate"
+                action = request.form.get('action', 'submit')
+                if action == 'reveal_answer':
+                    content = request.form.get('content', '')
+                    if problem_id not in viewed_answers:
+                        viewed_answers.append(problem_id)
+                        session['viewed_answers'] = viewed_answers
+                    answer_revealed = True
                 else:
-                    username = session.get('username')
-                    conn.execute(sqlalchemy.text('''
-                        INSERT INTO problem_contributions (problem_id, username, contribution_type, content, points_awarded)
-                        VALUES (:problem_id, :username, :contribution_type, :content, :points_awarded)
-                    '''), {
-                        'problem_id': problem_id,
-                        'username': username,
-                        'contribution_type': contrib_type,
-                        'content': content,
-                        'points_awarded': potential_points
-                    })
-                    conn.commit()
-                    award_contribution_points(sql_db, username, potential_points)
-                    session['contrib_success_message'] = (
-                        f"Thank you! Your {contrib_type} has been posted and you earned "
-                        f"{potential_points} contribution points."
-                    )
-                    return redirect(url_for('display_problem'))
+                    content = request.form.get('content', '').strip()
+                    if not content:
+                        error_message = f"Please enter a {contrib_type} before submitting."
+                    elif contains_inappropriate_language(content):
+                        error_message = "Please edit this post to ensure the language is appropriate"
+                    else:
+                        username = session.get('username')
+                        conn.execute(sqlalchemy.text('''
+                            INSERT INTO problem_contributions (problem_id, username, contribution_type, content, points_awarded)
+                            VALUES (:problem_id, :username, :contribution_type, :content, :points_awarded)
+                        '''), {
+                            'problem_id': problem_id,
+                            'username': username,
+                            'contribution_type': contrib_type,
+                            'content': content,
+                            'points_awarded': potential_points
+                        })
+                        conn.commit()
+                        award_contribution_points(sql_db, username, potential_points)
+                        session['contrib_success_message'] = (
+                            f"Thank you! Your {contrib_type} has been posted and you earned "
+                            f"{potential_points} contribution points."
+                        )
+                        return redirect(url_for('display_problem'))
     except Exception as e:
         print(f"Error saving {contrib_type}: {e}")
         return f"An error occurred while submitting your {contrib_type}."
@@ -300,6 +314,9 @@ def _handle_add_contribution(problem_id, contrib_type):
                 button, input[type="submit"] { padding: 10px 20px; font-size: 16px; border: none; border-radius: 5px; cursor: pointer; margin: 8px; }
                 .submit-btn { background-color: #2e7d32; color: white; }
                 .cancel-btn { background-color: #a2b9bc; color: #333; }
+                .answer-btn { background-color: #7da6d0; color: #333; }
+                .answer-box { background-color: #f8f9fa; border: 1px solid #ddd; border-radius: 6px; padding: 12px; margin: 12px auto 18px; }
+                .answer-note { color: #c0392b; font-size: 13px; font-weight: bold; margin-top: 6px; }
                 .error-msg { color: #c0392b; font-weight: bold; margin: 12px 0; }
             </style>
         </head>
@@ -312,6 +329,20 @@ def _handle_add_contribution(problem_id, contrib_type):
                 <p class="error-msg">{{ error_message }}</p>
                 {% endif %}
                 <form method="post">
+                    {% if A_url %}
+                        {% if answer_revealed %}
+                        <div class="answer-box">
+                            <p style="margin: 0 0 8px;"><strong>Correct Answer:</strong></p>
+                            <img src="{{ A_url }}" alt="Correct Answer" style="max-width: 100%;">
+                            <p class="answer-note">Note: Since you viewed the answer, you will receive 0 points if you go back and solve this problem.</p>
+                        </div>
+                        {% else %}
+                        <div style="margin-bottom: 15px;">
+                            <button type="submit" name="action" value="reveal_answer" formnovalidate class="answer-btn">Show Correct Answer</button>
+                            <div style="font-size: 12px; color: #666;">(Viewing the answer will set problem solve points to 0 if you go back and solve it.)</div>
+                        </div>
+                        {% endif %}
+                    {% endif %}
                     <label for="content"><strong>Your {{ label }}:</strong></label><br><br>
                     <textarea id="content" name="content" rows="8" required>{{ content }}</textarea><br><br>
                     <input type="submit" class="submit-btn" value="Submit {{ label }}">
@@ -320,7 +351,8 @@ def _handle_add_contribution(problem_id, contrib_type):
             </div>
         </body>
         </html>
-    ''', label=label, contrib_type=contrib_type, Q_url=Q_url, potential_points=potential_points,
+    ''', label=label, contrib_type=contrib_type, Q_url=Q_url, A_url=A_url,
+        answer_revealed=answer_revealed, potential_points=potential_points,
         error_message=error_message, content=content)
 
 
