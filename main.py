@@ -33,6 +33,7 @@ from ratings import (
     select_next_problem_by_target,
     update_rating_and_hardness,
 )
+from math_tree import build_math_tree_data, fetch_problems_for_topic
 import weekly_manager
 
 app = Flask(__name__)
@@ -1840,6 +1841,69 @@ def view_profile(username=None):
         total_count=len(badges),
         highest_tier=highest_tier
     )
+
+
+@app.route('/math_tree')
+@app.route('/math_tree/<username>')
+@login_required
+def view_math_tree(username=None):
+    """Display interactive polygon Math Tree for exploring topic strengths & weaknesses."""
+    if not username:
+        username = session.get('username')
+    is_own_profile = (username == session.get('username'))
+    try:
+        with sql_db.connect() as conn:
+            tree_data = build_math_tree_data(conn, username)
+    except Exception as e:
+        print(f"Error building Math Tree for {username}: {e}")
+        tree_data = {"username": username, "total_attempts": 0, "volume_cap": 30, "topics": []}
+    return render_template(
+        'math_tree.html',
+        target_user=username,
+        is_own_profile=is_own_profile,
+        tree_data=tree_data,
+    )
+
+
+@app.route('/api/math_tree')
+@app.route('/api/math_tree/<username>')
+@login_required
+def api_math_tree(username=None):
+    """Return Math Tree JSON data for a user."""
+    if not username:
+        username = session.get('username')
+    with sql_db.connect() as conn:
+        tree_data = build_math_tree_data(conn, username)
+    return jsonify(tree_data)
+
+
+@app.route('/math_tree/practice/<topic_id>')
+@login_required
+def launch_topic_practice(topic_id):
+    """Launch standard practice filtered to a Math Tree topic or subtopic."""
+    username = session.get('username')
+    with sql_db.connect() as conn:
+        topic_name, problem_ids = fetch_problems_for_topic(conn, topic_id, username=username, limit=50)
+    if not topic_name:
+        abort(404)
+    if not problem_ids:
+        return f"No problems found for topic: {topic_name}.", 404
+
+    session.pop('room_id', None)
+    session['practice_mode'] = 'standard'
+    session['assessment_outcomes'] = []
+    session['problem_ids'] = problem_ids
+    session['problem_index'] = 0
+    session['show_answer'] = False
+    session['display_tags'] = False
+    session['points'] = 0
+    session['awarded_problems'] = []
+    session['viewed_hints'] = []
+    session['viewed_solutions'] = []
+    session['viewed_answers'] = []
+    session['active_hint_id'] = None
+    session['active_solution_id'] = None
+    return redirect(url_for('display_problem'))
 
 @app.route('/contributor_leaderboard')
 @login_required

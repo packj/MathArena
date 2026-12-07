@@ -1,0 +1,587 @@
+<!doctype html>
+<html>
+<head>
+    <title>{{ target_user }}'s Math Tree — Math Arena</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='arena_setup.css') }}">
+    <style>
+        body {
+            background: #0f172a;
+            color: #e2e8f0;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        .tree-container {
+            max-width: 1120px;
+            margin: 24px auto 48px;
+            padding: 0 20px;
+        }
+        .tree-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 18px 22px;
+            margin-bottom: 18px;
+        }
+        .tree-title {
+            margin: 0;
+            font-size: 24px;
+            color: #f8fafc;
+        }
+        .tree-subtitle {
+            margin: 4px 0 0;
+            font-size: 13px;
+            color: #94a3b8;
+        }
+        .tree-nav-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .btn-nav {
+            background: #334155;
+            color: #f8fafc;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.15s ease;
+        }
+        .btn-nav:hover:not(:disabled) {
+            background: #475569;
+        }
+        .btn-nav:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .btn-primary {
+            background: #2563eb;
+            border-color: #3b82f6;
+            color: #ffffff;
+        }
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+        .tree-main {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 18px;
+            align-items: start;
+        }
+        @media (max-width: 900px) {
+            .tree-main {
+                grid-template-columns: 1fr;
+            }
+        }
+        .map-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 16px;
+        }
+        .breadcrumb-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .breadcrumb {
+            font-size: 14px;
+            color: #94a3b8;
+        }
+        .breadcrumb strong {
+            color: #f8fafc;
+        }
+        .svg-stage {
+            width: 100%;
+            height: 480px;
+            background: radial-gradient(circle at center, #172033 0%, #0b1120 100%);
+            border-radius: 10px;
+            border: 1px solid #283548;
+            overflow: hidden;
+        }
+        .hex-group {
+            cursor: pointer;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        .hex-group:hover polygon {
+            filter: brightness(1.16);
+            stroke-width: 3.5;
+        }
+        .hex-group.selected polygon {
+            stroke: #ffffff !important;
+            stroke-width: 3.5;
+        }
+        .hex-label {
+            fill: #f8fafc;
+            font-size: 13px;
+            font-weight: bold;
+            text-anchor: middle;
+            pointer-events: none;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+        }
+        .hex-sub {
+            fill: #e2e8f0;
+            font-size: 11px;
+            text-anchor: middle;
+            pointer-events: none;
+            opacity: 0.92;
+        }
+        .side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .detail-card, .legend-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 18px;
+        }
+        .detail-card h2 {
+            margin: 0 0 6px;
+            font-size: 18px;
+            color: #f8fafc;
+        }
+        .detail-desc {
+            font-size: 13px;
+            color: #94a3b8;
+            line-height: 1.45;
+            margin: 0 0 14px;
+        }
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .mini-stat {
+            background: #0f172a;
+            border: 1px solid #283548;
+            border-radius: 8px;
+            padding: 10px;
+        }
+        .mini-stat-val {
+            font-size: 18px;
+            font-weight: bold;
+            color: #f8fafc;
+        }
+        .mini-stat-lbl {
+            font-size: 11px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+        .legend-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #f8fafc;
+            margin: 0 0 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .hue-bar {
+            height: 12px;
+            border-radius: 6px;
+            background: linear-gradient(90deg, #dc2626 0%, #eab308 50%, #16a34a 100%);
+            margin-bottom: 4px;
+        }
+        .vol-bar {
+            height: 12px;
+            border-radius: 6px;
+            background: linear-gradient(90deg, #111318 0%, #166534 45%, #22c55e 100%);
+            border: 1px solid #334155;
+            margin-top: 12px;
+            margin-bottom: 4px;
+        }
+        .bar-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #94a3b8;
+        }
+        .action-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .btn-block {
+            display: block;
+            text-align: center;
+            width: 100%;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+    <div class="banner">
+        <div class="banner-section" onclick="window.location.href='/main_landing'">Home</div>
+        <div class="banner-section" onclick="window.location.href='/leaderboard'">Leaderboard</div>
+        <div class="banner-section" onclick="window.location.href='/profile/{{ target_user }}'">Profile</div>
+        <div class="banner-section" onclick="window.location.href='/logout'">Logout</div>
+    </div>
+
+    <div class="tree-container">
+        <div class="tree-header">
+            <div>
+                <h1 class="tree-title">🌳 {{ target_user }}'s Math Tree</h1>
+                <p class="tree-subtitle">
+                    Click a topic polygon to explore subtopics and spot strengths or weaknesses.
+                    Total logged attempts: <strong>{{ tree_data.total_attempts }}</strong>
+                </p>
+            </div>
+            <div class="tree-nav-actions">
+                <button id="upBtn" class="btn-nav" onclick="goUp()" disabled>⬆ Up to All Topics</button>
+                <a href="/profile/{{ target_user }}" class="btn-nav">← Back to Profile</a>
+            </div>
+        </div>
+
+        <div class="tree-main">
+            <div class="map-card">
+                <div class="breadcrumb-bar">
+                    <div class="breadcrumb" id="breadcrumbText">
+                        <strong>All Topics</strong> (Level 1 — 6 Categories)
+                    </div>
+                    <div style="font-size: 12px; color: #94a3b8;" id="hintText">
+                        Click a polygon to drill down
+                    </div>
+                </div>
+                <svg id="mathTreeSvg" class="svg-stage" viewBox="0 0 760 480" preserveAspectRatio="xMidYMid meet"></svg>
+            </div>
+
+            <div class="side-panel">
+                <div class="detail-card" id="detailCard">
+                    <h2 id="detailName">Select a Topic</h2>
+                    <p class="detail-desc" id="detailDesc">
+                        Hover or click any polygon on the map to inspect weighted performance, volume, and launch targeted practice.
+                    </p>
+                    <div class="stat-grid">
+                        <div class="mini-stat">
+                            <div class="mini-stat-val" id="statAttempts">—</div>
+                            <div class="mini-stat-lbl">Attempts</div>
+                        </div>
+                        <div class="mini-stat">
+                            <div class="mini-stat-val" id="statWeighted">—</div>
+                            <div class="mini-stat-lbl">Weighted Score</div>
+                        </div>
+                        <div class="mini-stat">
+                            <div class="mini-stat-val" id="statAccuracy">—</div>
+                            <div class="mini-stat-lbl">Raw Accuracy</div>
+                        </div>
+                        <div class="mini-stat">
+                            <div class="mini-stat-val" id="statHardness">—</div>
+                            <div class="mini-stat-lbl">Avg Hardness</div>
+                        </div>
+                    </div>
+                    <div class="action-stack" id="detailActions"></div>
+                </div>
+
+                <div class="legend-card">
+                    <div class="legend-title">Color &amp; Brightness Guide</div>
+                    <div class="hue-bar"></div>
+                    <div class="bar-labels">
+                        <span>Relative Weakness</span>
+                        <span>Balanced</span>
+                        <span>Relative Strength</span>
+                    </div>
+                    <div class="vol-bar"></div>
+                    <div class="bar-labels">
+                        <span>0 solved (Black)</span>
+                        <span>{{ tree_data.volume_cap }}+ attempts (Vivid)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const TREE_DATA = {{ tree_data | tojson }};
+        const svg = document.getElementById('mathTreeSvg');
+        const upBtn = document.getElementById('upBtn');
+        const breadcrumbText = document.getElementById('breadcrumbText');
+        const hintText = document.getElementById('hintText');
+
+        let currentParent = null; // null = Level 1, object = Level 2 (children of parent)
+        let selectedNodeId = null;
+
+        function polyAreaAndCentroid(pts) {
+            if (!pts || pts.length < 3) return { area: 0, cx: 380, cy: 240 };
+            let area2 = 0, cx = 0, cy = 0;
+            for (let i = 0; i < pts.length; i++) {
+                const [x0, y0] = pts[i];
+                const [x1, y1] = pts[(i + 1) % pts.length];
+                const cross = x0 * y1 - x1 * y0;
+                area2 += cross;
+                cx += (x0 + x1) * cross;
+                cy += (y0 + y1) * cross;
+            }
+            const area = Math.abs(area2) * 0.5;
+            if (area < 1e-6) return { area: 0, cx: pts[0][0], cy: pts[0][1] };
+            return { area, cx: cx / (3 * area2), cy: cy / (3 * area2) };
+        }
+
+        function clipHalfPlane(poly, a, b, c) {
+            if (!poly || poly.length === 0) return [];
+            const out = [];
+            for (let i = 0; i < poly.length; i++) {
+                const p1 = poly[i];
+                const p2 = poly[(i + 1) % poly.length];
+                const d1 = a * p1[0] + b * p1[1] - c;
+                const d2 = a * p2[0] + b * p2[1] - c;
+                const in1 = d1 <= 1e-7;
+                const in2 = d2 <= 1e-7;
+                if (in1 && in2) {
+                    out.push(p2);
+                } else if (in1 && !in2) {
+                    const t = d1 / (d1 - d2);
+                    out.push([p1[0] + t * (p2[0] - p1[0]), p1[1] + t * (p2[1] - p1[1])]);
+                } else if (!in1 && in2) {
+                    const t = d1 / (d1 - d2);
+                    out.push([p1[0] + t * (p2[0] - p1[0]), p1[1] + t * (p2[1] - p1[1])]);
+                    out.push(p2);
+                }
+            }
+            return out;
+        }
+
+        function computeConnectedPowerPolygons(nodes) {
+            const W = 760, H = 480, pad = 20, ch = 46;
+            const bounds = [
+                [pad + ch, pad], [W - pad - ch, pad],
+                [W - pad, pad + ch], [W - pad, H - pad - ch],
+                [W - pad - ch, H - pad], [pad + ch, H - pad],
+                [pad, H - pad - ch], [pad, pad + ch]
+            ];
+            const totalArea = polyAreaAndCentroid(bounds).area;
+            const k = nodes.length;
+            const weights = nodes.map(n => Math.pow(Math.max(1, n.problem_count || 0), 0.6));
+            const wSum = weights.reduce((a, b) => a + b, 0) || k;
+            const targetAreas = weights.map(w => totalArea * (w / wSum));
+
+            const sites = nodes.map((_, i) => {
+                const angle = (2 * Math.PI * i) / k - Math.PI / 2;
+                return [W / 2 + 165 * Math.cos(angle), H / 2 + 105 * Math.sin(angle)];
+            });
+            const pw = new Array(k).fill(0);
+
+            let cells = new Array(k).fill(bounds);
+            for (let iter = 0; iter < 100; iter++) {
+                cells = sites.map((si, i) => {
+                    let poly = bounds;
+                    const siNorm = si[0] * si[0] + si[1] * si[1] - pw[i];
+                    for (let j = 0; j < k; j++) {
+                        if (i === j) continue;
+                        const sj = sites[j];
+                        const a = 2 * (sj[0] - si[0]);
+                        const b = 2 * (sj[1] - si[1]);
+                        const c = (sj[0] * sj[0] + sj[1] * sj[1] - pw[j]) - siNorm;
+                        poly = clipHalfPlane(poly, a, b, c);
+                        if (poly.length === 0) break;
+                    }
+                    return poly;
+                });
+
+                let meanPw = 0;
+                for (let i = 0; i < k; i++) {
+                    const { area, cx, cy } = polyAreaAndCentroid(cells[i]);
+                    if (area > 1) {
+                        sites[i][0] += 0.35 * (cx - sites[i][0]);
+                        sites[i][1] += 0.35 * (cy - sites[i][1]);
+                    }
+                    pw[i] += 0.18 * (targetAreas[i] - area);
+                    meanPw += pw[i];
+                }
+                meanPw /= k;
+                for (let i = 0; i < k; i++) pw[i] -= meanPw;
+            }
+
+            return cells.map((poly, i) => {
+                const { cx, cy } = polyAreaAndCentroid(poly);
+                return {
+                    points: poly.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' '),
+                    cx,
+                    cy,
+                    site: sites[i]
+                };
+            });
+        }
+
+        function wrapLabel(text, maxChars = 16) {
+            const words = text.split(/\s+/);
+            const lines = [];
+            let current = '';
+            for (const w of words) {
+                if ((current + ' ' + w).trim().length <= maxChars) {
+                    current = (current + ' ' + w).trim();
+                } else {
+                    if (current) lines.push(current);
+                    current = w;
+                }
+            }
+            if (current) lines.push(current);
+            return lines.slice(0, 3);
+        }
+
+        function computeLayout(count) {
+            // Balanced honeycomb positions inside 760x480 viewBox
+            const cx = 380, cy = 240;
+            if (count === 6) {
+                const r = 84;
+                const dx = 166, dy = 138;
+                return {
+                    radius: r,
+                    centers: [
+                        [cx - dx, cy - dy / 2],
+                        [cx,       cy - dy / 2],
+                        [cx + dx, cy - dy / 2],
+                        [cx - dx, cy + dy / 2 + 12],
+                        [cx,       cy + dy / 2 + 12],
+                        [cx + dx, cy + dy / 2 + 12],
+                    ]
+                };
+            }
+            if (count === 5) {
+                const r = 80;
+                return {
+                    radius: r,
+                    centers: [
+                        [cx - 155, cy - 75],
+                        [cx,       cy - 75],
+                        [cx + 155, cy - 75],
+                        [cx - 80,  cy + 80],
+                        [cx + 80,  cy + 80],
+                    ]
+                };
+            }
+            // 7 or other counts: center + ring
+            const r = 74;
+            const centers = [[cx, cy]];
+            const ringR = 158;
+            for (let i = 0; i < count - 1; i++) {
+                const a = (2 * Math.PI * i) / (count - 1) - Math.PI / 2;
+                centers.push([cx + ringR * Math.cos(a), cy + ringR * 0.88 * Math.sin(a)]);
+            }
+            return { radius: r, centers };
+        }
+
+        function updateDetailPanel(node) {
+            selectedNodeId = node.id;
+            document.getElementById('detailName').textContent = node.name;
+            document.getElementById('detailDesc').textContent = node.description || '';
+            document.getElementById('statAttempts').textContent = node.attempts;
+            document.getElementById('statWeighted').textContent =
+                node.weighted_score !== null ? `${Math.round(node.weighted_score * 100)}%` : '—';
+            document.getElementById('statAccuracy').textContent =
+                node.accuracy !== null ? `${Math.round(node.accuracy * 100)}%` : '—';
+            document.getElementById('statHardness').textContent =
+                node.avg_hardness !== null ? node.avg_hardness : '—';
+
+            const actions = document.getElementById('detailActions');
+            actions.innerHTML = '';
+
+            if (node.level === 1 && node.children && node.children.length > 0) {
+                const drillBtn = document.createElement('button');
+                drillBtn.className = 'btn-nav btn-block';
+                drillBtn.textContent = `🔍 Explore ${node.children.length} Subtopics`;
+                drillBtn.onclick = () => drillDown(node);
+                actions.appendChild(drillBtn);
+            }
+
+            const practiceLink = document.createElement('a');
+            practiceLink.className = 'btn-nav btn-primary btn-block';
+            practiceLink.href = `/math_tree/practice/${encodeURIComponent(node.id)}`;
+            practiceLink.textContent = `🎯 Practice "${node.name}" →`;
+            actions.appendChild(practiceLink);
+        }
+
+        function renderNodes(nodes) {
+            svg.innerHTML = '';
+            const cells = computeConnectedPowerPolygons(nodes);
+
+            nodes.forEach((node, idx) => {
+                const cell = cells[idx];
+                const cx = cell.cx;
+                const cy = cell.cy;
+                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                g.setAttribute('class', 'hex-group' + (node.id === selectedNodeId ? ' selected' : ''));
+
+                const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+                poly.setAttribute('points', cell.points);
+                poly.setAttribute('fill', node.fill_color || '#111318');
+                poly.setAttribute('stroke', node.border_color || '#334155');
+                poly.setAttribute('stroke-width', '2.5');
+                poly.setAttribute('stroke-linejoin', 'round');
+                g.appendChild(poly);
+
+                const lines = wrapLabel(node.name, node.level === 1 ? 15 : 14);
+                const startY = cy - ((lines.length - 1) * 8) - 8;
+                lines.forEach((line, li) => {
+                    const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    txt.setAttribute('x', cx);
+                    txt.setAttribute('y', startY + li * 16);
+                    txt.setAttribute('class', 'hex-label');
+                    txt.textContent = line;
+                    g.appendChild(txt);
+                });
+
+                const sub = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                sub.setAttribute('x', cx);
+                sub.setAttribute('y', startY + lines.length * 16 + 6);
+                sub.setAttribute('class', 'hex-sub');
+                const pCount = node.problem_count || 0;
+                sub.textContent = node.attempts > 0
+                    ? `${pCount} probs · ${node.attempts} tried · ${Math.round(node.weighted_score * 100)}%`
+                    : `${pCount} probs · 0 tried`;
+                g.appendChild(sub);
+
+                g.addEventListener('mouseenter', () => updateDetailPanel(node));
+                g.addEventListener('click', () => {
+                    updateDetailPanel(node);
+                    if (node.level === 1 && node.children && node.children.length > 0) {
+                        drillDown(node);
+                    } else {
+                        renderNodes(nodes);
+                    }
+                });
+
+                svg.appendChild(g);
+            });
+        }
+
+        function drillDown(parentNode) {
+            currentParent = parentNode;
+            upBtn.disabled = false;
+            breadcrumbText.innerHTML = `<a href="#" onclick="goUp(); return false;" style="color:#60a5fa;text-decoration:none;">All Topics</a> &rsaquo; <strong>${parentNode.name}</strong>`;
+            hintText.textContent = 'Click a subtopic to inspect or practice';
+            if (parentNode.children && parentNode.children.length > 0) {
+                updateDetailPanel(parentNode.children[0]);
+                renderNodes(parentNode.children);
+            }
+        }
+
+        function goUp() {
+            currentParent = null;
+            upBtn.disabled = true;
+            breadcrumbText.innerHTML = '<strong>All Topics</strong> (Level 1 — 6 Categories)';
+            hintText.textContent = 'Click a polygon to drill down';
+            if (TREE_DATA.topics && TREE_DATA.topics.length > 0) {
+                updateDetailPanel(TREE_DATA.topics[0]);
+                renderNodes(TREE_DATA.topics);
+            }
+        }
+
+        // Initial render
+        goUp();
+    </script>
+</body>
+</html>

@@ -257,11 +257,12 @@
                     <div class="stat-label">Contribution Points</div>
                 </div>
             </div>
-            {% if user == session.get('username') and user_stats.get('rating_attempts', 0) == 0 and not user_stats.get('assessment_completed', False) %}
-            <div style="margin-top: 16px;">
+            <div style="margin-top: 16px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+                <a href="/math_tree/{{ user }}" style="display: inline-block; background: #16a34a; color: white; padding: 8px 18px; border-radius: 6px; text-decoration: none; font-weight: bold;">🌳 Math Tree</a>
+                {% if user == session.get('username') and user_stats.get('rating_attempts', 0) == 0 and not user_stats.get('assessment_completed', False) %}
                 <a href="/assessment/start" style="display: inline-block; background: #1976d2; color: white; padding: 8px 18px; border-radius: 6px; text-decoration: none; font-weight: bold;">🎯 Take 10-Problem Initial Assessment</a>
+                {% endif %}
             </div>
-            {% endif %}
         </div>
 
         <div class="category-tabs">

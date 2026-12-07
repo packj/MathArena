@@ -692,6 +692,31 @@ def ensure_rating_history_table(sql_db):
         print(f"Error ensuring rating_history table: {e}")
 
 
+def ensure_topic_columns(sql_db):
+    """Ensures `problems.subtopics` column and `problem_topics` join table exist."""
+    try:
+        with sql_db.connect() as conn:
+            exists = conn.execute(
+                sqlalchemy.text("SHOW COLUMNS FROM problems LIKE 'subtopics'")
+            ).fetchone()
+            if not exists:
+                conn.execute(sqlalchemy.text("ALTER TABLE problems ADD COLUMN subtopics TEXT DEFAULT NULL"))
+                conn.commit()
+
+            conn.execute(sqlalchemy.text('''
+                CREATE TABLE IF NOT EXISTS problem_topics (
+                    problem_id INT NOT NULL,
+                    topic_id VARCHAR(100) NOT NULL,
+                    is_primary BOOLEAN NOT NULL DEFAULT FALSE,
+                    PRIMARY KEY (problem_id, topic_id),
+                    INDEX idx_problem_topics_topic (topic_id)
+                )
+            '''))
+            conn.commit()
+    except Exception as e:
+        print(f"Error ensuring topic columns/tables: {e}")
+
+
 def get_max_problem_year(sql_db, default: int = 2026) -> int:
     """Return the maximum problem year in the `problems` table, or `default` on empty/error."""
     try:
@@ -713,3 +738,4 @@ ensure_playlists_table(sql_db)
 ensure_accepted_answers_column(sql_db)
 ensure_rating_columns(sql_db)
 ensure_rating_history_table(sql_db)
+ensure_topic_columns(sql_db)
