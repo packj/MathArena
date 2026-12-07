@@ -544,7 +544,11 @@
                     : `${pCount} probs · 0 tried`;
                 g.appendChild(sub);
 
-                g.addEventListener('mouseenter', () => updateDetailPanel(node));
+                g.addEventListener('mouseenter', () => {
+                    if (node.level === 1) {
+                        updateDetailPanel(node);
+                    }
+                });
                 g.addEventListener('click', () => {
                     updateDetailPanel(node);
                     if (node.level === 1 && node.children && node.children.length > 0) {
@@ -562,7 +566,7 @@
             currentParent = parentNode;
             upBtn.disabled = false;
             breadcrumbText.innerHTML = `<a href="#" onclick="goUp(); return false;" style="color:#60a5fa;text-decoration:none;">All Topics</a> &rsaquo; <strong>${parentNode.name}</strong>`;
-            hintText.textContent = 'Click a subtopic to inspect or practice';
+            hintText.textContent = 'Click a subtopic to select it, then click Practice';
             if (parentNode.children && parentNode.children.length > 0) {
                 updateDetailPanel(parentNode.children[0]);
                 renderNodes(parentNode.children);
@@ -579,6 +583,28 @@
                 renderNodes(TREE_DATA.topics);
             }
         }
+
+        // Refresh tree data when returning via browser Back button (bfcache)
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted) {
+                fetch(`/api/math_tree/${encodeURIComponent(TREE_DATA.username)}`)
+                    .then(r => r.ok ? r.json() : null)
+                    .then(fresh => {
+                        if (!fresh || !fresh.topics) return;
+                        TREE_DATA.topics = fresh.topics;
+                        TREE_DATA.total_attempts = fresh.total_attempts;
+                        if (currentParent) {
+                            const updatedParent = fresh.topics.find(t => t.id === currentParent.id);
+                            if (updatedParent) {
+                                drillDown(updatedParent);
+                                return;
+                            }
+                        }
+                        goUp();
+                    })
+                    .catch(() => {});
+            }
+        });
 
         // Initial render
         goUp();
