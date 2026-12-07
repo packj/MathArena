@@ -82,7 +82,7 @@
     {% endif %}
     {% if badge_notification %}
     <div style="background: linear-gradient(135deg, #ffd700, #ffae19); color: #333; padding: 12px 20px; text-align: center; font-size: 16px; font-weight: bold; border-radius: 8px; margin: 15px auto; max-width: 70%; box-shadow: 0 4px 10px rgba(0,0,0,0.15);">
-        🎉 <strong>New Badge Unlocked!</strong> You earned {{ badge_notification.emoji }} <u>{{ badge_notification.name }}</u> ({{ "{:,}".format(badge_notification.points) }} pts)!
+        🎉 <strong>New Badge Unlocked!</strong> You earned {{ badge_notification.emoji }} <u>{{ badge_notification.name }}</u>{% if badge_notification.desc %} — {{ badge_notification.desc }}{% endif %}!
         <a href="/profile/{{ session['username'] }}" style="margin-left: 15px; color: #1a5276; text-decoration: underline;">View Profile</a>
     </div>
     {% endif %}
