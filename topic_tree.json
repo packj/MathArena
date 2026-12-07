@@ -1,0 +1,244 @@
+{
+  "version": 1,
+  "levels": 2,
+  "topics": [
+    {
+      "id": "arithmetic",
+      "db_classification": "Arithmetic",
+      "display_name": "Arithmetic / Logic",
+      "description": "Foundational numerical operations, proportional reasoning, percents, rates, and logical puzzles.",
+      "children": [
+        {
+          "id": "arith_fractions_decimals",
+          "name": "Fractions, Decimals & Operations",
+          "description": "Order of operations, fraction/decimal arithmetic, scientific notation, and estimation."
+        },
+        {
+          "id": "arith_ratios_proportions",
+          "name": "Ratios, Proportions & Mixtures",
+          "description": "Direct and inverse proportions, scaling, unit conversions, and mixture problems."
+        },
+        {
+          "id": "arith_percents",
+          "name": "Percents & Financial Math",
+          "description": "Percent increase/decrease, discounts, taxes, simple/compound interest, and profit/loss."
+        },
+        {
+          "id": "arith_rates_work",
+          "name": "Rates, Distance & Work",
+          "description": "Distance-rate-time, average speed, combined work rates, and relative motion."
+        },
+        {
+          "id": "arith_logic_puzzles",
+          "name": "Logic, Sets & Word Puzzles",
+          "description": "Venn diagrams, truth-teller/liar puzzles, scheduling, and deductive reasoning."
+        },
+        {
+          "id": "arith_patterns_sequences",
+          "name": "Numerical Patterns & Sequences",
+          "description": "Pattern recognition, recursive lists, digit puzzles, and calendar/clock arithmetic."
+        }
+      ]
+    },
+    {
+      "id": "algebra",
+      "db_classification": "Algebra",
+      "display_name": "Algebra",
+      "description": "Symbolic manipulation, equations, inequalities, functions, polynomials, and series.",
+      "children": [
+        {
+          "id": "alg_linear_equations",
+          "name": "Linear Equations & Systems",
+          "description": "Single-variable linear equations, word-problem translation, and systems of linear equations."
+        },
+        {
+          "id": "alg_inequalities_abs",
+          "name": "Inequalities & Absolute Value",
+          "description": "Linear and compound inequalities, absolute value equations, and optimization bounds."
+        },
+        {
+          "id": "alg_quadratics",
+          "name": "Quadratics & Parabolas",
+          "description": "Factoring, completing the square, quadratic formula, Vieta's formulas, and vertex form."
+        },
+        {
+          "id": "alg_polynomials_radicals",
+          "name": "Polynomials, Exponents & Radicals",
+          "description": "Exponent rules, radical simplification, rational expressions, and polynomial identities."
+        },
+        {
+          "id": "alg_functions_graphs",
+          "name": "Functions, Slope & Coordinate Lines",
+          "description": "Function evaluation, domain/range, slope-intercept, and linear/piecewise graphs."
+        },
+        {
+          "id": "alg_sequences_series",
+          "name": "Arithmetic & Geometric Series",
+          "description": "Arithmetic/geometric progressions, telescoping sums, and algebraic series."
+        },
+        {
+          "id": "alg_logarithms_advanced",
+          "name": "Logarithms, Complex & Functional Eqns",
+          "description": "Logarithms, exponential equations, complex numbers, and functional equations."
+        }
+      ]
+    },
+    {
+      "id": "number_theory",
+      "db_classification": "Number Theory",
+      "display_name": "Number Theory",
+      "description": "Properties of integers, primes, divisibility, modular arithmetic, and Diophantine equations.",
+      "children": [
+        {
+          "id": "nt_divisibility_factors",
+          "name": "Divisibility, Factors & Multiples",
+          "description": "Divisibility rules, GCD/LCM, number of divisors, and sum of divisors."
+        },
+        {
+          "id": "nt_primes_factorization",
+          "name": "Primes & Prime Factorization",
+          "description": "Prime numbers, fundamental theorem of arithmetic, and trailing zeros / Legendre's formula."
+        },
+        {
+          "id": "nt_modular_remainders",
+          "name": "Modular Arithmetic & Remainders",
+          "description": "Congruences, units digits, Chinese Remainder Theorem, and Fermat's Little Theorem."
+        },
+        {
+          "id": "nt_digits_bases",
+          "name": "Digits, Place Value & Bases",
+          "description": "Base-b representations, palindromes, digit sums, and cryptarithms."
+        },
+        {
+          "id": "nt_diophantine",
+          "name": "Diophantine Equations & Integer Solutions",
+          "description": "Solving equations in integers, Simon's Favorite Factoring Trick, and parity arguments."
+        },
+        {
+          "id": "nt_perfect_powers",
+          "name": "Perfect Squares, Cubes & Powers",
+          "description": "Properties of squares/cubes, difference of squares, and integer power patterns."
+        }
+      ]
+    },
+    {
+      "id": "geometry",
+      "db_classification": "Geometry",
+      "display_name": "Geometry",
+      "description": "Plane and solid figures, angles, triangles, circles, area/volume, and coordinate geometry.",
+      "children": [
+        {
+          "id": "geom_angles_polygons",
+          "name": "Angles, Lines & Polygons",
+          "description": "Parallel lines, interior/exterior polygon angles, and regular polygons."
+        },
+        {
+          "id": "geom_triangles_similarity",
+          "name": "Triangles, Congruence & Similarity",
+          "description": "Triangle inequality, similar/congruent triangles, medians, and angle bisectors."
+        },
+        {
+          "id": "geom_right_triangles_trig",
+          "name": "Right Triangles, Pythagorean & Trig",
+          "description": "Pythagorean theorem, 30-60-90 / 45-45-90 triangles, and basic trigonometry."
+        },
+        {
+          "id": "geom_circles",
+          "name": "Circles, Arcs & Tangents",
+          "description": "Circumference, arc length, sectors, inscribed angles, chords, and power of a point."
+        },
+        {
+          "id": "geom_area_perimeter",
+          "name": "Area, Perimeter & Dissection",
+          "description": "Areas of quadrilaterals/composite shapes, Heron's formula, and area ratios."
+        },
+        {
+          "id": "geom_3d_solids",
+          "name": "3D Geometry, Volume & Surface Area",
+          "description": "Prisms, pyramids, cylinders, cones, spheres, polyhedra, and cross-sections."
+        },
+        {
+          "id": "geom_coordinate_transform",
+          "name": "Coordinate Geometry & Transformations",
+          "description": "Distance/midpoint, reflections, rotations, translations, and Shoelace formula."
+        }
+      ]
+    },
+    {
+      "id": "statistics",
+      "db_classification": "Statistics",
+      "display_name": "Statistics",
+      "description": "Data summarization, averages, spread, weighted means, and interpreting charts/graphs.",
+      "children": [
+        {
+          "id": "stat_mean_median_mode",
+          "name": "Mean, Median & Mode",
+          "description": "Computing and reasoning about arithmetic mean, median, and mode of datasets."
+        },
+        {
+          "id": "stat_weighted_averages",
+          "name": "Weighted Averages & Combining Sets",
+          "description": "Combining group averages, harmonic mean, and missing-value average problems."
+        },
+        {
+          "id": "stat_spread_range",
+          "name": "Range, Variance & Spread",
+          "description": "Range, quartiles, interquartile range, standard deviation, and outliers."
+        },
+        {
+          "id": "stat_charts_tables",
+          "name": "Charts, Graphs & Data Interpretation",
+          "description": "Reading bar charts, line graphs, pie charts, histograms, and stem-and-leaf plots."
+        },
+        {
+          "id": "stat_sampling_surveys",
+          "name": "Sampling, Surveys & Experiments",
+          "description": "Random sampling, bias, capture-recapture, and experimental inference."
+        }
+      ]
+    },
+    {
+      "id": "probability_counting",
+      "db_classification": "Probability and Counting",
+      "display_name": "Probability / Counting",
+      "description": "Combinatorics, permutations, combinations, discrete/geometric probability, and expected value.",
+      "children": [
+        {
+          "id": "prob_basic_counting",
+          "name": "Basic Counting & Multiplication Principle",
+          "description": "Fundamental counting principle, organized lists, and tree diagrams."
+        },
+        {
+          "id": "prob_permutations_combinations",
+          "name": "Permutations & Combinations",
+          "description": "Factorials, nCr/nPr, distinguishable arrangements, and committee selection."
+        },
+        {
+          "id": "prob_casework_pie",
+          "name": "Casework, Complementary & Inclusion-Exclusion",
+          "description": "Complementary counting, Principle of Inclusion-Exclusion, and stars-and-bars."
+        },
+        {
+          "id": "prob_pigeonhole_paths",
+          "name": "Grid Paths, Pigeonhole & Binomial",
+          "description": "Lattice path counting, Pigeonhole Principle, Pascal's triangle, and binomial theorem."
+        },
+        {
+          "id": "prob_discrete_probability",
+          "name": "Discrete & Compound Probability",
+          "description": "Dice, coins, cards, independent/dependent events, and complementary probability."
+        },
+        {
+          "id": "prob_conditional_geometric",
+          "name": "Conditional & Geometric Probability",
+          "description": "Conditional probability, Bayes-style reasoning, and area/length geometric probability."
+        },
+        {
+          "id": "prob_expected_value",
+          "name": "Expected Value & Games",
+          "description": "Linearity of expectation, fair games, and recursive/state probability."
+        }
+      ]
+    }
+  ]
+}
