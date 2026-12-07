@@ -221,6 +221,94 @@
             width: 100%;
             box-sizing: border-box;
         }
+        .train-group {
+            background: #0f172a;
+            border: 1px solid #283548;
+            border-radius: 10px;
+            padding: 12px;
+        }
+        .train-group-title {
+            font-size: 11px;
+            font-weight: bold;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 8px;
+        }
+        .train-btn-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .btn-custom-toggle.active {
+            background: #2563eb;
+            border-color: #3b82f6;
+            color: #ffffff;
+        }
+        .custom-slider-panel {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #283548;
+            display: none;
+        }
+        .custom-slider-panel.open {
+            display: block;
+        }
+        .slider-readout {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-size: 12px;
+            color: #cbd5e1;
+            margin-bottom: 8px;
+        }
+        .slider-readout strong {
+            color: #60a5fa;
+            font-size: 14px;
+        }
+        .hardness-slider {
+            width: 100%;
+            accent-color: #3b82f6;
+            cursor: pointer;
+            margin: 4px 0;
+        }
+        .slider-labels {
+            position: relative;
+            height: 20px;
+            font-size: 10px;
+            color: #94a3b8;
+            margin-bottom: 10px;
+        }
+        .slider-labels span {
+            position: absolute;
+            top: 2px;
+            white-space: nowrap;
+        }
+        .slider-labels .lbl-low {
+            left: 0;
+            color: #4ade80;
+        }
+        .slider-labels .lbl-learn {
+            left: 60%;
+            transform: translateX(-50%);
+            color: #60a5fa;
+            font-weight: bold;
+        }
+        .slider-labels .lbl-top {
+            right: 0;
+            color: #f87171;
+        }
+        .custom-error-msg {
+            margin-top: 8px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid #f59e0b;
+            color: #fde68a;
+            font-size: 12px;
+            line-height: 1.4;
+            display: none;
+        }
     </style>
 </head>
 <body>
@@ -474,7 +562,22 @@
             return { radius: r, centers };
         }
 
+        function sliderToOffset(s) {
+            if (s <= 50) return -40 + 0.8 * s;
+            if (s <= 60) return 1.2 * (s - 50);
+            return 12 + 1.45 * (s - 60);
+        }
+
+        function expectedProbPct(rating, hardness) {
+            const exp = Math.max(-50, Math.min(50, (hardness - rating) / 50));
+            return Math.round(100 / (1 + Math.pow(10, exp)));
+        }
+
         function updateDetailPanel(node) {
+            const actions = document.getElementById('detailActions');
+            if (selectedNodeId === node.id && actions.children.length > 0) {
+                return;
+            }
             selectedNodeId = node.id;
             document.getElementById('detailName').textContent = node.name;
             document.getElementById('detailDesc').textContent = node.description || '';
@@ -486,7 +589,6 @@
             document.getElementById('statHardness').textContent =
                 node.avg_hardness !== null ? node.avg_hardness : '—';
 
-            const actions = document.getElementById('detailActions');
             actions.innerHTML = '';
 
             if (node.level === 1 && node.children && node.children.length > 0) {
@@ -497,11 +599,113 @@
                 actions.appendChild(drillBtn);
             }
 
-            const practiceLink = document.createElement('a');
-            practiceLink.className = 'btn-nav btn-primary btn-block';
-            practiceLink.href = `/math_tree/practice/${encodeURIComponent(node.id)}`;
-            practiceLink.textContent = `🎯 Practice "${node.name}" →`;
-            actions.appendChild(practiceLink);
+            const trainGroup = document.createElement('div');
+            trainGroup.className = 'train-group';
+
+            const groupTitle = document.createElement('div');
+            groupTitle.className = 'train-group-title';
+            groupTitle.textContent = 'Train this topic';
+            trainGroup.appendChild(groupTitle);
+
+            const btnRow = document.createElement('div');
+            btnRow.className = 'train-btn-row';
+
+            const allBtn = document.createElement('a');
+            allBtn.className = 'btn-nav btn-primary';
+            allBtn.style.textAlign = 'center';
+            allBtn.href = `/math_tree/practice/${encodeURIComponent(node.id)}`;
+            allBtn.textContent = 'All hardness';
+            btnRow.appendChild(allBtn);
+
+            const customBtn = document.createElement('button');
+            customBtn.type = 'button';
+            customBtn.className = 'btn-nav btn-custom-toggle';
+            customBtn.textContent = 'Customized hardness';
+            btnRow.appendChild(customBtn);
+
+            trainGroup.appendChild(btnRow);
+
+            const sliderPanel = document.createElement('div');
+            sliderPanel.className = 'custom-slider-panel';
+
+            const effRating = (node.topic_rating !== undefined && node.topic_rating !== null)
+                ? Number(node.topic_rating)
+                : Number(TREE_DATA.user_rating || 50);
+
+            const readout = document.createElement('div');
+            readout.className = 'slider-readout';
+            sliderPanel.appendChild(readout);
+
+            const slider = document.createElement('input');
+            slider.type = 'range';
+            slider.min = '0';
+            slider.max = '100';
+            slider.step = '1';
+            slider.value = '50';
+            slider.className = 'hardness-slider';
+            sliderPanel.appendChild(slider);
+
+            const labels = document.createElement('div');
+            labels.className = 'slider-labels';
+            labels.innerHTML =
+                '<span class="lbl-low">Feel Good</span>' +
+                '<span class="lbl-learn">Learn</span>' +
+                '<span class="lbl-top">Rage Quit</span>';
+            sliderPanel.appendChild(labels);
+
+            const launchBtn = document.createElement('button');
+            launchBtn.type = 'button';
+            launchBtn.className = 'btn-nav btn-primary btn-block';
+            launchBtn.textContent = '🎯 Launch Training →';
+            sliderPanel.appendChild(launchBtn);
+
+            const errBox = document.createElement('div');
+            errBox.className = 'custom-error-msg';
+            sliderPanel.appendChild(errBox);
+
+            function syncReadout() {
+                const sVal = Number(slider.value);
+                const targetH = Math.max(1, Math.round(effRating + sliderToOffset(sVal)));
+                const prob = expectedProbPct(effRating, targetH);
+                readout.innerHTML =
+                    `<span>Mid hardness: <strong>${targetH}</strong></span>` +
+                    `<span>Est. solve: ~${prob}%</span>`;
+                errBox.style.display = 'none';
+                errBox.textContent = '';
+            }
+            syncReadout();
+
+            slider.addEventListener('input', syncReadout);
+
+            customBtn.addEventListener('click', () => {
+                const isOpen = sliderPanel.classList.toggle('open');
+                customBtn.classList.toggle('active', isOpen);
+            });
+
+            launchBtn.addEventListener('click', () => {
+                const sVal = Number(slider.value);
+                const practiceUrl = `/math_tree/practice/${encodeURIComponent(node.id)}?mode=custom&slider=${encodeURIComponent(sVal)}`;
+                launchBtn.disabled = true;
+                launchBtn.textContent = 'Checking problems...';
+                fetch(`${practiceUrl}&check=1`)
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.ok) {
+                            window.location.href = practiceUrl;
+                        } else {
+                            errBox.textContent = data.message || 'No problems available at this difficulty.';
+                            errBox.style.display = 'block';
+                            launchBtn.disabled = false;
+                            launchBtn.textContent = '🎯 Launch Training →';
+                        }
+                    })
+                    .catch(() => {
+                        window.location.href = practiceUrl;
+                    });
+            });
+
+            trainGroup.appendChild(sliderPanel);
+            actions.appendChild(trainGroup);
         }
 
         function renderNodes(nodes) {
@@ -593,6 +797,10 @@
                         if (!fresh || !fresh.topics) return;
                         TREE_DATA.topics = fresh.topics;
                         TREE_DATA.total_attempts = fresh.total_attempts;
+                        if (fresh.user_rating !== undefined) {
+                            TREE_DATA.user_rating = fresh.user_rating;
+                        }
+                        selectedNodeId = null;
                         if (currentParent) {
                             const updatedParent = fresh.topics.find(t => t.id === currentParent.id);
                             if (updatedParent) {

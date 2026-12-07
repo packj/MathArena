@@ -33,7 +33,7 @@ from ratings import (
     select_next_problem_by_target,
     update_rating_and_hardness,
 )
-from math_tree import build_math_tree_data, fetch_problems_for_topic
+from math_tree import build_math_tree_data, fetch_problems_for_topic, fetch_problems_for_topic_customized
 import weekly_manager
 
 app = Flask(__name__)
@@ -1880,14 +1880,69 @@ def api_math_tree(username=None):
 @app.route('/math_tree/practice/<topic_id>')
 @login_required
 def launch_topic_practice(topic_id):
-    """Launch standard practice filtered to a Math Tree topic or subtopic."""
+    """Launch practice filtered to a Math Tree topic or subtopic (all or customized hardness)."""
     username = session.get('username')
-    with sql_db.connect() as conn:
-        topic_name, problem_ids = fetch_problems_for_topic(conn, topic_id, username=username, limit=50)
-    if not topic_name:
-        abort(404)
-    if not problem_ids:
-        return f"No problems found for topic: {topic_name}.", 404
+    mode = request.args.get('mode', 'all').strip().lower()
+    check_only = request.args.get('check') == '1'
+
+    if mode == 'custom':
+        try:
+            slider_val = float(request.args.get('slider', 50.0))
+        except (TypeError, ValueError):
+            slider_val = 50.0
+        slider_val = max(0.0, min(100.0, slider_val))
+
+        with sql_db.connect() as conn:
+            res = fetch_problems_for_topic_customized(
+                conn, topic_id, username=username, slider_val=slider_val, limit=50
+            )
+        if not res["topic_name"]:
+            if check_only:
+                return jsonify({"ok": False, "message": "Unknown topic."}), 404
+            abort(404)
+        if check_only:
+            return jsonify({
+                "ok": bool(res["problem_ids"]),
+                "too_hard": res["too_hard"],
+                "message": res["message"],
+                "target_hardness": res["target_hardness"],
+                "effective_rating": res["effective_rating"],
+                "max_available_hardness": res["max_available_hardness"],
+            })
+        if not res["problem_ids"]:
+            msg = res["message"] or f"No problems found for topic: {res['topic_name']}."
+            return render_template_string(
+                '''
+                <!doctype html>
+                <html>
+                <head><title>Topic Practice — Math Arena</title></head>
+                <body style="background:#0f172a;color:#e2e8f0;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;">
+                    <div style="background:#1e293b;border:1px solid #334155;border-radius:12px;padding:28px;max-width:480px;text-align:center;">
+                        <h2 style="margin-top:0;color:#fbbf24;">Difficulty Too High</h2>
+                        <p style="line-height:1.5;color:#cbd5e1;">{{ msg }}</p>
+                        <a href="{{ url_for('view_math_tree') }}" style="display:inline-block;margin-top:12px;background:#2563eb;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold;">&larr; Back to Math Tree</a>
+                    </div>
+                </body>
+                </html>
+                ''',
+                msg=msg,
+            )
+        problem_ids = res["problem_ids"]
+    else:
+        with sql_db.connect() as conn:
+            topic_name, problem_ids = fetch_problems_for_topic(conn, topic_id, username=username, limit=50)
+        if not topic_name:
+            if check_only:
+                return jsonify({"ok": False, "message": "Unknown topic."}), 404
+            abort(404)
+        if check_only:
+            return jsonify({
+                "ok": bool(problem_ids),
+                "too_hard": False,
+                "message": None if problem_ids else f"No problems found for topic: {topic_name}.",
+            })
+        if not problem_ids:
+            return f"No problems found for topic: {topic_name}.", 404
 
     session.pop('room_id', None)
     session['practice_mode'] = 'standard'

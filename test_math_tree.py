@@ -5,8 +5,11 @@ import sqlalchemy
 
 from math_tree import (
     build_math_tree_data,
+    compute_topic_effective_rating,
     compute_user_adaptive_colors,
     fetch_problems_for_topic,
+    fetch_problems_for_topic_customized,
+    slider_to_hardness_offset,
 )
 
 
@@ -122,6 +125,100 @@ class TestMathTree(unittest.TestCase):
             empty_tree = build_math_tree_data(conn, "bob")
             self.assertEqual(empty_tree["total_attempts"], 0)
             self.assertTrue(all(t["fill_color"] == "#111318" for t in empty_tree["topics"]))
+
+    def test_slider_offset_and_topic_effective_rating(self):
+        self.assertAlmostEqual(slider_to_hardness_offset(0), -40.0)
+        self.assertAlmostEqual(slider_to_hardness_offset(50), 0.0)
+        self.assertAlmostEqual(slider_to_hardness_offset(60), 12.0)
+        self.assertAlmostEqual(slider_to_hardness_offset(100), 70.0)
+
+        # Zero attempts -> equals global rating
+        self.assertEqual(compute_topic_effective_rating(100.0, 0, None, None), 100.0)
+        # Strong performance at same hardness -> higher topic rating
+        strong = compute_topic_effective_rating(100.0, 15, 0.90, 100.0)
+        self.assertGreater(strong, 100.0)
+        # Weak performance at same hardness -> lower topic rating
+        weak = compute_topic_effective_rating(100.0, 15, 0.15, 100.0)
+        self.assertLess(weak, 100.0)
+
+    def test_customized_topic_practice_selection_and_too_hard(self):
+        engine = sqlalchemy.create_engine("sqlite:///:memory:")
+        with engine.begin() as conn:
+            conn.execute(
+                sqlalchemy.text(
+                    "CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT, "
+                    "rating REAL, rating_attempts INTEGER, assessment_completed BOOLEAN)"
+                )
+            )
+            conn.execute(
+                sqlalchemy.text(
+                    "CREATE TABLE problems (id INTEGER PRIMARY KEY, classification TEXT, "
+                    "initial_hardness REAL, hardness REAL)"
+                )
+            )
+            conn.execute(
+                sqlalchemy.text(
+                    "CREATE TABLE problem_topics (problem_id INTEGER, topic_id TEXT, is_primary BOOLEAN)"
+                )
+            )
+            conn.execute(
+                sqlalchemy.text(
+                    "CREATE TABLE results_pro (id INTEGER PRIMARY KEY, problem_id INTEGER, result INTEGER)"
+                )
+            )
+            conn.execute(
+                sqlalchemy.text(
+                    "INSERT INTO users VALUES (1, 'pro', 140.0, 30, 1)"
+                )
+            )
+            # Arithmetic problems are all relatively easy (15..55)
+            conn.execute(
+                sqlalchemy.text(
+                    "INSERT INTO problems VALUES "
+                    "(1, 'Arithmetic', 15.0, 15.0), "
+                    "(2, 'Arithmetic', 35.0, 35.0), "
+                    "(3, 'Arithmetic', 55.0, 55.0), "
+                    "(4, 'Algebra', 100.0, 100.0), "
+                    "(5, 'Algebra', 150.0, 150.0), "
+                    "(6, 'Algebra', 165.0, 165.0)"
+                )
+            )
+            conn.execute(
+                sqlalchemy.text(
+                    "INSERT INTO results_pro VALUES (1, 4, 2)"
+                )
+            )
+
+        with engine.connect() as conn:
+            # High-rated user on easy Arithmetic at "Learn" (60) -> no problems high enough
+            res_arith = fetch_problems_for_topic_customized(
+                conn, "arithmetic", username="pro", slider_val=60.0
+            )
+            self.assertTrue(res_arith["too_hard"])
+            self.assertEqual(res_arith["problem_ids"], [])
+            self.assertIn("high enough difficulty", res_arith["message"])
+
+            # High-rated user on Algebra at "Learn" (60) -> picks unseen ~150-165 problems
+            res_alg = fetch_problems_for_topic_customized(
+                conn, "algebra", username="pro", slider_val=60.0
+            )
+            self.assertFalse(res_alg["too_hard"])
+            self.assertGreater(len(res_alg["problem_ids"]), 0)
+            self.assertIn(res_alg["problem_ids"][0], {5, 6})
+
+            # Lowering slider to "Feel Good" (0) on Arithmetic -> finds problems!
+            res_arith_easy = fetch_problems_for_topic_customized(
+                conn, "arithmetic", username="pro", slider_val=0.0
+            )
+            # At 140 - 40 = 100, still > 55 + 20, so still too hard for a 140-rated user
+            self.assertTrue(res_arith_easy["too_hard"])
+
+            # For a 60-rated user (no users row -> default 50) at center (50) on Arithmetic -> finds problems
+            res_default = fetch_problems_for_topic_customized(
+                conn, "arithmetic", username="newbie", slider_val=50.0
+            )
+            self.assertFalse(res_default["too_hard"])
+            self.assertEqual(res_default["problem_ids"][0], 3)
 
 
 if __name__ == "__main__":

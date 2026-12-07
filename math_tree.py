@@ -7,6 +7,15 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 import sqlalchemy
 
+from ratings import (
+    ELO_SCALE,
+    INITIAL_USER_RATING,
+    MIN_USER_RATING,
+    compute_initial_hardness,
+    expected_score,
+    get_user_rating_info,
+)
+
 DEFAULT_TREE_PATH = Path(__file__).resolve().parent / "topic_tree.json"
 VOLUME_SATURATION_CAP = 30
 
@@ -247,14 +256,24 @@ def build_math_tree_data(
                 l2_counts[tid] = int(cnt or 0)
 
     # Build Level 1 nodes & compute user-adaptive colors across Level 1
+    user_rating = INITIAL_USER_RATING
+    if username and inspector.has_table("users"):
+        user_rating = get_user_rating_info(conn, username)["rating"]
+
     l1_nodes: List[Dict[str, Any]] = []
     for cat in raw_tree["topics"]:
         node = _finalize_node_stats(cat, l1_items[cat["id"]], level=1)
         node["problem_count"] = l1_counts.get(cat["id"], 0)
+        node["topic_rating"] = compute_topic_effective_rating(
+            user_rating, node["attempts"], node["weighted_score"], node["avg_hardness"]
+        )
         child_nodes = []
         for child in cat.get("children", []):
             c_node = _finalize_node_stats(child, l2_items[child["id"]], level=2)
             c_node["problem_count"] = l2_counts.get(child["id"], 0)
+            c_node["topic_rating"] = compute_topic_effective_rating(
+                user_rating, c_node["attempts"], c_node["weighted_score"], c_node["avg_hardness"]
+            )
             child_nodes.append(c_node)
         compute_user_adaptive_colors(child_nodes)
         node["children"] = child_nodes
@@ -265,10 +284,109 @@ def build_math_tree_data(
     total_attempts = sum(n["attempts"] for n in l1_nodes)
     return {
         "username": username,
+        "user_rating": round(float(user_rating), 1),
         "total_attempts": total_attempts,
         "volume_cap": VOLUME_SATURATION_CAP,
         "topics": l1_nodes,
     }
+
+
+def slider_to_hardness_offset(slider_val: float) -> float:
+    """
+    Map customized-hardness slider value in [0, 100] to hardness offset relative to
+    the user's effective topic rating:
+      - 0   ("Feel Good"): -40.0
+      - 50  (center default): 0.0
+      - 60  ("Learn"): +12.0
+      - 100 ("Rage Quit"): +70.0
+    """
+    s = max(0.0, min(100.0, float(slider_val)))
+    if s <= 50.0:
+        return -40.0 + 0.8 * s
+    if s <= 60.0:
+        return 1.2 * (s - 50.0)
+    return 12.0 + 1.45 * (s - 60.0)
+
+
+def compute_topic_effective_rating(
+    user_rating: float,
+    attempts: int,
+    weighted_score: Optional[float],
+    avg_hardness: Optional[float],
+) -> float:
+    """
+    Compute the user's effective rating in a specific topic by adjusting their global
+    rating with their difficulty-weighted historic performance in that topic.
+    """
+    base_r = float(user_rating)
+    if attempts <= 0 or weighted_score is None or avg_hardness is None:
+        return round(max(MIN_USER_RATING, base_r), 2)
+
+    p_exp = expected_score(base_r, float(avg_hardness))
+    confidence = float(attempts) / (float(attempts) + 5.0)
+    delta = confidence * ELO_SCALE * (float(weighted_score) - p_exp)
+    return round(max(MIN_USER_RATING, base_r + delta), 2)
+
+
+def _get_seen_ids(conn, inspector, username: Optional[str]) -> set:
+    seen_ids = set()
+    if username:
+        tbl_name = f"results_{username}"
+        if inspector.has_table(tbl_name):
+            seen_rows = conn.execute(
+                sqlalchemy.text(f"SELECT DISTINCT problem_id FROM `{tbl_name}`")
+            ).fetchall()
+            seen_ids = {int(r[0]) for r in seen_rows if r[0] is not None}
+    return seen_ids
+
+
+def _get_topic_candidate_ids(conn, cfg: Dict[str, Any], meta: Dict[str, Any], topic_id: str, has_pt: bool) -> List[int]:
+    candidate_ids: List[int] = []
+    if "db_classification" in meta:
+        db_cls = meta["db_classification"]
+        child_ids = [c["id"] for c in meta.get("children", [])]
+        if has_pt and child_ids:
+            rows = conn.execute(
+                sqlalchemy.text(
+                    "SELECT DISTINCT p.id FROM problems p "
+                    "LEFT JOIN problem_topics pt ON p.id = pt.problem_id "
+                    "WHERE p.classification = :cls OR pt.topic_id IN :tids "
+                    "ORDER BY p.id ASC"
+                ).bindparams(sqlalchemy.bindparam("tids", expanding=True)),
+                {"cls": db_cls, "tids": child_ids},
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                sqlalchemy.text(
+                    "SELECT id FROM problems WHERE classification = :cls ORDER BY id ASC"
+                ),
+                {"cls": db_cls},
+            ).fetchall()
+        candidate_ids = [int(r[0]) for r in rows]
+    else:
+        if has_pt:
+            rows = conn.execute(
+                sqlalchemy.text(
+                    "SELECT pt.problem_id FROM problem_topics pt "
+                    "WHERE pt.topic_id = :tid "
+                    "ORDER BY pt.is_primary DESC, pt.problem_id ASC"
+                ),
+                {"tid": topic_id},
+            ).fetchall()
+            candidate_ids = [int(r[0]) for r in rows]
+
+        if not candidate_ids:
+            parent_id = cfg["subtopic_to_parent"].get(topic_id)
+            parent_meta = cfg["by_id"].get(parent_id) if parent_id else None
+            if parent_meta and "db_classification" in parent_meta:
+                rows = conn.execute(
+                    sqlalchemy.text(
+                        "SELECT id FROM problems WHERE classification = :cls ORDER BY id ASC"
+                    ),
+                    {"cls": parent_meta["db_classification"]},
+                ).fetchall()
+                candidate_ids = [int(r[0]) for r in rows]
+    return candidate_ids
 
 
 def fetch_problems_for_topic(
@@ -291,65 +409,165 @@ def fetch_problems_for_topic(
     inspector = sqlalchemy.inspect(conn)
     has_pt = inspector.has_table("problem_topics")
 
-    seen_ids = set()
-    if username:
-        tbl_name = f"results_{username}"
-        if inspector.has_table(tbl_name):
-            seen_rows = conn.execute(
-                sqlalchemy.text(f"SELECT DISTINCT problem_id FROM `{tbl_name}`")
-            ).fetchall()
-            seen_ids = {int(r[0]) for r in seen_rows if r[0] is not None}
-
-    candidate_ids: List[int] = []
-    if "db_classification" in meta:
-        # Level 1 category
-        db_cls = meta["db_classification"]
-        child_ids = [c["id"] for c in meta.get("children", [])]
-        if has_pt and child_ids:
-            rows = conn.execute(
-                sqlalchemy.text(
-                    "SELECT DISTINCT p.id FROM problems p "
-                    "LEFT JOIN problem_topics pt ON p.id = pt.problem_id "
-                    "WHERE p.classification = :cls OR pt.topic_id IN :tids "
-                    "ORDER BY p.id ASC"
-                ).bindparams(sqlalchemy.bindparam("tids", expanding=True)),
-                {"cls": db_cls, "tids": child_ids},
-            ).fetchall()
-        else:
-            rows = conn.execute(
-                sqlalchemy.text(
-                    "SELECT id FROM problems WHERE classification = :cls ORDER BY id ASC"
-                ),
-                {"cls": db_cls},
-            ).fetchall()
-        candidate_ids = [int(r[0]) for r in rows]
-    else:
-        # Level 2 subtopic
-        if has_pt:
-            rows = conn.execute(
-                sqlalchemy.text(
-                    "SELECT pt.problem_id FROM problem_topics pt "
-                    "WHERE pt.topic_id = :tid "
-                    "ORDER BY pt.is_primary DESC, pt.problem_id ASC"
-                ),
-                {"tid": topic_id},
-            ).fetchall()
-            candidate_ids = [int(r[0]) for r in rows]
-
-        # Fallback to parent classification if subtopic has no tagged problems yet
-        if not candidate_ids:
-            parent_id = cfg["subtopic_to_parent"].get(topic_id)
-            parent_meta = cfg["by_id"].get(parent_id) if parent_id else None
-            if parent_meta and "db_classification" in parent_meta:
-                rows = conn.execute(
-                    sqlalchemy.text(
-                        "SELECT id FROM problems WHERE classification = :cls ORDER BY id ASC"
-                    ),
-                    {"cls": parent_meta["db_classification"]},
-                ).fetchall()
-                candidate_ids = [int(r[0]) for r in rows]
+    seen_ids = _get_seen_ids(conn, inspector, username)
+    candidate_ids = _get_topic_candidate_ids(conn, cfg, meta, topic_id, has_pt)
 
     unseen = [pid for pid in candidate_ids if pid not in seen_ids]
     seen = [pid for pid in candidate_ids if pid in seen_ids]
     ordered = (unseen + seen)[:limit]
     return display_name, ordered
+
+
+def fetch_problems_for_topic_customized(
+    conn,
+    topic_id: str,
+    username: Optional[str] = None,
+    slider_val: float = 50.0,
+    limit: int = 50,
+    tree_path: Path = DEFAULT_TREE_PATH,
+) -> Dict[str, Any]:
+    """
+    Fetch problem IDs for `topic_id` centered around a customized mid-hardness derived
+    from the user's global rating, historic performance in the topic, and slider position.
+    Returns a dict with `topic_name`, `problem_ids`, `target_hardness`, `effective_rating`,
+    `max_available_hardness`, `too_hard`, and `message`.
+    """
+    cfg = load_topic_tree_config(tree_path)
+    meta = cfg["by_id"].get(topic_id)
+    if not meta:
+        return {
+            "topic_name": None,
+            "problem_ids": [],
+            "target_hardness": None,
+            "effective_rating": None,
+            "max_available_hardness": None,
+            "too_hard": False,
+            "message": "Unknown topic.",
+        }
+
+    display_name = meta.get("display_name") or meta.get("name")
+    inspector = sqlalchemy.inspect(conn)
+    has_pt = inspector.has_table("problem_topics")
+
+    candidate_ids = _get_topic_candidate_ids(conn, cfg, meta, topic_id, has_pt)
+    if not candidate_ids:
+        return {
+            "topic_name": display_name,
+            "problem_ids": [],
+            "target_hardness": None,
+            "effective_rating": None,
+            "max_available_hardness": None,
+            "too_hard": False,
+            "message": f"No problems found for topic: {display_name}.",
+        }
+
+    prob_cols = {c["name"] for c in inspector.get_columns("problems")} if inspector.has_table("problems") else set()
+    select_cols = ["id"]
+    for col in ("hardness", "initial_hardness", "question_number", "level", "format"):
+        select_cols.append(col if col in prob_cols else f"NULL AS {col}")
+
+    prob_rows = conn.execute(
+        sqlalchemy.text(
+            f"SELECT {', '.join(select_cols)} FROM problems WHERE id IN :pids"
+        ).bindparams(sqlalchemy.bindparam("pids", expanding=True)),
+        {"pids": candidate_ids},
+    ).fetchall()
+
+    hardness_map: Dict[int, float] = {}
+    for pid, h, init_h, q_num, level, fmt in prob_rows:
+        pid_int = int(pid)
+        if h is not None:
+            eff_h = float(h)
+        elif init_h is not None:
+            eff_h = float(init_h)
+        elif q_num is not None or level is not None or fmt is not None:
+            eff_h = compute_initial_hardness(q_num, level, fmt)
+        else:
+            eff_h = 50.0
+        hardness_map[pid_int] = eff_h
+
+    user_rating = INITIAL_USER_RATING
+    if username and inspector.has_table("users"):
+        user_rating = get_user_rating_info(conn, username)["rating"]
+
+    seen_ids = set()
+    topic_items: List[Tuple[float, float]] = []
+    if username:
+        tbl_name = f"results_{username}"
+        if inspector.has_table(tbl_name):
+            res_rows = conn.execute(
+                sqlalchemy.text(f"SELECT problem_id, result FROM `{tbl_name}`")
+            ).fetchall()
+            cand_set = set(candidate_ids)
+            for pid, res_code in res_rows:
+                if pid is None:
+                    continue
+                pid_int = int(pid)
+                seen_ids.add(pid_int)
+                if pid_int in cand_set:
+                    outcome = _score_to_outcome(res_code)
+                    if outcome is not None:
+                        w = max(1.0, hardness_map.get(pid_int, 50.0))
+                        topic_items.append((outcome, w))
+
+    if topic_items:
+        total_w = sum(w for _, w in topic_items)
+        weighted_score = sum(y * w for y, w in topic_items) / total_w if total_w > 0 else 0.0
+        avg_hardness = total_w / len(topic_items)
+    else:
+        weighted_score = None
+        avg_hardness = None
+
+    effective_rating = compute_topic_effective_rating(
+        user_rating, len(topic_items), weighted_score, avg_hardness
+    )
+    target_hardness = round(max(1.0, effective_rating + slider_to_hardness_offset(slider_val)), 1)
+
+    max_h = max(hardness_map.values()) if hardness_map else 0.0
+    min_acceptable = target_hardness - 20.0
+
+    if max_h < min_acceptable:
+        return {
+            "topic_name": display_name,
+            "problem_ids": [],
+            "target_hardness": target_hardness,
+            "effective_rating": effective_rating,
+            "max_available_hardness": round(max_h, 1),
+            "too_hard": True,
+            "message": (
+                f'No problems in "{display_name}" are at a high enough difficulty '
+                f'(target ~{round(target_hardness)}, hardest available is {round(max_h)}). '
+                f'Try lowering the slider or choosing a harder topic.'
+            ),
+        }
+
+    window_low = target_hardness - 25.0
+    window_high = target_hardness + 25.0
+    eligible = [
+        pid for pid in candidate_ids
+        if window_low <= hardness_map.get(pid, 50.0) <= window_high
+    ]
+    if not eligible:
+        eligible = [
+            pid for pid in candidate_ids
+            if hardness_map.get(pid, 50.0) >= min_acceptable
+        ]
+
+    unseen = sorted(
+        [pid for pid in eligible if pid not in seen_ids],
+        key=lambda pid: abs(hardness_map.get(pid, 50.0) - target_hardness),
+    )
+    seen = sorted(
+        [pid for pid in eligible if pid in seen_ids],
+        key=lambda pid: abs(hardness_map.get(pid, 50.0) - target_hardness),
+    )
+    ordered = (unseen + seen)[:limit]
+    return {
+        "topic_name": display_name,
+        "problem_ids": ordered,
+        "target_hardness": target_hardness,
+        "effective_rating": effective_rating,
+        "max_available_hardness": round(max_h, 1),
+        "too_hard": False,
+        "message": None,
+    }
