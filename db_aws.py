@@ -604,6 +604,94 @@ def ensure_accepted_answers_column(sql_db):
         print(f"Error ensuring accepted_answers column: {e}")
 
 
+def ensure_rating_columns(sql_db):
+    """Ensures rating columns exist on users and problems, and backfills initial hardness."""
+    user_columns = [
+        ("rating", "FLOAT NOT NULL DEFAULT 50.0"),
+        ("rating_attempts", "INT NOT NULL DEFAULT 0"),
+        ("assessment_completed", "BOOLEAN NOT NULL DEFAULT FALSE"),
+    ]
+    problem_columns = [
+        ("initial_hardness", "FLOAT DEFAULT NULL"),
+        ("hardness", "FLOAT DEFAULT NULL"),
+    ]
+    try:
+        with sql_db.connect() as conn:
+            for col_name, col_def in user_columns:
+                exists = conn.execute(
+                    sqlalchemy.text(f"SHOW COLUMNS FROM users LIKE '{col_name}'")
+                ).fetchone()
+                if not exists:
+                    conn.execute(sqlalchemy.text(f"ALTER TABLE users ADD COLUMN {col_name} {col_def}"))
+                    conn.commit()
+                elif col_name == "rating" and str(exists[4]) in ("100", "100.0"):
+                    conn.execute(
+                        sqlalchemy.text("ALTER TABLE users MODIFY COLUMN rating FLOAT NOT NULL DEFAULT 50.0")
+                    )
+                    conn.commit()
+
+            for col_name, col_def in problem_columns:
+                exists = conn.execute(
+                    sqlalchemy.text(f"SHOW COLUMNS FROM problems LIKE '{col_name}'")
+                ).fetchone()
+                if not exists:
+                    conn.execute(sqlalchemy.text(f"ALTER TABLE problems ADD COLUMN {col_name} {col_def}"))
+                    conn.commit()
+
+            # Backfill initial_hardness / hardness for problems missing them
+            missing = conn.execute(
+                sqlalchemy.text(
+                    "SELECT id, question_number, level, format FROM problems "
+                    "WHERE initial_hardness IS NULL OR hardness IS NULL"
+                )
+            ).fetchall()
+            if missing:
+                from utils import calculate_regular_points
+
+                for pid, q_num, level, fmt in missing:
+                    try:
+                        q_int = int(q_num) if q_num is not None else 1
+                    except (TypeError, ValueError):
+                        q_int = 1
+                    init_h = float(calculate_regular_points(q_int, level, fmt, button_factor=2))
+                    conn.execute(
+                        sqlalchemy.text(
+                            "UPDATE problems "
+                            "SET initial_hardness = COALESCE(initial_hardness, :init_h), "
+                            "    hardness = COALESCE(hardness, :init_h) "
+                            "WHERE id = :pid"
+                        ),
+                        {"init_h": init_h, "pid": pid},
+                    )
+                conn.commit()
+    except Exception as e:
+        print(f"Error ensuring rating columns: {e}")
+
+
+def ensure_rating_history_table(sql_db):
+    """Ensures the rating_history audit table exists."""
+    try:
+        with sql_db.connect() as conn:
+            conn.execute(sqlalchemy.text('''
+                CREATE TABLE IF NOT EXISTS rating_history (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    username VARCHAR(255) NOT NULL,
+                    problem_id INT NOT NULL,
+                    old_rating FLOAT NOT NULL,
+                    new_rating FLOAT NOT NULL,
+                    old_hardness FLOAT NOT NULL,
+                    new_hardness FLOAT NOT NULL,
+                    outcome FLOAT NOT NULL,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    INDEX idx_rating_history_user (username),
+                    INDEX idx_rating_history_prob (problem_id)
+                )
+            '''))
+            conn.commit()
+    except Exception as e:
+        print(f"Error ensuring rating_history table: {e}")
+
+
 def get_max_problem_year(sql_db, default: int = 2026) -> int:
     """Return the maximum problem year in the `problems` table, or `default` on empty/error."""
     try:
@@ -623,3 +711,5 @@ sql_db = init_connection_pool()
 create_all_tables(sql_db)
 ensure_playlists_table(sql_db)
 ensure_accepted_answers_column(sql_db)
+ensure_rating_columns(sql_db)
+ensure_rating_history_table(sql_db)

@@ -56,6 +56,12 @@
         .arena-button:hover {
             background-color: #6e248d; /* Purple */
         }
+        .adaptive-button {
+            background-color: #1976d2; /* Blue */
+        }
+        .adaptive-button:hover {
+            background-color: #115293; /* Darker blue */
+        }
     </style>
 </head>
 <body>
@@ -78,6 +84,15 @@
     <div style="background: linear-gradient(135deg, #ffd700, #ffae19); color: #333; padding: 12px 20px; text-align: center; font-size: 16px; font-weight: bold; border-radius: 8px; margin: 15px auto; max-width: 70%; box-shadow: 0 4px 10px rgba(0,0,0,0.15);">
         🎉 <strong>New Badge Unlocked!</strong> You earned {{ badge_notification.emoji }} <u>{{ badge_notification.name }}</u> ({{ "{:,}".format(badge_notification.points) }} pts)!
         <a href="/profile/{{ session['username'] }}" style="margin-left: 15px; color: #1a5276; text-decoration: underline;">View Profile</a>
+    </div>
+    {% endif %}
+    {% if user_rating_info and user_rating_info.rating_attempts == 0 and not user_rating_info.assessment_completed %}
+    <div style="background: linear-gradient(135deg, #e8f4fd, #d1ecf1); color: #0c5460; border: 1px solid #bee5eb; padding: 14px 20px; text-align: center; border-radius: 8px; margin: 15px auto; max-width: 70%; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+        <strong>🎯 Calibrate Your Skill Rating!</strong> Take a quick 10-problem adaptive assessment so Math Arena can match problems to your level.
+        <div style="margin-top: 10px; display: flex; gap: 10px; justify-content: center;">
+            <a href="/assessment/start" style="background-color: #1976d2; color: white; padding: 8px 18px; border-radius: 5px; text-decoration: none; font-weight: bold;">Start 10-Problem Assessment</a>
+            <a href="/assessment/skip" style="background-color: #6c757d; color: white; padding: 8px 14px; border-radius: 5px; text-decoration: none;">Skip for Now</a>
+        </div>
     </div>
     {% endif %}
     {% if filter_loaded_message %}
@@ -116,8 +131,11 @@
                     <label for="codename">Enter Codename:</label>
                     <input type="text" id="codename" name="codename" value="{{ session['username'] }}" required>
                 </div>
-                <div style="margin-bottom: 30px;">
+                <div style="margin-bottom: 18px;">
                     <button type="button" id="launch-solo-button" class="launch-button" {% if question_count == 0 %}disabled{% endif %}>Launch Solo Training</button>
+                </div>
+                <div style="margin-bottom: 18px;">
+                    <button type="button" id="launch-adaptive-button" class="launch-button adaptive-button">Adaptive Practice (Rating: {{ "%.0f"|format(user_rating_info.rating if user_rating_info else 50) }})</button>
                 </div>
                 <div style="margin-bottom: 0px;">
                     <button type="button" id="enter-math-arena-button" class="launch-button arena-button" style="text-decoration: none; display: inline-block;">Enter Math Arena</button>
@@ -148,6 +166,11 @@
         document.getElementById('launch-solo-button').addEventListener('click', function() {
             var codename = document.getElementById('codename').value;
             window.location.href = '/launch_training?codename=' + encodeURIComponent(codename);
+        });
+
+        document.getElementById('launch-adaptive-button').addEventListener('click', function() {
+            var codename = document.getElementById('codename').value;
+            window.location.href = '/launch_adaptive?codename=' + encodeURIComponent(codename);
         });
     </script>
     <br><br>

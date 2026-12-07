@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Assessment Complete - Math Arena</title>
+    <style>
+        body {
+            background-color: #f4f6f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            color: #333;
+        }
+        .banner {
+            display: flex;
+            width: 100%;
+            height: 50px;
+            background-color: #333;
+            color: white;
+            align-items: center;
+        }
+        .banner-section {
+            flex: 1;
+            text-align: center;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .summary-card {
+            max-width: 640px;
+            margin: 50px auto;
+            background: white;
+            border-radius: 12px;
+            padding: 36px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+        .rating-hero {
+            font-size: 48px;
+            font-weight: bold;
+            color: #1976d2;
+            margin: 12px 0 4px;
+        }
+        .delta-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            background: #e8f5e9;
+            color: #2e7d32;
+            margin-bottom: 20px;
+        }
+        .delta-badge.negative {
+            background: #ffebee;
+            color: #c62828;
+        }
+        .stats-grid {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin: 24px 0;
+        }
+        .stat-box {
+            background: #f8f9fa;
+            padding: 16px 24px;
+            border-radius: 8px;
+            min-width: 130px;
+        }
+        .stat-num {
+            font-size: 24px;
+            font-weight: bold;
+            color: #222;
+        }
+        .stat-lbl {
+            font-size: 13px;
+            color: #666;
+            margin-top: 4px;
+        }
+        .badge-alert {
+            background: linear-gradient(135deg, #ffd700, #ffae19);
+            color: #333;
+            padding: 12px 18px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        .actions {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            margin-top: 28px;
+        }
+        .btn {
+            padding: 12px 22px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            color: white;
+        }
+        .btn-primary { background-color: #1976d2; }
+        .btn-secondary { background-color: #2e7d32; }
+        .btn-neutral { background-color: #6c757d; }
+    </style>
+</head>
+<body>
+    <div class="banner">
+        <div class="banner-section" onclick="window.location.href='/main_landing'">Home</div>
+        <div class="banner-section" onclick="window.location.href='/profile/{{ session['username'] }}'">Profile</div>
+        <div class="banner-section" onclick="window.location.href='/logout'">Logout</div>
+    </div>
+
+    <div class="summary-card">
+        <h1>🎯 Initial Assessment Complete!</h1>
+        <p style="color: #666;">Your starting skill rating has been calibrated.</p>
+
+        <div class="rating-hero">{{ "%.1f"|format(final_rating) }}</div>
+        <div class="delta-badge {% if rating_delta < 0 %}negative{% endif %}">
+            {{ "%+.1f"|format(rating_delta) }} from {{ "%.1f"|format(start_rating) }}
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-num">{{ correct_count }} / {{ total_answered }}</div>
+                <div class="stat-lbl">Solved</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-num">{{ "%.1f"|format(accuracy_pct) }}%</div>
+                <div class="stat-lbl">Weighted Accuracy</div>
+            </div>
+        </div>
+
+        {% if newly_earned %}
+        <div class="badge-alert">
+            🎉 Newly Earned Badge{{ 's' if newly_earned|length > 1 else '' }}:
+            {% for b in newly_earned %}
+                <span>{{ b.name }}</span>{% if not loop.last %}, {% endif %}
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="actions">
+            <a href="/launch_adaptive" class="btn btn-primary">⚡ Start Adaptive Practice</a>
+            <a href="/profile/{{ session['username'] }}" class="btn btn-secondary">👤 View Profile</a>
+            <a href="/main_landing" class="btn btn-neutral">🏠 Home</a>
+        </div>
+    </div>
+</body>
+</html>

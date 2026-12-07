@@ -69,6 +69,16 @@ CONTRIBUTION_BADGES = [
     {'id': 'contrib_gold', 'name': 'Arena Pillar', 'category': 'Contributions', 'tier': 'gold', 'target': 100, 'desc': 'Earn 100 contribution points helping improve Math Arena.'},
 ]
 
+# ── Category 7: Rating Mastery ──────────────────────────────────────────────
+RATING_MIN_ATTEMPTS = 50
+RATING_BADGES = [
+    {'id': 'rating_115', 'name': 'Rating: Contender', 'category': 'Rating Mastery', 'tier': 'bronze', 'target': 115, 'desc': 'Reach a rating of 115+ with at least 50 rated attempts.'},
+    {'id': 'rating_135', 'name': 'Rating: Tactician', 'category': 'Rating Mastery', 'tier': 'bronze', 'target': 135, 'desc': 'Reach a rating of 135+ with at least 50 rated attempts.'},
+    {'id': 'rating_160', 'name': 'Rating: Strategist', 'category': 'Rating Mastery', 'tier': 'silver', 'target': 160, 'desc': 'Reach a rating of 160+ with at least 50 rated attempts.'},
+    {'id': 'rating_190', 'name': 'Rating: Master', 'category': 'Rating Mastery', 'tier': 'gold', 'target': 190, 'desc': 'Reach a rating of 190+ with at least 50 rated attempts.'},
+    {'id': 'rating_220', 'name': 'Rating: Grandmaster', 'category': 'Rating Mastery', 'tier': 'gold', 'target': 220, 'desc': 'Reach a rating of 220+ with at least 50 rated attempts.'},
+]
+
 ALL_BADGE_DEFINITIONS = (
     POINT_BADGES
     + STREAK_BADGES
@@ -76,6 +86,7 @@ ALL_BADGE_DEFINITIONS = (
     + SUBJECT_BADGES
     + CONSISTENCY_BADGES
     + CONTRIBUTION_BADGES
+    + RATING_BADGES
 )
 
 TIER_ORDER = {'bronze': 1, 'silver': 2, 'gold': 3}
@@ -123,6 +134,9 @@ def get_user_stats(conn, username: str) -> Dict[str, Any]:
         'subject_counts': collections.defaultdict(int),
         'max_day_streak': 0,
         'max_week_streak': 0,
+        'rating': 50.0,
+        'rating_attempts': 0,
+        'assessment_completed': False,
     }
 
     if not username or not username.isalnum():
@@ -147,6 +161,19 @@ def get_user_stats(conn, username: str) -> Dict[str, Any]:
         ).fetchone()
         if crow and crow[0] is not None:
             stats['contribution_points'] = int(crow[0])
+    except Exception:
+        pass
+
+    # 2b. Rating & Assessment status
+    try:
+        r_row = conn.execute(
+            sqlalchemy.text('SELECT rating, rating_attempts, assessment_completed FROM users WHERE username = :u'),
+            {'u': username}
+        ).fetchone()
+        if r_row:
+            stats['rating'] = float(r_row[0]) if r_row[0] is not None else 50.0
+            stats['rating_attempts'] = int(r_row[1]) if r_row[1] is not None else 0
+            stats['assessment_completed'] = bool(r_row[2]) if r_row[2] is not None else False
     except Exception:
         pass
 
@@ -259,6 +286,8 @@ def evaluate_all_badges(stats: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], in
     max_days = stats.get('max_day_streak', 0)
     max_weeks = stats.get('max_week_streak', 0)
     subject_counts = stats.get('subject_counts', {})
+    user_rating = float(stats.get('rating', 50.0))
+    rating_attempts = int(stats.get('rating_attempts', 0))
 
     # Subject metrics:
     max_single_subject = max(subject_counts.values()) if subject_counts else 0
@@ -298,6 +327,9 @@ def evaluate_all_badges(stats: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], in
         elif bid.startswith('contrib_'):
             current = contrib
             earned = current >= target
+        elif bid.startswith('rating_'):
+            current = round(user_rating, 1)
+            earned = (rating_attempts >= RATING_MIN_ATTEMPTS) and (user_rating >= target)
 
         if earned:
             earned_count += 1

@@ -22,6 +22,17 @@ from utils import (
 )  # Import from utils
 from badges import get_user_stats, evaluate_all_badges, ALL_BADGE_DEFINITIONS
 from db_aws import sql_db, get_max_problem_year  # Import the SQLAlchemy engine
+from ratings import (
+    ASSESSMENT_K_FACTOR,
+    ASSESSMENT_LENGTH,
+    STRETCH_HIGH_OFFSET,
+    STRETCH_LOW_OFFSET,
+    compute_assessment_target,
+    get_user_rating_info,
+    outcome_from_result,
+    select_next_problem_by_target,
+    update_rating_and_hardness,
+)
 import weekly_manager
 
 app = Flask(__name__)
@@ -508,6 +519,13 @@ def main_landing():
     badge_notification = session.pop('badge_notification', None)
     star_notification = session.pop('star_notification', None)
 
+    user_rating_info = {'rating': 50.0, 'rating_attempts': 0, 'assessment_completed': False}
+    try:
+        with sql_db.connect() as conn:
+            user_rating_info = get_user_rating_info(conn, username)
+    except Exception as e:
+        print(f"Error fetching user rating info for main_landing: {e}")
+
     return render_template(
         'main_landing.html',
         filter_criteria=filter_criteria,
@@ -516,7 +534,8 @@ def main_landing():
         filters=filters,
         filter_loaded_message=filter_loaded_message,
         badge_notification=badge_notification,
-        star_notification=star_notification
+        star_notification=star_notification,
+        user_rating_info=user_rating_info,
     )
 
 @app.route('/load_filter/<path:username>')
@@ -748,6 +767,8 @@ def launch_training():
         return "No filter criteria or playlist found. Please select a filter or playlist first."
 
     # Update session with the problem IDs
+    session['practice_mode'] = 'standard'
+    session['assessment_outcomes'] = []
     session['problem_ids'] = problem_ids
     session['problem_index'] = 0  # Start with the first problem
     session['show_answer'] = False  # Hide answer
@@ -760,6 +781,122 @@ def launch_training():
     session['active_hint_id'] = None
     session['active_solution_id'] = None
 
+    return redirect(url_for('display_problem'))
+
+
+def _init_dynamic_practice_session(mode: str, first_problem_id: int, start_rating: float):
+    """Initialize session state for assessment or adaptive stretch-zone practice."""
+    session.pop('room_id', None)
+    session['practice_mode'] = mode
+    session['assessment_outcomes'] = []
+    session['assessment_start_rating'] = start_rating
+    session['assessment_badges_earned'] = []
+    session['problem_ids'] = [first_problem_id]
+    session['problem_index'] = 0
+    session['show_answer'] = False
+    session['allow_self_grade'] = False
+    session['display_tags'] = False
+    session['points'] = 0
+    session['awarded_problems'] = []
+    session['viewed_hints'] = []
+    session['viewed_solutions'] = []
+    session['viewed_answers'] = []
+    session['active_hint_id'] = None
+    session['active_solution_id'] = None
+    session['user_answer'] = ''
+
+
+@app.route('/assessment/start')
+@login_required
+def start_assessment():
+    """Start the 10-problem adaptive initial rating assessment."""
+    username = session.get('username')
+    with sql_db.connect() as conn:
+        info = get_user_rating_info(conn, username)
+        target_h = compute_assessment_target(info['rating'], 0, [])
+        first_pid = select_next_problem_by_target(conn, username, target_h)
+    if not first_pid:
+        return "No problems available for assessment."
+    _init_dynamic_practice_session('assessment', first_pid, info['rating'])
+    return redirect(url_for('display_problem'))
+
+
+@app.route('/assessment/skip')
+@login_required
+def skip_assessment():
+    """Dismiss the initial assessment prompt for the current user."""
+    username = session.get('username')
+    try:
+        with sql_db.connect() as conn:
+            conn.execute(
+                sqlalchemy.text("UPDATE users SET assessment_completed = TRUE WHERE username = :u"),
+                {'u': username},
+            )
+            conn.commit()
+    except Exception as e:
+        print(f"Error skipping assessment: {e}")
+    return redirect(url_for('main_landing'))
+
+
+@app.route('/assessment/summary')
+@login_required
+def assessment_summary():
+    """Display final rating, accuracy, and any newly earned rating badges after assessment."""
+    username = session.get('username')
+    outcomes = session.get('assessment_outcomes', [])
+    start_rating = float(session.get('assessment_start_rating', 50.0))
+    newly_earned = session.get('assessment_badges_earned', [])
+
+    with sql_db.connect() as conn:
+        info = get_user_rating_info(conn, username)
+        if not info['assessment_completed']:
+            conn.execute(
+                sqlalchemy.text("UPDATE users SET assessment_completed = TRUE WHERE username = :u"),
+                {'u': username},
+            )
+            conn.commit()
+
+    correct_count = sum(1 for o in outcomes if o >= 1.0)
+    partial_count = sum(1 for o in outcomes if 0.0 < o < 1.0)
+    total_answered = len(outcomes)
+    accuracy_pct = round(100.0 * sum(outcomes) / total_answered, 1) if total_answered else 0.0
+
+    session['practice_mode'] = 'standard'
+
+    return render_template(
+        'assessment_summary.html',
+        final_rating=info['rating'],
+        start_rating=start_rating,
+        rating_delta=round(info['rating'] - start_rating, 1),
+        correct_count=correct_count,
+        partial_count=partial_count,
+        total_answered=total_answered,
+        accuracy_pct=accuracy_pct,
+        newly_earned=newly_earned,
+    )
+
+
+@app.route('/launch_adaptive')
+@login_required
+def launch_adaptive():
+    """Start dynamic stretch-zone adaptive practice near the user's current rating."""
+    username = session.get('username')
+    codename = request.args.get('codename', '').strip()
+    if codename:
+        session['codename'] = codename
+
+    with sql_db.connect() as conn:
+        info = get_user_rating_info(conn, username)
+        r_u = info['rating']
+        first_pid = select_next_problem_by_target(
+            conn,
+            username,
+            r_u,
+            tolerance_window=(r_u - STRETCH_LOW_OFFSET, r_u + STRETCH_HIGH_OFFSET),
+        )
+    if not first_pid:
+        return "No problems available for adaptive practice."
+    _init_dynamic_practice_session('adaptive', first_pid, r_u)
     return redirect(url_for('display_problem'))
 
 @app.route('/display_problem', methods=['GET', 'POST'])
@@ -812,7 +949,14 @@ def display_problem():
             user_answer = session.get('user_answer', '')
 
             # Calculate problem index display
-            problem_index_display = f"{problem_index + 1}/{len(problem_ids)}"
+            practice_mode = session.get('practice_mode', 'standard')
+            user_rating_info = get_user_rating_info(conn, session.get('username'))
+            if practice_mode == 'assessment':
+                problem_index_display = f"{problem_index + 1}/{ASSESSMENT_LENGTH}"
+            elif practice_mode == 'adaptive':
+                problem_index_display = f"Adaptive #{problem_index + 1}"
+            else:
+                problem_index_display = f"{problem_index + 1}/{len(problem_ids)}"
 
             embed_link = None
             if current_link:
@@ -956,7 +1100,11 @@ def display_problem():
                 active_solution=active_solution,
                 viewed_hint=viewed_hint,
                 viewed_solution=viewed_solution,
-                viewed_answer=viewed_answer
+                viewed_answer=viewed_answer,
+                practice_mode=practice_mode,
+                user_rating=user_rating_info['rating'],
+                assessment_total=ASSESSMENT_LENGTH,
+                assessment_step=problem_index + 1,
             )
 
     except Exception as e:
@@ -1076,18 +1224,71 @@ def decrement_problem():
         session['active_solution_id'] = None
     return redirect(request.referrer or next_question_url())
 
+def _advance_dynamic_problem():
+    """Advance problem_index, dynamically picking the next problem for assessment/adaptive modes."""
+    problem_ids = list(session.get('problem_ids', []))
+    problem_index = session.get('problem_index', 0)
+    practice_mode = session.get('practice_mode', 'standard')
+    username = session.get('username')
+
+    session['show_answer'] = False
+    session['allow_self_grade'] = False
+    session['display_tags'] = False
+    session['active_hint_id'] = None
+    session['active_solution_id'] = None
+    session['user_answer'] = ''
+
+    if practice_mode == 'assessment':
+        outcomes = session.get('assessment_outcomes', [])
+        if len(outcomes) >= ASSESSMENT_LENGTH:
+            return url_for('assessment_summary')
+        if problem_index + 1 >= len(problem_ids):
+            with sql_db.connect() as conn:
+                info = get_user_rating_info(conn, username)
+                target_h = compute_assessment_target(info['rating'], len(problem_ids), outcomes)
+                next_pid = select_next_problem_by_target(
+                    conn, username, target_h, exclude_ids=problem_ids
+                )
+            if next_pid:
+                problem_ids.append(next_pid)
+                session['problem_ids'] = problem_ids
+                session['problem_index'] = len(problem_ids) - 1
+            else:
+                return url_for('assessment_summary')
+        else:
+            session['problem_index'] = problem_index + 1
+        return url_for('display_problem')
+
+    if practice_mode == 'adaptive':
+        if problem_index + 1 >= len(problem_ids):
+            with sql_db.connect() as conn:
+                info = get_user_rating_info(conn, username)
+                r_u = info['rating']
+                next_pid = select_next_problem_by_target(
+                    conn,
+                    username,
+                    r_u,
+                    exclude_ids=problem_ids[-20:],
+                    tolerance_window=(r_u - STRETCH_LOW_OFFSET, r_u + STRETCH_HIGH_OFFSET),
+                )
+            if next_pid:
+                problem_ids.append(next_pid)
+                session['problem_ids'] = problem_ids
+                session['problem_index'] = len(problem_ids) - 1
+        else:
+            session['problem_index'] = problem_index + 1
+        return url_for('display_problem')
+
+    if problem_ids:
+        session['problem_index'] = (problem_index + 1) % len(problem_ids)
+    return None
+
+
 @app.route('/increment_problem')
 @login_required
 def increment_problem():
-    problem_ids = session.get('problem_ids', [])
-    if problem_ids:
-        session['problem_index'] = (session.get('problem_index', 0) + 1) % len(problem_ids)
-        session['show_answer'] = False
-        session['allow_self_grade'] = False
-        session['display_tags'] = False
-        session['active_hint_id'] = None
-        session['active_solution_id'] = None
-    return redirect(request.referrer or next_question_url())
+    target_url = _advance_dynamic_problem()
+    return redirect(target_url or request.referrer or next_question_url())
 
 @app.route('/award_points/<int:button_factor>')
 @login_required
@@ -1235,6 +1436,41 @@ def award_points(button_factor, advance=True):
                             'username': uname,
                             'points': points_awarded
                         })
+
+                        # Update Elo user rating and problem hardness
+                        practice_mode = session.get('practice_mode', 'standard')
+                        try:
+                            viewed_sol_or_ans = (
+                                current_problem_id in viewed_solutions
+                                or current_problem_id in viewed_answers
+                            )
+                            k_override = ASSESSMENT_K_FACTOR if practice_mode == 'assessment' else None
+                            rating_res = update_rating_and_hardness(
+                                conn,
+                                uname,
+                                current_problem_id,
+                                button_factor,
+                                viewed_solution_or_answer=viewed_sol_or_ans,
+                                first_attempt_only=True,
+                                k_override=k_override,
+                            )
+                            if rating_res:
+                                session['last_rating_update'] = rating_res
+                            if practice_mode == 'assessment':
+                                outcomes = list(session.get('assessment_outcomes', []))
+                                step_out = 0.0 if viewed_sol_or_ans else (outcome_from_result(button_factor) or 0.0)
+                                outcomes.append(step_out)
+                                session['assessment_outcomes'] = outcomes
+                                if len(outcomes) >= ASSESSMENT_LENGTH:
+                                    conn.execute(
+                                        sqlalchemy.text(
+                                            "UPDATE users SET assessment_completed = TRUE WHERE username = :u"
+                                        ),
+                                        {'u': uname},
+                                    )
+                        except Exception as re_err:
+                            print(f"Error updating rating: {re_err}")
+
                         conn.commit()
 
                         # Update weekly leaderboard and check podium status (compared only against top 3)
@@ -1266,15 +1502,17 @@ def award_points(button_factor, advance=True):
                                 'category': nb['category'],
                                 'emoji': tier_emoji
                             }
+                            if session.get('practice_mode') == 'assessment':
+                                earned_list = list(session.get('assessment_badges_earned', []))
+                                earned_list.extend(newly_unlocked)
+                                session['assessment_badges_earned'] = earned_list
             except Exception as e:
                 print(f"Error updating scoreboard/leaderboard or fetching problem details: {e}")
 
     if advance:
-        # Automatically advance to the next problem
-        session['problem_index'] = (problem_index + 1) % len(problem_ids)
-        session['show_answer'] = False  # Hide answer
-        session['allow_self_grade'] = False
-        session['display_tags'] = False  # Hide tags
+        target_url = _advance_dynamic_problem()
+        if target_url:
+            return redirect(target_url)
 
     url = next_question_url()  # Redirect to the question display
     return redirect(url)

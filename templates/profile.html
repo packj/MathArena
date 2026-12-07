@@ -249,10 +249,19 @@
                     <div class="stat-label">Hard Problems Solved</div>
                 </div>
                 <div class="stat-badge">
+                    <div class="stat-value">{{ "%.1f"|format(user_stats.get('rating', 50.0)) }}</div>
+                    <div class="stat-label">Skill Rating ({{ user_stats.get('rating_attempts', 0) }} rated)</div>
+                </div>
+                <div class="stat-badge">
                     <div class="stat-value">{{ contrib_points }}</div>
                     <div class="stat-label">Contribution Points</div>
                 </div>
             </div>
+            {% if user == session.get('username') and user_stats.get('rating_attempts', 0) == 0 and not user_stats.get('assessment_completed', False) %}
+            <div style="margin-top: 16px;">
+                <a href="/assessment/start" style="display: inline-block; background: #1976d2; color: white; padding: 8px 18px; border-radius: 6px; text-decoration: none; font-weight: bold;">🎯 Take 10-Problem Initial Assessment</a>
+            </div>
+            {% endif %}
         </div>
 
         <div class="category-tabs">
@@ -263,10 +272,11 @@
             <button class="cat-tab-btn" onclick="filterCategory('Subject Mastery')">Subject Mastery</button>
             <button class="cat-tab-btn" onclick="filterCategory('Consistency')">Consistency</button>
             <button class="cat-tab-btn" onclick="filterCategory('Contributions')">Contributions</button>
+            <button class="cat-tab-btn" onclick="filterCategory('Rating Mastery')">Rating Mastery</button>
         </div>
 
         <div class="badges-card">
-            {% set categories = ['Points', 'Accuracy', 'Difficult Problems', 'Subject Mastery', 'Consistency', 'Contributions'] %}
+            {% set categories = ['Points', 'Accuracy', 'Difficult Problems', 'Subject Mastery', 'Consistency', 'Contributions', 'Rating Mastery'] %}
             {% for cat in categories %}
             <div class="category-block" data-category="{{ cat }}">
                 <div class="category-header">
