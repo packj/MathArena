@@ -72,10 +72,10 @@ CONTRIBUTION_BADGES = [
 # ── Category 7: Rating Mastery ──────────────────────────────────────────────
 RATING_MIN_ATTEMPTS = 50
 RATING_BADGES = [
-    {'id': 'rating_115', 'name': 'Rating: Contender', 'category': 'Rating Mastery', 'tier': 'bronze', 'target': 115, 'desc': 'Reach a rating of 115+ with at least 50 rated attempts.'},
-    {'id': 'rating_135', 'name': 'Rating: Tactician', 'category': 'Rating Mastery', 'tier': 'bronze', 'target': 135, 'desc': 'Reach a rating of 135+ with at least 50 rated attempts.'},
-    {'id': 'rating_160', 'name': 'Rating: Strategist', 'category': 'Rating Mastery', 'tier': 'silver', 'target': 160, 'desc': 'Reach a rating of 160+ with at least 50 rated attempts.'},
-    {'id': 'rating_190', 'name': 'Rating: Master', 'category': 'Rating Mastery', 'tier': 'gold', 'target': 190, 'desc': 'Reach a rating of 190+ with at least 50 rated attempts.'},
+    {'id': 'rating_20', 'name': 'Rating: Contender', 'category': 'Rating Mastery', 'tier': 'bronze', 'target': 20, 'desc': 'Reach a rating of 20+ with at least 50 rated attempts.'},
+    {'id': 'rating_70', 'name': 'Rating: Tactician', 'category': 'Rating Mastery', 'tier': 'bronze', 'target': 70, 'desc': 'Reach a rating of 70+ with at least 50 rated attempts.'},
+    {'id': 'rating_120', 'name': 'Rating: Strategist', 'category': 'Rating Mastery', 'tier': 'silver', 'target': 120, 'desc': 'Reach a rating of 120+ with at least 50 rated attempts.'},
+    {'id': 'rating_170', 'name': 'Rating: Master', 'category': 'Rating Mastery', 'tier': 'gold', 'target': 170, 'desc': 'Reach a rating of 170+ with at least 50 rated attempts.'},
     {'id': 'rating_220', 'name': 'Rating: Grandmaster', 'category': 'Rating Mastery', 'tier': 'gold', 'target': 220, 'desc': 'Reach a rating of 220+ with at least 50 rated attempts.'},
 ]
 

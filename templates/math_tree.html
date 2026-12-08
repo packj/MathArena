@@ -289,7 +289,7 @@
             color: #4ade80;
         }
         .slider-labels .lbl-learn {
-            left: 60%;
+            left: 50%;
             transform: translateX(-50%);
             color: #60a5fa;
             font-weight: bold;
@@ -563,9 +563,9 @@
         }
 
         function sliderToOffset(s) {
-            if (s <= 50) return -40 + 0.8 * s;
-            if (s <= 60) return 1.2 * (s - 50);
-            return 12 + 1.45 * (s - 60);
+            const clamped = Math.max(0, Math.min(100, s));
+            const p = 0.95 - 0.0075 * clamped;
+            return 50 * Math.log10((1 - p) / p);
         }
 
         function expectedProbPct(rating, hardness) {

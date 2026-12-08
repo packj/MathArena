@@ -293,11 +293,11 @@ class TestPhase2AdaptiveAndBadges(unittest.TestCase):
         rating_earned_low = [b for b in badges_low if b["id"].startswith("rating_") and b["earned"]]
         self.assertEqual(rating_earned_low, [])
 
-        # Rating 165 with >= 50 attempts -> 115, 135, 160 earned; 190, 220 locked
+        # Rating 165 with >= 50 attempts -> 20, 70, 120 earned; 170, 220 locked
         stats_ok = dict(stats_low_n, rating=165.0, rating_attempts=RATING_MIN_ATTEMPTS)
         badges_ok, _, _ = evaluate_all_badges(stats_ok)
         earned_ids = {b["id"] for b in badges_ok if b["id"].startswith("rating_") and b["earned"]}
-        self.assertEqual(earned_ids, {"rating_115", "rating_135", "rating_160"})
+        self.assertEqual(earned_ids, {"rating_20", "rating_70", "rating_120"})
 
 
 if __name__ == "__main__":

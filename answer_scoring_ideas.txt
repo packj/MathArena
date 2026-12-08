@@ -1,0 +1,30 @@
+MathArena Answer Auto-Scoring Audit & Ideas
+==========================================
+
+Database Snapshot (3,362 total problems, all have true_answer):
+- 3,114 (92.6%): Unambiguous numeric answers (integers, decimals, simple fractions a/b)
+  -> Already auto-scored via utils.check_answer_match() and verified by is_unambiguous_math_answer().
+- 248 (7.4%): Non-unambiguous answers:
+  * 118 sqrt expressions (e.g., 90*sqrt(2), 6+sqrt(6), (14*sqrt(3))/3, 3sqrt(2)-3)
+  * 51 pi expressions (e.g., 5*pi/3, 32pi-64, 25pi, pi/4)
+  * 26 single letters / words (e.g., Tuesday, B, east, Yellow)
+  * 18 coordinate tuples (e.g., (1,1), (15, 4), (-2, 3))
+  * 11 times (e.g., 2:05, 10:25 a.m., 4:16 p.m.)
+  * 9 unit / algebraic answers (e.g., 1.5m, 68 cents, 60 inches, 2x/(x^2+1))
+  * 15 other (e.g., October 30, (row) B, A, A, D, C, md/(3n))
+
+Ideas to Make More Answers Automatically Scorable:
+1. Numeric evaluation of constant sqrt/pi expressions (169 problems):
+   - Extend _parse_numeric_value() in utils.py (or add a safe AST-based math evaluator)
+     to evaluate constant expressions containing numbers, +, -, *, /, ^, parentheses,
+     sqrt(...), and pi.
+   - This would let equivalent forms like (14*sqrt(3))/3 vs 14*sqrt(3)/3,
+     sqrt(2)/2 vs 1/sqrt(2), or 32pi-64 vs -64+32*pi auto-score reliably.
+
+2. Time normalization (11 problems):
+   - Strip periods in "a.m." / "p.m." inside normalize_math_answer() in utils.py
+     so "10:25 am" matches "10:25 a.m.".
+
+3. Unit-bearing & multi-form answers via accepted_answers:
+   - Populate accepted_answers JSON for the ~9 unit-bearing problems
+     (e.g., ["1.5", "1.5m"], ["68", "68 cents"], ["60", "60 inches"]).

@@ -294,18 +294,14 @@ def build_math_tree_data(
 def slider_to_hardness_offset(slider_val: float) -> float:
     """
     Map customized-hardness slider value in [0, 100] to hardness offset relative to
-    the user's effective topic rating:
-      - 0   ("Feel Good"): -40.0
-      - 50  (center default): 0.0
-      - 60  ("Learn"): +12.0
-      - 100 ("Rage Quit"): +70.0
+    the user's effective topic rating, linear in expected solve probability:
+      - 0   ("Feel Good"): 95% solve probability (~ -63.94)
+      - 50  ("Learn"):     57.5% (~58%) solve probability (~ -6.56)
+      - 100 ("Rage Quit"): 20% solve probability (~ +30.10)
     """
     s = max(0.0, min(100.0, float(slider_val)))
-    if s <= 50.0:
-        return -40.0 + 0.8 * s
-    if s <= 60.0:
-        return 1.2 * (s - 50.0)
-    return 12.0 + 1.45 * (s - 60.0)
+    p = 0.95 - 0.0075 * s
+    return 50.0 * math.log10((1.0 - p) / p)
 
 
 def compute_topic_effective_rating(

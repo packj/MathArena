@@ -1964,15 +1964,34 @@ def launch_topic_practice(topic_id):
 @login_required
 def contributor_leaderboard():
     """
-    Display the contributor leaderboard with usernames and contribution point totals.
+    Display the contributor leaderboard with usernames, contribution point totals,
+    hints added, solutions added, and average contribution rating.
     """
     try:
         with sql_db.connect() as conn:
+            ensure_contribution_tables(conn)
             # Fetch contributor leaderboard data sorted by points (descending) and username (alphabetically)
             results = conn.execute(sqlalchemy.text('''
-                SELECT username, points
-                FROM contribution_points
-                ORDER BY points DESC, username ASC
+                SELECT
+                    cp.username,
+                    cp.points,
+                    COALESCE(pc_stats.hints_added, 0) AS hints_added,
+                    COALESCE(pc_stats.solutions_added, 0) AS solutions_added,
+                    pc_stats.avg_rating,
+                    COALESCE(pc_stats.rating_count, 0) AS rating_count
+                FROM contribution_points cp
+                LEFT JOIN (
+                    SELECT
+                        pc.username,
+                        COUNT(DISTINCT CASE WHEN pc.contribution_type = 'hint' THEN pc.id END) AS hints_added,
+                        COUNT(DISTINCT CASE WHEN pc.contribution_type = 'solution' THEN pc.id END) AS solutions_added,
+                        AVG(cr.rating) AS avg_rating,
+                        COUNT(cr.id) AS rating_count
+                    FROM problem_contributions pc
+                    LEFT JOIN contribution_ratings cr ON cr.contribution_id = pc.id
+                    GROUP BY pc.username
+                ) pc_stats ON pc_stats.username = cp.username
+                ORDER BY cp.points DESC, cp.username ASC
             ''')).fetchall()
     except Exception as e:
         # Log the error details for debugging
@@ -1994,6 +2013,10 @@ def contributor_leaderboard():
                 font-family: Arial, sans-serif;
                 margin: 0;
             }
+            th, td {
+                padding: 8px 12px;
+                text-align: center;
+            }
         </style>
         <div class="banner" style="display: flex; width: 100%; height: 50px; background-color: #333; color: white; align-items: center;">
             <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/main_landing'" title="Back to Home">Home</div>
@@ -2006,16 +2029,18 @@ def contributor_leaderboard():
         <p>Points are awarded as follows:</p>
         <ul>
             <li><strong>25% of problem points</strong> for contributed Hints &amp; Solutions</li>
-            <li><strong>3 points</strong> for accepted Classification recommendations</li>
             <li><strong>5 points</strong> for accepted Tag recommendations</li>
             <li><strong>10 points</strong> for accepted Video link recommendations</li>
             <li><strong>Up to 100 points</strong> for accepted website improvement recommendations</li>
         </ul>
-        <table border="1" style="border-collapse: collapse; width: 50%; margin: auto;">
+        <table border="1" style="border-collapse: collapse; width: 75%; margin: auto;">
             <thead>
                 <tr>
                     <th>Username</th>
                     <th>Contribution Points</th>
+                    <th>Hints Added</th>
+                    <th>Solutions Added</th>
+                    <th>Avg Hint/Soln Rating</th>
                 </tr>
             </thead>
             <tbody>
@@ -2023,6 +2048,15 @@ def contributor_leaderboard():
                 <tr>
                     <td><a href="/profile/{{ row[0] }}" style="color: #6a1b9a; text-decoration: none; font-weight: bold;">👤 {{ row[0] }}</a></td>
                     <td>{{ row[1] }}</td>
+                    <td>{{ row[2] }}</td>
+                    <td>{{ row[3] }}</td>
+                    <td>
+                        {% if row[5] > 0 and row[4] is not none %}
+                            {{ '%.1f'|format(row[4]) }}/5 ({{ row[5] }})
+                        {% else %}
+                            &mdash;
+                        {% endif %}
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>

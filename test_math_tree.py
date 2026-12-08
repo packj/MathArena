@@ -127,10 +127,10 @@ class TestMathTree(unittest.TestCase):
             self.assertTrue(all(t["fill_color"] == "#111318" for t in empty_tree["topics"]))
 
     def test_slider_offset_and_topic_effective_rating(self):
-        self.assertAlmostEqual(slider_to_hardness_offset(0), -40.0)
-        self.assertAlmostEqual(slider_to_hardness_offset(50), 0.0)
-        self.assertAlmostEqual(slider_to_hardness_offset(60), 12.0)
-        self.assertAlmostEqual(slider_to_hardness_offset(100), 70.0)
+        from ratings import expected_score
+        self.assertAlmostEqual(expected_score(100.0, 100.0 + slider_to_hardness_offset(0)), 0.95, places=6)
+        self.assertAlmostEqual(expected_score(100.0, 100.0 + slider_to_hardness_offset(50)), 0.575, places=6)
+        self.assertAlmostEqual(expected_score(100.0, 100.0 + slider_to_hardness_offset(100)), 0.20, places=6)
 
         # Zero attempts -> equals global rating
         self.assertEqual(compute_topic_effective_rating(100.0, 0, None, None), 100.0)
@@ -190,35 +190,34 @@ class TestMathTree(unittest.TestCase):
             )
 
         with engine.connect() as conn:
-            # High-rated user on easy Arithmetic at "Learn" (60) -> no problems high enough
+            # High-rated user on easy Arithmetic at "Learn" (50) -> no problems high enough
             res_arith = fetch_problems_for_topic_customized(
-                conn, "arithmetic", username="pro", slider_val=60.0
+                conn, "arithmetic", username="pro", slider_val=50.0
             )
             self.assertTrue(res_arith["too_hard"])
             self.assertEqual(res_arith["problem_ids"], [])
             self.assertIn("high enough difficulty", res_arith["message"])
 
-            # High-rated user on Algebra at "Learn" (60) -> picks unseen ~150-165 problems
+            # High-rated user on Algebra at "Learn" (50) -> picks unseen ~150-165 problems
             res_alg = fetch_problems_for_topic_customized(
-                conn, "algebra", username="pro", slider_val=60.0
+                conn, "algebra", username="pro", slider_val=50.0
             )
             self.assertFalse(res_alg["too_hard"])
             self.assertGreater(len(res_alg["problem_ids"]), 0)
             self.assertIn(res_alg["problem_ids"][0], {5, 6})
 
-            # Lowering slider to "Feel Good" (0) on Arithmetic -> finds problems!
+            # Lowering slider to "Feel Good" (0) on Arithmetic -> 140 - 63.94 = 76.1, still > 55 + 20
             res_arith_easy = fetch_problems_for_topic_customized(
                 conn, "arithmetic", username="pro", slider_val=0.0
             )
-            # At 140 - 40 = 100, still > 55 + 20, so still too hard for a 140-rated user
             self.assertTrue(res_arith_easy["too_hard"])
 
-            # For a 60-rated user (no users row -> default 50) at center (50) on Arithmetic -> finds problems
+            # For a 50-rated user (no users row -> default 50) at "Learn" (50) on Arithmetic -> ~43.4, picks 35
             res_default = fetch_problems_for_topic_customized(
                 conn, "arithmetic", username="newbie", slider_val=50.0
             )
             self.assertFalse(res_default["too_hard"])
-            self.assertEqual(res_default["problem_ids"][0], 3)
+            self.assertEqual(res_default["problem_ids"][0], 2)
 
 
 if __name__ == "__main__":
