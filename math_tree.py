@@ -106,7 +106,7 @@ def compute_user_adaptive_colors(nodes: List[Dict[str, Any]]) -> None:
         vol_ratio = min(1.0, attempts / float(VOLUME_SATURATION_CAP))
         # Smooth sqrt curve so low-volume attempted nodes (1-3) are clearly distinct from black
         vol_curved = math.sqrt(vol_ratio)
-        sat = 45.0 + 40.0 * vol_curved   # 45% -> 85%
+        sat = 25.0 + 60.0 * vol_curved   # 25% -> 85%
         val = 34.0 + 51.0 * vol_curved   # 34% -> 85%
 
         n["hue"] = round(hue, 1)
