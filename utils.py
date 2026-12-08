@@ -142,8 +142,10 @@ def award_contribution_points(sql_db, username, points):
     except Exception as e:
         print(f"Error awarding contribution points: {e}")
 
-import re
+import ast
 import json
+import math
+import re
 
 def normalize_math_answer(ans: str) -> str:
     """
@@ -151,6 +153,7 @@ def normalize_math_answer(ans: str) -> str:
     - Strips leading/trailing spaces and lowercases
     - Strips surrounding currency symbols ($) and percent (%)
     - Strips commas in numbers (e.g. 1,000 -> 1000)
+    - Normalizes a.m. / p.m. (e.g. 10:25 a.m. -> 10:25am)
     - Replaces LaTeX commands: \pi -> pi, \sqrt -> sqrt, \cdot/\times -> *
     - Removes whitespace
     - Replaces implicit multiplication: 2pi -> 2*pi, 3sqrt(2) -> 3*sqrt(2)
@@ -162,8 +165,11 @@ def normalize_math_answer(ans: str) -> str:
     # Strip surrounding currency/units/percent symbols
     s = s.lstrip('$').rstrip('%')
 
-    # Strip commas between digits (e.g., 1,000 -> 1000)
-    s = re.sub(r'(?<=\d),(?=\d)', '', s)
+    # Strip commas in thousands-separated numbers (e.g., 1,000 -> 1000) without breaking tuples like (1,1)
+    s = re.sub(r'(?<=\d),(?=\d{3}(?!\d))', '', s)
+
+    # Normalize a.m. / p.m.
+    s = re.sub(r'(?<![a-z])([ap])\.m\.?', r'\1m', s)
 
     # Canonicalize common LaTeX syntax
     s = s.replace(r'\pi', 'pi')
@@ -191,7 +197,7 @@ def is_unambiguous_math_answer(ans: str) -> bool:
         return False
     s = str(ans).strip().lower()
     s = s.lstrip('$').rstrip('%')
-    s = re.sub(r'(?<=\d),(?=\d)', '', s)
+    s = re.sub(r'(?<=\d),(?=\d{3}(?!\d))', '', s)
     s = re.sub(r'\s+', '', s)
     # Integer or decimal
     if re.fullmatch(r'-?\d+(\.\d+)?', s):
@@ -202,33 +208,106 @@ def is_unambiguous_math_answer(ans: str) -> bool:
     return False
 
 
+def _eval_math_ast(node):
+    """Safely evaluate a whitelisted AST node for constant math expressions."""
+    if isinstance(node, ast.Expression):
+        return _eval_math_ast(node.body)
+    if isinstance(node, ast.Constant):
+        if isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
+            return float(node.value)
+        raise ValueError("Unsupported constant")
+    if isinstance(node, ast.Name):
+        if node.id == 'pi':
+            return math.pi
+        raise ValueError(f"Unsupported identifier: {node.id}")
+    if isinstance(node, ast.UnaryOp):
+        val = _eval_math_ast(node.operand)
+        if isinstance(node.op, ast.UAdd):
+            return +val
+        if isinstance(node.op, ast.USub):
+            return -val
+        raise ValueError("Unsupported unary operator")
+    if isinstance(node, ast.BinOp):
+        left = _eval_math_ast(node.left)
+        right = _eval_math_ast(node.right)
+        if isinstance(node.op, ast.Add):
+            return left + right
+        if isinstance(node.op, ast.Sub):
+            return left - right
+        if isinstance(node.op, ast.Mult):
+            return left * right
+        if isinstance(node.op, ast.Div):
+            if right == 0:
+                raise ValueError("Division by zero")
+            return left / right
+        if isinstance(node.op, ast.Pow):
+            if abs(right) > 1000 or (abs(left) > 1000 and abs(right) > 100):
+                raise ValueError("Exponent too large")
+            if left < 0 and not float(right).is_integer():
+                raise ValueError("Negative base with non-integer exponent")
+            return left ** right
+        raise ValueError("Unsupported binary operator")
+    if isinstance(node, ast.Call):
+        if (
+            isinstance(node.func, ast.Name)
+            and node.func.id == 'sqrt'
+            and len(node.args) == 1
+            and not node.keywords
+        ):
+            arg = _eval_math_ast(node.args[0])
+            if arg < 0:
+                raise ValueError("sqrt of negative number")
+            return math.sqrt(arg)
+        raise ValueError("Unsupported function call")
+    raise ValueError(f"Unsupported AST node: {type(node).__name__}")
+
+
 def _parse_numeric_value(s: str):
-    """Parses a normalized string into float if it is a number or simple fraction."""
+    """
+    Parses a normalized string into float if it is a constant numeric expression
+    (numbers, fractions, +, -, *, /, ^, parentheses, sqrt(...), and pi).
+    """
     if not s:
         return None
     clean = s.lstrip('$').rstrip('%')
-    clean = re.sub(r'(?<=\d),(?=\d)', '', clean)
+    clean = re.sub(r'(?<=\d),(?=\d{3}(?!\d))', '', clean)
     clean = re.sub(r'\s+', '', clean)
-    if re.fullmatch(r'-?\d+(\.\d+)?', clean):
+    if not clean:
+        return None
+
+    # Fast path for plain integers/decimals
+    if re.fullmatch(r'-?(?:\d+(?:\.\d+)?|\.\d+)', clean):
         try:
-            return float(clean)
+            val = float(clean)
+            return val if math.isfinite(val) else None
         except Exception:
             return None
-    if re.fullmatch(r'-?\d+/\d+', clean):
-        try:
-            num, denom = clean.split('/')
-            denom_f = float(denom)
-            if denom_f != 0:
-                return float(num) / denom_f
-        except Exception:
-            return None
-    return None
+
+    # Prepare expression for Python AST parsing
+    expr = clean.replace('^', '**')
+    # Normalize sqrt13 -> sqrt(13)
+    expr = re.sub(r'sqrt(\d+(?:\.\d+)?)', r'sqrt(\1)', expr)
+    # Insert implicit multiplication:
+    # 2(3+1) -> 2*(3+1), (2)(3) -> (2)*(3)
+    expr = re.sub(r'(\d|\))(\()', r'\1*\2', expr)
+    # 3pi -> 3*pi, (1+sqrt(2))pi -> (1+sqrt(2))*pi, )sqrt(2) -> )*sqrt(2)
+    expr = re.sub(r'(\d|\))(pi|sqrt)', r'\1*\2', expr)
+    # pi2 -> pi*2, pi(3) -> pi*(3), pipi -> pi*pi
+    expr = re.sub(r'(pi)(\d|\(|sqrt|pi)', r'\1*\2', expr)
+
+    try:
+        tree = ast.parse(expr, mode='eval')
+        val = _eval_math_ast(tree)
+        return val if math.isfinite(val) else None
+    except Exception:
+        return None
 
 
 def check_answer_match(user_answer: str, accepted_answers_json: str, true_answer: str = None) -> bool:
     """
     Checks if user_answer matches any accepted answer for a problem.
-    Also handles equivalent numeric representations (e.g. 0.8 vs 4/5, 42.0 vs 42).
+    Also handles equivalent numeric representations (e.g. 0.8 vs 4/5, 42.0 vs 42,
+    sqrt(2)/2 vs 1/sqrt(2), 32pi-64 vs -64+32*pi).
     """
     norm_user = normalize_math_answer(user_answer)
     if not norm_user:
@@ -256,7 +335,7 @@ def check_answer_match(user_answer: str, accepted_answers_json: str, true_answer
             return True
         if user_val is not None:
             cand_val = _parse_numeric_value(norm_cand)
-            if cand_val is not None and abs(user_val - cand_val) < 1e-9:
+            if cand_val is not None and abs(user_val - cand_val) <= 1e-9 * max(1.0, abs(user_val), abs(cand_val)):
                 return True
 
     return False

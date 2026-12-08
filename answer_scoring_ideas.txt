@@ -20,6 +20,7 @@ Ideas to Make More Answers Automatically Scorable:
      sqrt(...), and pi.
    - This would let equivalent forms like (14*sqrt(3))/3 vs 14*sqrt(3)/3,
      sqrt(2)/2 vs 1/sqrt(2), or 32pi-64 vs -64+32*pi auto-score reliably.
+question: are 3pi, 3\pi, 3*pi, and 3*\pi all the same with this?
 
 2. Time normalization (11 problems):
    - Strip periods in "a.m." / "p.m." inside normalize_math_answer() in utils.py
@@ -28,3 +29,6 @@ Ideas to Make More Answers Automatically Scorable:
 3. Unit-bearing & multi-form answers via accepted_answers:
    - Populate accepted_answers JSON for the ~9 unit-bearing problems
      (e.g., ["1.5", "1.5m"], ["68", "68 cents"], ["60", "60 inches"]).
+comment: actually, i think the units sn6ck into a few answers by mistake.  we should simply remove them.  please list proposed changes for my review/approval before committing
+
+4. for the single letter/words ones, we can just lower() and trim and then strcmp

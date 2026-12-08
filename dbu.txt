@@ -1,0 +1,7 @@
+UPDATE problems SET true_answer = '1.5'         WHERE year = '2000' AND level = 'chapter'  AND format = 'sprint' AND question_number = 17 AND true_answer = '1.5m';
+UPDATE problems SET true_answer = '68'          WHERE year = '2005' AND level = 'school'   AND format = 'sprint' AND question_number = 1  AND true_answer = '68 cents';
+UPDATE problems SET true_answer = '13'          WHERE year = '2007' AND level = 'chapter'  AND format = 'target' AND question_number = 4  AND true_answer = '13 years';
+UPDATE problems SET true_answer = '60'          WHERE year = '2009' AND level = 'chapter'  AND format = 'target' AND question_number = 2  AND true_answer = '60 inches';
+UPDATE problems SET true_answer = '3'           WHERE year = '2013' AND level = 'chapter'  AND format = 'sprint' AND question_number = 16 AND true_answer = '3 days';
+UPDATE problems SET true_answer = '2*sqrt(561)' WHERE year = '2025' AND level = 'national' AND format = 'team'   AND question_number = 10 AND true_answer = '2*sqrt(561) in^2';
+UPDATE problems SET true_answer = '10700'       WHERE year = '2008' AND level = 'chapter'  AND format = 'sprint' AND question_number = 1  AND true_answer = '10,700';
