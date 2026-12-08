@@ -107,7 +107,7 @@ def compute_user_adaptive_colors(nodes: List[Dict[str, Any]]) -> None:
         # Smooth sqrt curve so low-volume attempted nodes (1-3) are clearly distinct from black
         vol_curved = math.sqrt(vol_ratio)
         sat = 5.0 + 80.0 * vol_curved   # 5% -> 85%
-        val = 34.0 + 51.0 * vol_curved   # 34% -> 85%
+        val = 10.0 + 75.0 * vol_curved   # 34% -> 85%
 
         n["hue"] = round(hue, 1)
         n["fill_color"] = hsv_to_hex(hue, sat, val)
