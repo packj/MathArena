@@ -17,7 +17,7 @@ from ratings import (
 )
 
 DEFAULT_TREE_PATH = Path(__file__).resolve().parent / "topic_tree.json"
-VOLUME_SATURATION_CAP = 30
+VOLUME_SATURATION_CAP = 60
 
 
 def load_topic_tree_config(tree_path: Path = DEFAULT_TREE_PATH) -> Dict[str, Any]:
