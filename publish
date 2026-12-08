@@ -1,0 +1,2 @@
+#!/usr/bin/bash
+ssh ec2 bin/update
