@@ -2,6 +2,7 @@ c*.yaml
 private.txt
 ideas.txt
 *.json
+!topic_tree_v2.json
 .venv
 *~
 \#*#
