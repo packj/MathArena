@@ -731,13 +731,18 @@
         function renderNodes(nodes) {
             svg.innerHTML = '';
             const cells = computeConnectedPowerPolygons(nodes);
+            let selectedGroup = null;
 
             nodes.forEach((node, idx) => {
                 const cell = cells[idx];
                 const cx = cell.cx;
                 const cy = cell.cy;
                 const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-                g.setAttribute('class', 'hex-group' + (node.id === selectedNodeId ? ' selected' : ''));
+                const isSelected = (node.id === selectedNodeId);
+                g.setAttribute('class', 'hex-group' + (isSelected ? ' selected' : ''));
+                if (isSelected) {
+                    selectedGroup = g;
+                }
 
                 const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
                 poly.setAttribute('points', cell.points);
@@ -809,6 +814,15 @@
                     g.appendChild(btnG);
                 }
 
+                g.addEventListener('mouseenter', () => {
+                    if (g !== selectedGroup) {
+                        svg.appendChild(g);
+                        if (selectedGroup) {
+                            svg.appendChild(selectedGroup);
+                        }
+                    }
+                });
+
                 g.addEventListener('click', () => {
                     updateDetailPanel(node);
                     renderNodes(nodes);
@@ -816,6 +830,11 @@
 
                 svg.appendChild(g);
             });
+
+            // Always draw the selected polygon last so all of its highlighted edges render on top
+            if (selectedGroup) {
+                svg.appendChild(selectedGroup);
+            }
         }
 
         function renderCurrentLevel() {
