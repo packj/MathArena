@@ -90,10 +90,10 @@ class TestMathTree(unittest.TestCase):
             conn.execute(
                 sqlalchemy.text(
                     "INSERT INTO problem_topics VALUES "
-                    "(1, 'geom_circles', 1), "
-                    "(2, 'geom_circles', 1), "
-                    "(3, 'geom_circles', 1), "
-                    "(4, 'alg_quadratics', 1)"
+                    "(1, 'geom_circ_arcs_sectors', 1), "
+                    "(2, 'geom_circ_arcs_sectors', 1), "
+                    "(3, 'geom_circ_arcs_sectors', 1), "
+                    "(4, 'alg_quad_solving', 1)"
                 )
             )
             conn.execute(
@@ -115,11 +115,18 @@ class TestMathTree(unittest.TestCase):
             self.assertEqual(circles["attempts"], 2)
             self.assertAlmostEqual(circles["weighted_score"], 0.8333, places=4)
 
-            # Unseen problem 3 should come before seen problems 1 and 2
+            arcs = next(c for c in circles["children"] if c["id"] == "geom_circ_arcs_sectors")
+            self.assertEqual(arcs["attempts"], 2)
+
+            # Unseen problem 3 should come before seen problems 1 and 2 (both at L2 parent & L3 leaf)
             name, pids = fetch_problems_for_topic(conn, "geom_circles", username="alice")
-            self.assertEqual(name, "Circles, Arcs & Tangents")
+            self.assertEqual(name, "Circles")
             self.assertEqual(pids[0], 3)
             self.assertEqual(set(pids), {1, 2, 3})
+
+            leaf_name, leaf_pids = fetch_problems_for_topic(conn, "geom_circ_arcs_sectors", username="alice")
+            self.assertEqual(leaf_name, "Circumference, Arc Length & Sector Area")
+            self.assertEqual(leaf_pids[0], 3)
 
             # Non-existent user results table should not crash
             empty_tree = build_math_tree_data(conn, "bob")

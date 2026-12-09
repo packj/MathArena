@@ -16,31 +16,50 @@ from ratings import (
     get_user_rating_info,
 )
 
-DEFAULT_TREE_PATH = Path(__file__).resolve().parent / "topic_tree.json"
+DEFAULT_TREE_PATH = Path(__file__).resolve().parent / "topic_tree_v2.json"
 VOLUME_SATURATION_CAP = 60
 
 
 def load_topic_tree_config(tree_path: Path = DEFAULT_TREE_PATH) -> Dict[str, Any]:
-    """Load topic_tree.json and build lookup maps."""
+    """Load topic_tree_v2.json (recursive 2-4 level tree) and build lookup maps."""
     data = json.loads(Path(tree_path).read_text(encoding="utf-8"))
     by_id: Dict[str, Dict[str, Any]] = {}
     db_cls_to_id: Dict[str, str] = {}
     subtopic_to_parent: Dict[str, str] = {}
+    descendant_leaves: Dict[str, List[str]] = {}
+    leaf_to_top: Dict[str, str] = {}
+    leaf_ids: set = set()
+
+    def _walk(node: Dict[str, Any], top_id: str, parent_id: Optional[str]) -> List[str]:
+        nid = node["id"]
+        by_id[nid] = node
+        if parent_id is not None:
+            subtopic_to_parent[nid] = parent_id
+        children = node.get("children") or []
+        if not children:
+            leaf_ids.add(nid)
+            leaf_to_top[nid] = top_id
+            descendant_leaves[nid] = [nid]
+            return [nid]
+        leaves_under: List[str] = []
+        for ch in children:
+            leaves_under.extend(_walk(ch, top_id, nid))
+        descendant_leaves[nid] = leaves_under
+        return leaves_under
 
     for cat in data.get("topics", []):
         cid = cat["id"]
-        by_id[cid] = cat
         db_cls_to_id[cat["db_classification"]] = cid
-        for child in cat.get("children", []):
-            sid = child["id"]
-            by_id[sid] = child
-            subtopic_to_parent[sid] = cid
+        _walk(cat, cid, None)
 
     return {
         "raw": data,
         "by_id": by_id,
         "db_cls_to_id": db_cls_to_id,
         "subtopic_to_parent": subtopic_to_parent,
+        "descendant_leaves": descendant_leaves,
+        "leaf_to_top": leaf_to_top,
+        "leaf_ids": leaf_ids,
     }
 
 
@@ -160,18 +179,19 @@ def build_math_tree_data(
     tree_path: Path = DEFAULT_TREE_PATH,
 ) -> Dict[str, Any]:
     """
-    Build the full 2-level Math Tree payload for `username` with user-adaptive colors.
+    Build the full recursive Math Tree payload (up to 4 levels) for `username`
+    with user-adaptive colors at every level.
     """
     cfg = load_topic_tree_config(tree_path)
     raw_tree = cfg["raw"]
     db_cls_to_id = cfg["db_cls_to_id"]
-    sub_to_parent = cfg["subtopic_to_parent"]
+    descendant_leaves = cfg["descendant_leaves"]
+    leaf_to_top = cfg["leaf_to_top"]
+    leaf_ids = cfg["leaf_ids"]
 
     l1_items: Dict[str, List[Tuple[float, float]]] = {cat["id"]: [] for cat in raw_tree["topics"]}
-    l2_items: Dict[str, List[Tuple[float, float]]] = {}
-    for cat in raw_tree["topics"]:
-        for child in cat.get("children", []):
-            l2_items[child["id"]] = []
+    # Track (attempt_idx, outcome, weight) per leaf so internal nodes can deduplicate multi-tagged attempts
+    leaf_indexed_items: Dict[str, List[Tuple[int, float, float]]] = {lid: [] for lid in leaf_ids}
 
     tbl_name = f"results_{username}"
     inspector = sqlalchemy.inspect(conn)
@@ -179,7 +199,6 @@ def build_math_tree_data(
     has_problem_topics = inspector.has_table("problem_topics")
 
     if has_results:
-        # Check whether problems has hardness/initial_hardness columns (handles minimal test schemas)
         prob_cols = {c["name"] for c in inspector.get_columns("problems")} if inspector.has_table("problems") else set()
         if "hardness" in prob_cols and "initial_hardness" in prob_cols:
             h_expr = "COALESCE(p.hardness, p.initial_hardness, 50.0)"
@@ -207,7 +226,7 @@ def build_math_tree_data(
                 for pid, tid in pt_rows:
                     topic_map.setdefault(int(pid), []).append(str(tid))
 
-        for pid, res_code, cls_val, weight in rows:
+        for attempt_idx, (pid, res_code, cls_val, weight) in enumerate(rows):
             outcome = _score_to_outcome(res_code)
             if outcome is None:
                 continue
@@ -215,24 +234,19 @@ def build_math_tree_data(
             pid_int = int(pid) if pid is not None else None
             subtopics = topic_map.get(pid_int, []) if pid_int is not None else []
 
-            # Level 1 attribution: prefer problems.classification, fallback to parent of primary subtopic
+            # Level 1 attribution: prefer problems.classification, fallback to top-level ancestor of primary leaf
             l1_id = db_cls_to_id.get((cls_val or "").strip())
             if not l1_id and subtopics:
-                l1_id = sub_to_parent.get(subtopics[0])
+                l1_id = leaf_to_top.get(subtopics[0])
             if l1_id and l1_id in l1_items:
                 l1_items[l1_id].append((outcome, w))
 
-            # Level 2 attribution from problem_topics
+            # Leaf attribution from problem_topics
             for sid in subtopics:
-                if sid in l2_items:
-                    l2_items[sid].append((outcome, w))
+                if sid in leaf_indexed_items:
+                    leaf_indexed_items[sid].append((attempt_idx, outcome, w))
 
     l1_counts: Dict[str, int] = {cat["id"]: 0 for cat in raw_tree["topics"]}
-    l2_counts: Dict[str, int] = {}
-    for cat in raw_tree["topics"]:
-        for child in cat.get("children", []):
-            l2_counts[child["id"]] = 0
-
     if inspector.has_table("problems"):
         cls_rows = conn.execute(
             sqlalchemy.text(
@@ -245,40 +259,57 @@ def build_math_tree_data(
             if l1_id:
                 l1_counts[l1_id] = int(cnt or 0)
 
+    leaf_problem_sets: Dict[str, set] = {lid: set() for lid in leaf_ids}
     if has_problem_topics:
-        pt_count_rows = conn.execute(
-            sqlalchemy.text(
-                "SELECT topic_id, COUNT(*) FROM problem_topics GROUP BY topic_id"
-            )
+        pt_all_rows = conn.execute(
+            sqlalchemy.text("SELECT problem_id, topic_id FROM problem_topics")
         ).fetchall()
-        for tid, cnt in pt_count_rows:
-            if tid in l2_counts:
-                l2_counts[tid] = int(cnt or 0)
+        for pid, tid in pt_all_rows:
+            if tid in leaf_problem_sets and pid is not None:
+                leaf_problem_sets[tid].add(int(pid))
 
-    # Build Level 1 nodes & compute user-adaptive colors across Level 1
     user_rating = INITIAL_USER_RATING
     if username and inspector.has_table("users"):
         user_rating = get_user_rating_info(conn, username)["rating"]
 
-    l1_nodes: List[Dict[str, Any]] = []
-    for cat in raw_tree["topics"]:
-        node = _finalize_node_stats(cat, l1_items[cat["id"]], level=1)
-        node["problem_count"] = l1_counts.get(cat["id"], 0)
+    def _build_node(node_meta: Dict[str, Any], level: int) -> Dict[str, Any]:
+        nid = node_meta["id"]
+        children_meta = node_meta.get("children") or []
+
+        if level == 1:
+            items = l1_items.get(nid, [])
+            p_count = l1_counts.get(nid, 0)
+            if p_count == 0 and children_meta:
+                pset: set = set()
+                for lid in descendant_leaves.get(nid, []):
+                    pset.update(leaf_problem_sets.get(lid, ()))
+                p_count = len(pset)
+        else:
+            seen_attempts: Dict[int, Tuple[float, float]] = {}
+            pset = set()
+            for lid in descendant_leaves.get(nid, []):
+                for a_idx, outcome, w in leaf_indexed_items.get(lid, []):
+                    if a_idx not in seen_attempts:
+                        seen_attempts[a_idx] = (outcome, w)
+                pset.update(leaf_problem_sets.get(lid, ()))
+            items = list(seen_attempts.values())
+            p_count = len(pset)
+
+        node = _finalize_node_stats(node_meta, items, level=level)
+        node["problem_count"] = p_count
         node["topic_rating"] = compute_topic_effective_rating(
             user_rating, node["attempts"], node["weighted_score"], node["avg_hardness"]
         )
-        child_nodes = []
-        for child in cat.get("children", []):
-            c_node = _finalize_node_stats(child, l2_items[child["id"]], level=2)
-            c_node["problem_count"] = l2_counts.get(child["id"], 0)
-            c_node["topic_rating"] = compute_topic_effective_rating(
-                user_rating, c_node["attempts"], c_node["weighted_score"], c_node["avg_hardness"]
-            )
-            child_nodes.append(c_node)
-        compute_user_adaptive_colors(child_nodes)
-        node["children"] = child_nodes
-        l1_nodes.append(node)
 
+        if children_meta:
+            child_nodes = [_build_node(ch, level + 1) for ch in children_meta]
+            compute_user_adaptive_colors(child_nodes)
+            node["children"] = child_nodes
+        else:
+            node["children"] = []
+        return node
+
+    l1_nodes = [_build_node(cat, level=1) for cat in raw_tree["topics"]]
     compute_user_adaptive_colors(l1_nodes)
 
     total_attempts = sum(n["attempts"] for n in l1_nodes)
@@ -338,10 +369,11 @@ def _get_seen_ids(conn, inspector, username: Optional[str]) -> set:
 
 def _get_topic_candidate_ids(conn, cfg: Dict[str, Any], meta: Dict[str, Any], topic_id: str, has_pt: bool) -> List[int]:
     candidate_ids: List[int] = []
+    leaf_ids = cfg["descendant_leaves"].get(topic_id, [topic_id])
+
     if "db_classification" in meta:
         db_cls = meta["db_classification"]
-        child_ids = [c["id"] for c in meta.get("children", [])]
-        if has_pt and child_ids:
+        if has_pt and leaf_ids:
             rows = conn.execute(
                 sqlalchemy.text(
                     "SELECT DISTINCT p.id FROM problems p "
@@ -349,7 +381,7 @@ def _get_topic_candidate_ids(conn, cfg: Dict[str, Any], meta: Dict[str, Any], to
                     "WHERE p.classification = :cls OR pt.topic_id IN :tids "
                     "ORDER BY p.id ASC"
                 ).bindparams(sqlalchemy.bindparam("tids", expanding=True)),
-                {"cls": db_cls, "tids": child_ids},
+                {"cls": db_cls, "tids": leaf_ids},
             ).fetchall()
         else:
             rows = conn.execute(
@@ -360,20 +392,23 @@ def _get_topic_candidate_ids(conn, cfg: Dict[str, Any], meta: Dict[str, Any], to
             ).fetchall()
         candidate_ids = [int(r[0]) for r in rows]
     else:
-        if has_pt:
+        if has_pt and leaf_ids:
             rows = conn.execute(
                 sqlalchemy.text(
                     "SELECT pt.problem_id FROM problem_topics pt "
-                    "WHERE pt.topic_id = :tid "
-                    "ORDER BY pt.is_primary DESC, pt.problem_id ASC"
-                ),
-                {"tid": topic_id},
+                    "WHERE pt.topic_id IN :tids "
+                    "GROUP BY pt.problem_id "
+                    "ORDER BY MAX(pt.is_primary) DESC, pt.problem_id ASC"
+                ).bindparams(sqlalchemy.bindparam("tids", expanding=True)),
+                {"tids": leaf_ids},
             ).fetchall()
             candidate_ids = [int(r[0]) for r in rows]
 
         if not candidate_ids:
-            parent_id = cfg["subtopic_to_parent"].get(topic_id)
-            parent_meta = cfg["by_id"].get(parent_id) if parent_id else None
+            cur_id = topic_id
+            while cur_id in cfg["subtopic_to_parent"]:
+                cur_id = cfg["subtopic_to_parent"][cur_id]
+            parent_meta = cfg["by_id"].get(cur_id)
             if parent_meta and "db_classification" in parent_meta:
                 rows = conn.execute(
                     sqlalchemy.text(

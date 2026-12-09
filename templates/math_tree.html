@@ -137,6 +137,26 @@
             pointer-events: none;
             opacity: 0.92;
         }
+        .drill-btn {
+            cursor: zoom-in;
+        }
+        .drill-btn circle.drill-bg {
+            fill: rgba(15, 23, 42, 0.78);
+            stroke: rgba(226, 232, 240, 0.55);
+            stroke-width: 1.3;
+            transition: fill 0.15s ease, stroke 0.15s ease;
+        }
+        .drill-btn:hover circle.drill-bg {
+            fill: #2563eb;
+            stroke: #ffffff;
+        }
+        .drill-btn .drill-icon {
+            stroke: #f8fafc;
+            stroke-width: 1.8;
+            fill: none;
+            stroke-linecap: round;
+            pointer-events: none;
+        }
         .side-panel {
             display: flex;
             flex-direction: column;
@@ -324,12 +344,12 @@
             <div>
                 <h1 class="tree-title">🌳 {{ target_user }}'s Math Tree</h1>
                 <p class="tree-subtitle">
-                    Click a topic polygon to explore subtopics and spot strengths or weaknesses.
+                    Click a topic polygon to select it, or click the 🔍 icon to dig deeper into subtopics.
                     Total logged attempts: <strong>{{ tree_data.total_attempts }}</strong>
                 </p>
             </div>
             <div class="tree-nav-actions">
-                <button id="upBtn" class="btn-nav" onclick="goUp()" disabled>⬆ Up to All Topics</button>
+                <button id="upBtn" class="btn-nav" onclick="goUp()" disabled>⬆ Up One Level</button>
                 <a href="/profile/{{ target_user }}" class="btn-nav">← Back to Profile</a>
             </div>
         </div>
@@ -341,7 +361,7 @@
                         <strong>All Topics</strong> (Level 1 — 6 Categories)
                     </div>
                     <div style="font-size: 12px; color: #94a3b8;" id="hintText">
-                        Click a polygon to drill down
+                        Click a polygon to select · Click 🔍 to drill down
                     </div>
                 </div>
                 <svg id="mathTreeSvg" class="svg-stage" viewBox="0 0 760 480" preserveAspectRatio="xMidYMid meet"></svg>
@@ -399,7 +419,7 @@
         const breadcrumbText = document.getElementById('breadcrumbText');
         const hintText = document.getElementById('hintText');
 
-        let currentParent = null; // null = Level 1, object = Level 2 (children of parent)
+        let navStack = []; // [] = Level 1, [l1] = Level 2, [l1, l2] = Level 3, etc.
         let selectedNodeId = null;
 
         function polyAreaAndCentroid(pts) {
@@ -728,7 +748,8 @@
                 g.appendChild(poly);
 
                 const lines = wrapLabel(node.name, node.level === 1 ? 15 : 14);
-                const startY = cy - ((lines.length - 1) * 8) - 8;
+                const hasChildren = Boolean(node.children && node.children.length > 0);
+                const startY = cy - ((lines.length - 1) * 8) - (hasChildren ? 14 : 8);
                 lines.forEach((line, li) => {
                     const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
                     txt.setAttribute('x', cx);
@@ -738,9 +759,10 @@
                     g.appendChild(txt);
                 });
 
+                const subY = startY + lines.length * 16 + 6;
                 const sub = document.createElementNS('http://www.w3.org/2000/svg', 'text');
                 sub.setAttribute('x', cx);
-                sub.setAttribute('y', startY + lines.length * 16 + 6);
+                sub.setAttribute('y', subY);
                 sub.setAttribute('class', 'hex-sub');
                 const pCount = node.problem_count || 0;
                 sub.textContent = node.attempts > 0
@@ -748,44 +770,102 @@
                     : `${pCount} probs · 0 tried`;
                 g.appendChild(sub);
 
-                g.addEventListener('mouseenter', () => {
-                    if (node.level === 1) {
-                        updateDetailPanel(node);
-                    }
-                });
+                if (hasChildren) {
+                    const btnY = subY + 20;
+                    const btnG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                    btnG.setAttribute('class', 'drill-btn');
+                    btnG.setAttribute('transform', `translate(${cx}, ${btnY})`);
+
+                    const titleEl = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+                    titleEl.textContent = `Explore ${node.children.length} subtopics`;
+                    btnG.appendChild(titleEl);
+
+                    const bg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    bg.setAttribute('class', 'drill-bg');
+                    bg.setAttribute('cx', '0');
+                    bg.setAttribute('cy', '0');
+                    bg.setAttribute('r', '13');
+                    btnG.appendChild(bg);
+
+                    const lens = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    lens.setAttribute('class', 'drill-icon');
+                    lens.setAttribute('cx', '-1.5');
+                    lens.setAttribute('cy', '-1.5');
+                    lens.setAttribute('r', '4.5');
+                    btnG.appendChild(lens);
+
+                    const handle = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    handle.setAttribute('class', 'drill-icon');
+                    handle.setAttribute('x1', '1.8');
+                    handle.setAttribute('y1', '1.8');
+                    handle.setAttribute('x2', '5.5');
+                    handle.setAttribute('y2', '5.5');
+                    btnG.appendChild(handle);
+
+                    btnG.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        drillDown(node);
+                    });
+                    g.appendChild(btnG);
+                }
+
                 g.addEventListener('click', () => {
                     updateDetailPanel(node);
-                    if (node.level === 1 && node.children && node.children.length > 0) {
-                        drillDown(node);
-                    } else {
-                        renderNodes(nodes);
-                    }
+                    renderNodes(nodes);
                 });
 
                 svg.appendChild(g);
             });
         }
 
-        function drillDown(parentNode) {
-            currentParent = parentNode;
-            upBtn.disabled = false;
-            breadcrumbText.innerHTML = `<a href="#" onclick="goUp(); return false;" style="color:#60a5fa;text-decoration:none;">All Topics</a> &rsaquo; <strong>${parentNode.name}</strong>`;
-            hintText.textContent = 'Click a subtopic to select it, then click Practice';
-            if (parentNode.children && parentNode.children.length > 0) {
-                updateDetailPanel(parentNode.children[0]);
-                renderNodes(parentNode.children);
+        function renderCurrentLevel() {
+            const nodes = navStack.length === 0
+                ? (TREE_DATA.topics || [])
+                : (navStack[navStack.length - 1].children || []);
+
+            upBtn.disabled = navStack.length === 0;
+            if (navStack.length === 0) {
+                breadcrumbText.innerHTML = '<strong>All Topics</strong> (Level 1)';
+            } else {
+                const crumbs = ['<a href="#" onclick="goToDepth(0); return false;" style="color:#60a5fa;text-decoration:none;">All Topics</a>'];
+                navStack.forEach((p, idx) => {
+                    if (idx === navStack.length - 1) {
+                        crumbs.push(`<strong>${p.name}</strong>`);
+                    } else {
+                        crumbs.push(`<a href="#" onclick="goToDepth(${idx + 1}); return false;" style="color:#60a5fa;text-decoration:none;">${p.name}</a>`);
+                    }
+                });
+                breadcrumbText.innerHTML = crumbs.join(' &rsaquo; ');
+            }
+
+            const hasAnyChildren = nodes.some(n => n.children && n.children.length > 0);
+            hintText.textContent = hasAnyChildren
+                ? 'Click a polygon to select · Click 🔍 to drill down'
+                : 'Click a topic to select it, then click Practice';
+
+            if (nodes.length > 0) {
+                updateDetailPanel(nodes[0]);
+                renderNodes(nodes);
+            } else {
+                svg.innerHTML = '';
             }
         }
 
+        function drillDown(parentNode) {
+            if (!parentNode.children || parentNode.children.length === 0) return;
+            navStack.push(parentNode);
+            renderCurrentLevel();
+        }
+
+        function goToDepth(depth) {
+            navStack = navStack.slice(0, depth);
+            renderCurrentLevel();
+        }
+
         function goUp() {
-            currentParent = null;
-            upBtn.disabled = true;
-            breadcrumbText.innerHTML = '<strong>All Topics</strong> (Level 1 — 6 Categories)';
-            hintText.textContent = 'Click a polygon to drill down';
-            if (TREE_DATA.topics && TREE_DATA.topics.length > 0) {
-                updateDetailPanel(TREE_DATA.topics[0]);
-                renderNodes(TREE_DATA.topics);
-            }
+            if (navStack.length === 0) return;
+            navStack.pop();
+            renderCurrentLevel();
         }
 
         // Refresh tree data when returning via browser Back button (bfcache)
@@ -801,21 +881,23 @@
                             TREE_DATA.user_rating = fresh.user_rating;
                         }
                         selectedNodeId = null;
-                        if (currentParent) {
-                            const updatedParent = fresh.topics.find(t => t.id === currentParent.id);
-                            if (updatedParent) {
-                                drillDown(updatedParent);
-                                return;
-                            }
+                        const rebuiltStack = [];
+                        let levelList = fresh.topics;
+                        for (const oldParent of navStack) {
+                            const match = levelList.find(n => n.id === oldParent.id);
+                            if (!match || !match.children || match.children.length === 0) break;
+                            rebuiltStack.push(match);
+                            levelList = match.children;
                         }
-                        goUp();
+                        navStack = rebuiltStack;
+                        renderCurrentLevel();
                     })
                     .catch(() => {});
             }
         });
 
         // Initial render
-        goUp();
+        renderCurrentLevel();
     </script>
 </body>
 </html>

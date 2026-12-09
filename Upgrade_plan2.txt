@@ -1,0 +1,131 @@
+There is a description of the existing code here:
+
+  ./Code_Reference.md
+
+Ideas for new features:
+
+1) I have several ideas that AI could help automate.  Many of these ideas require understanding each problem.  I am thinking it would be good to store the text of each problem and maybe even a description of any figure (although that part might be tricky) so that future ideas like this can start with that info instead of always needing to use a full pass of the vision tool.  Many problems have images that are just for decoration and we wouldn't want a description of those, but geometric figures that are essential to the problem are very useful. Here are some of the ideas:
+  A) Have AI produce a hint for every problem
+  B) Have AI produce a written solution for every problem
+  C) Have AI provide more granular categorization of every problem (today we have only two levels in our Math tree and it might be better to have three or maybe even four for some categories.
+  D) Have AI produce some instructional material for each leaf of the Math Tree so students can learn how to solve the problems even without using hints and solutions.
+
+2) A live competition mode in math arena where only one problem is live for everyone at a given time.  Time expires when at least 75% of participants have either answered or clicked a "give up" button.  Points are awarded for correct answers with faster responses getting more points. (similar to "for the win" on aops website)
+
+3) If a user enters an incorrect answer (in either solo training, math arena, or adaptive training) without having viewed a hint, instead of just awarding zero points, the user is given the hint and another chance to answer. They can still earn partial credit for a correct answer, but the rating/hardness updates are done as if the answer were incorrect (i.e. according to their first response).
+
+Please share thoughts on the feasibility of these ideas (and proposed plans) before attempting any implementation.
+
+
+Gemini response:
+
+
+  All three ideas are very feasible and fit cleanly into the existing MathArena architecture. Below is a breakdown of feasibility, key design
+  considerations, and a proposed plan for each.
+  ──────
+  1. Problem Text/Figure Extraction & AI Features (A, B, C, D)
+
+  Feasibility: High. You already have the exact blueprint for this in tag_problems_vision.py and extract_answers.py (downloading S3 images from math-
+  arena-bucket, running batched Gemini calls with JSONL checkpoints, and applying results to RDS).
+
+  Base Layer: Problem Text & Essential Figure Extraction
+
+  • Decorative vs. Essential Figures: In the Vision prompt, have the model output a boolean has_essential_figure alongside problem_text and
+  figure_description. Instruct it to set has_essential_figure = false and figure_description = null for decorative clipart/borders, and only describe
+  geometric/diagram details (labeled points, lengths, angles, shaded regions, axes) when essential to solving the problem.
+  • Storage: Add a dedicated table (e.g., problem_ai_metadata keyed by problem_id) or nullable columns on problems (problem_text, has_essential_figure,
+  figure_description).
+  • Caveat: Text descriptions of complex geometry diagrams can still miss subtle visual relationships. For downstream tasks (especially 1A and 1B),
+  passing true_answer as grounding context—and optionally passing the S3 image only when has_essential_figure = true—will significantly reduce errors.
+
+  Sub-ideas A–D
+
+  • 1A (AI Hints) & 1B (AI Solutions) — High Feasibility:
+      • problem_contributions in contributions.py already supports hints, solutions, viewing penalties (viewed_hints, viewed_solutions), and user ratings.
+      • Plan: Run an offline batch script using (problem_text, figure_description, true_answer) to generate a hint and a step-by-step solution per problem,
+      verify that the solution's final answer matches true_answer/accepted_answers (flagging mismatches), and insert them into problem_contributions under
+      an AI author (e.g., MathArena_AI) or with an is_ai flag so existing UI and rating flows work immediately.
+  • 1C (3–4 Level Math Tree) — High Feasibility:
+      • Currently topic_tree.json is fixed at 2 levels, and math_tree.py expects a single children layer.
+      • Plan:
+          1. Generalize topic_tree.json to allow recursive children (depth 2–4 depending on the branch, e.g., Geometry -> Triangles -> Right Triangles ->
+          Special Right Triangles).
+          2. Update load_topic_tree_config and node aggregation in math_tree.py to traverse recursively and roll up attempts and weighted_score from
+          leaves to ancestors.
+          3. Re-classify problems using the extracted problem_text (+ figure_description) via a fast, cheap text-only LLM pass.
+          4. Update the Math Tree UI to expand/collapse deeper levels cleanly.
+
+  • 1D (Instructional Material per Leaf) — High Feasibility:
+      • Plan: Generate a structured lesson per leaf topic_id (core concepts, key formulas, 1–2 worked examples with LaTeX/MathJax, common pitfalls), store
+      in a topic_lessons table or JSON/Markdown files, and add a "Learn This Topic" panel on the Math Tree page and /math_tree/practice/<topic_id>.
+
+  ──────
+  2. Live Competition Mode ("For the Win" Style)
+
+  Feasibility: Medium-High. Your current arena.py already has multi-mode rooms (rooms, room1–room5) and a setInterval JSON polling pattern
+  (/collaborative_state/<room_id>). You do not need WebSockets for typical room sizes; HTTP polling (every 1–2 seconds) will work reliably with
+  Flask/Gunicorn.
+
+  • Key Differences from Existing Arena Mode:
+      • Currently, competitive Arena lets each user advance session['problem_index'] independently and routes submissions through /submit_answer in
+      main.py.
+      • Live mode needs one shared room-level problem index and clock.
+  • Proposed Plan:
+      1. Database State: Add mode = 'live' in arena_setup and two lightweight tables:
+          • room_live_state: room_id, current_problem_index, phase ('active' | 'intermission' | 'finished'), problem_started_at, phase_ends_at.
+          • room_live_responses: room_id, problem_index, username, status ('correct' | 'wrong' | 'gave_up'), answered_at, points_awarded.
+      2. 75% Completion & Timer Trigger:
+          • Track active participants (e.g., users in room{id} with a recent heartbeat in the last ~30s so disconnected players don't stall the room).
+          • On each answer or "Give Up" click, check if responded_count / active_count >= 0.75 (plus an optional max-time fallback, e.g., 2–3 minutes).
+          • When triggered, switch phase to 'intermission' for 5–10 seconds (showing the correct answer and updated scoreboard), then advance
+          current_problem_index and reset problem_started_at.
+      3. Speed-Based Scoring:
+          • Compute elapsed = server_now - problem_started_at server-side (preventing client clock manipulation).
+          • Award points for first-try correct answers scaled by speed (e.g., base_points * (0.5 + 0.5 * remaining_fraction) or rank bonuses). Wrong
+          answers or "Give Up" earn 0 points and lock the user out of that problem until the next one.
+      4. Frontend: A dedicated /live_arena template polling /live_state/<room_id> every 1–2s to sync the problem image, progress bar (X% answered/gave up),
+      countdown, and scoreboard.
+
+  ──────
+  3. Second-Chance with Hint on First Wrong Answer
+
+  Feasibility: High. This is the smallest, cleanest change and hooks directly into /submit_answer and award_points in main.py and
+  update_rating_and_hardness in ratings.py.
+
+  • Current Behavior: In /submit_answer (main.py:1194-1200), when is_unambiguous is true and the answer doesn't match, it immediately sets show_answer =
+  True and calls award_points(button_factor=0). That logs result = 0 in results_{username} and updates Elo/hardness with outcome = 0.0.
+  • Proposed Plan:
+      1. Trigger Condition: In /submit_answer, if not matched and is_unambiguous:
+          • Check that the user has not already viewed a hint/answer/solution, has not already used their second chance on this problem
+          (session['second_chance_used']), and at least one hint exists in problem_contributions for this problem (Idea 1A will ensure near-100% hint
+          coverage).
+      2. First Wrong Attempt Handling:
+          • Elo & Hardness: Immediately insert result = 0 into results_{username} and call update_rating_and_hardness(..., result_code=0,
+          first_attempt_only=True) right away. Because first_attempt_only=True checks COUNT(*) > 1 in results_{username}, any subsequent update on the
+          second attempt will automatically leave Elo/hardness untouched as if the answer were incorrect.
+          • UI & Session: Add current_problem_id to session['viewed_hints'] and session['second_chance_used'], keep show_answer = False, auto-display the
+          hint, and show a prompt like "Incorrect — here is a hint. Try again for partial credit!" Do not add to awarded_problems yet.
+      3. Second Attempt Handling:
+          • If Correct: Since current_problem_id is now in viewed_hints, award_points(button_factor=1) awards partial credit (1.0 / 1.5 = 67% of full
+          points, or a custom factor if you prefer). Update the user's score and awarded_problems.
+          • If Wrong Again: Finalize with 0 points, set show_answer = True, and add to awarded_problems.
+      4. Important Edge Cases:
+          • Ambiguous answers (is_unambiguous == False): Since the system can't auto-verify whether the first answer was wrong without revealing the
+          answer, second-chance should only apply to auto-gradable (is_unambiguous) problems.
+          • results_{username} & math_tree.py: Decide whether the second attempt inserts a second row (result = 1) or updates the existing row—if it
+          inserts a second row, ensure award_points doesn't overwrite/skew math_tree.py stats unexpectedly (or keep results_{username} with result = 0 for
+          Elo and second_chance_correct = 1 for points/badges).
+
+
+  ──────
+  Suggested Order of Implementation
+
+  1. Idea 1 (Base Extraction) + 1A (AI Hints): Extracting problem text/figures and generating AI hints first gives every problem a hint, which directly
+  makes Idea 3 work across the whole problem bank.
+  2. Idea 3 (Second-Chance with Hint): Quickest win once hints exist.
+  3. Idea 1B, 1C, 1D: Solutions, deeper Math Tree, and leaf lessons all build cleanly on the extracted text/figures.
+  4. Idea 2 (Live Competition Mode): Self-contained multiplayer feature in arena.py + new templates.
+
+  Let me know which part you'd like to refine or start implementing!
+
+

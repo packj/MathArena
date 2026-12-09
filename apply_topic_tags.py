@@ -14,19 +14,44 @@ import argparse
 import csv
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Set, Tuple
 
 import sqlalchemy
 
-from tag_problems_vision import load_topic_tree
-
 CONFIDENCE_RANK = {"high": 3, "medium": 2, "low": 1}
+DEFAULT_V2_TREE = Path(__file__).resolve().parent / "topic_tree_v2.json"
+DEFAULT_V2_CSV = Path("topic_categorization_v2_output/categorization.csv")
+
+
+def load_v2_taxonomy(tree_path: Path = DEFAULT_V2_TREE) -> Dict[str, Any]:
+    """Load recursive v2 taxonomy from topic_tree_v2.json."""
+    data = json.loads(Path(tree_path).read_text(encoding="utf-8"))
+    valid_classifications: Set[str] = set()
+    leaf_to_cls: Dict[str, str] = {}
+
+    def _walk(node: Dict[str, Any], top_cls: str) -> None:
+        children = node.get("children") or []
+        if not children:
+            leaf_to_cls[node["id"]] = top_cls
+        else:
+            for ch in children:
+                _walk(ch, top_cls)
+
+    for top in data.get("topics", []):
+        top_cls = top["db_classification"]
+        valid_classifications.add(top_cls)
+        _walk(top, top_cls)
+
+    return {
+        "valid_classifications": valid_classifications,
+        "subtopic_to_parent": leaf_to_cls,
+    }
 
 
 def load_eligible_topic_rows(
     csv_path: Path, min_confidence: str, taxonomy: Dict[str, Any]
 ) -> Tuple[List[Dict[str, Any]], int, int]:
-    """Load and validate CSV rows meeting the confidence threshold."""
+    """Load and validate CSV rows (v1 or v2 format) meeting the confidence threshold."""
     min_rank = CONFIDENCE_RANK[min_confidence]
     valid_cls = taxonomy["valid_classifications"]
     valid_subs = taxonomy["subtopic_to_parent"]
@@ -37,16 +62,28 @@ def load_eligible_topic_rows(
 
     with csv_path.open("r", newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
+        fieldnames = set(reader.fieldnames or [])
+        is_v2 = "leaf_id" in fieldnames
+
         for row in reader:
             pid = int(row["problem_id"])
-            cls_val = (row.get("predicted_classification") or "").strip()
             conf = (row.get("confidence") or "").strip().lower()
-            try:
-                subs = json.loads(row.get("subtopics") or "[]")
-            except Exception:
-                subs = []
 
-            subs = [s for s in subs if s in valid_subs]
+            if is_v2:
+                cls_val = (row.get("classification") or "").strip()
+                leaf_id = (row.get("leaf_id") or "").strip()
+                sec_id = (row.get("secondary_leaf_id") or "").strip()
+                subs = [s for s in (leaf_id, sec_id) if s and s in valid_subs]
+                if sec_id and sec_id == leaf_id:
+                    subs = [leaf_id] if leaf_id in valid_subs else []
+            else:
+                cls_val = (row.get("predicted_classification") or "").strip()
+                try:
+                    subs = json.loads(row.get("subtopics") or "[]")
+                except Exception:
+                    subs = []
+                subs = [s for s in subs if s in valid_subs]
+
             if not subs or cls_val not in valid_cls or conf == "error":
                 skipped_invalid += 1
                 continue
@@ -142,8 +179,9 @@ def apply_rows_to_db(
 
 def main():
     parser = argparse.ArgumentParser(description="Apply extracted topic tags to RDS.")
-    parser.add_argument("--csv", default="topic_tagging_output/topic_tags.csv")
-    parser.add_argument("--min-confidence", choices=["high", "medium", "low"], default="high")
+    parser.add_argument("--csv", default=str(DEFAULT_V2_CSV))
+    parser.add_argument("--tree", default=str(DEFAULT_V2_TREE))
+    parser.add_argument("--min-confidence", choices=["high", "medium", "low"], default="low")
     parser.add_argument(
         "--overwrite-classification",
         action="store_true",
@@ -162,7 +200,7 @@ def main():
     if not csv_path.exists():
         raise FileNotFoundError(f"CSV file not found: {csv_path}")
 
-    taxonomy = load_topic_tree()
+    taxonomy = load_v2_taxonomy(Path(args.tree))
     eligible, skipped_low_conf, skipped_invalid = load_eligible_topic_rows(
         csv_path, args.min_confidence, taxonomy
     )

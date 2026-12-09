@@ -150,7 +150,7 @@ def register():
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        username = request.form['username']
+        username = request.form['username'].strip()
         password = request.form['password']
         try:
             with sql_db.connect() as conn:
@@ -164,7 +164,7 @@ def login():
 
                 if result:
                     session['logged_in'] = True
-                    session['username'] = username  # Store the username in the session
+                    session['username'] = result._mapping['username']  # Store the canonical DB username in the session
                     session['filter_criteria'] = None  # Reset filter criteria in the session
                     
                     print(result[10])  # Debugging line to check temp_password value

@@ -1,0 +1,154 @@
+Here is the proposed tree:
+
+ Based on the 3,329 extracted problems (and current subtopic counts in the DB), targeting ~40 problems per leaf gives ~83 leaves across the 6 top-level
+  categories.
+
+  Here is a proposed 3–4 level Math Tree (most branches at 3 levels, with 4 levels on the largest sub-branches):
+  ──────
+  1. Arithmetic (~754 problems → 18 leaves)
+
+  • Fractions, Decimals & Number Sense
+      • Fraction Operations & Complex Fractions
+      • Decimals, Repeating Decimals & Conversions
+      • Order of Operations, Estimation & Scientific Notation
+  • Ratios, Proportions & Mixtures
+      • Simple Ratios & Scaling
+      • Direct & Inverse Proportions
+      • Unit Conversions & Dimensional Analysis
+      • Mixtures & Solutions
+  • Percents & Financial Math
+      • Percent Basics, Fractions-to-Percents & Comparisons
+      • Percent Increase, Decrease & Successive Changes
+      • Discounts, Taxes, Profit & Interest
+  • Rates, Distance & Work
+      • Constant Speed & Distance-Rate-Time
+      • Average Speed & Multi-Leg Trips
+      • Relative Motion (Catch-Up / Opposite Directions)
+      • Combined Work & Pipe/Rate Problems
+  • Patterns, Sequences & Calendar/Clock
+      • Numerical Patterns & Recursive Lists
+      • Calendar, Clock & Cycle Arithmetic
+  • Logic & Set Puzzles
+      • Venn Diagrams & Set Counting
+      • Deductive Logic, Truth-Tellers & Scheduling
+
+  ──────
+  2. Algebra (~681 problems → 17 leaves)
+
+  • Linear Equations & Systems (4 levels)
+      • Single-Variable Linear Equations
+      • Linear Word Problems
+          • Age, Coin & Number-Relation Problems
+          • General Linear Modeling
+      • Systems of Linear Equations
+          • 2-Variable Systems (Substitution / Elimination)
+          • 3+ Variable & Symmetric Systems
+
+  • Inequalities & Absolute Value
+      • Linear & Compound Inequalities (with Integer Bounds)
+      • Absolute Value Equations & Inequalities
+  • Polynomials, Exponents & Radicals
+      • Exponent Rules & Exponential Equations
+      • Radical Simplification & Radical Equations
+      • Polynomial Expansion, Factoring & Algebraic Identities
+      • Rational Expressions & Equations
+  • Quadratics & Parabolas
+      • Solving Quadratics (Factoring, Completing the Square, Formula)
+      • Vieta's Formulas & Discriminant
+      • Parabolas, Vertex Form & Quadratic Optimization
+  • Functions, Lines & Logs
+      • Function Evaluation, Composition & Inverses
+      • Coordinate Lines, Slope & Intercepts
+      • Piecewise, Absolute-Value Graphs & Logarithms
+
+  ──────
+  3. Number Theory (~499 problems → 13 leaves)
+
+  • Divisibility, Factors & Multiples (4 levels)
+      • Divisibility Rules & Digit Tests
+      • Factors & Multiples
+          • GCD & LCM
+          • Number of Divisors
+          • Sum & Product of Divisors
+
+  • Primes & Prime Factorization
+      • Prime Numbers & Fundamental Theorem of Arithmetic
+      • Trailing Zeros & Legendre's Formula (n! powers)
+  • Digits, Place Value & Bases
+      • Place Value & Digit Manipulation
+      • Palindromes & Cryptarithms
+      • Base-b Representations & Arithmetic
+  • Powers & Roots
+      • Perfect Squares & Cubes (Completing Factorizations)
+      • Difference of Squares & Integer Power Patterns
+  • Modular Arithmetic & Diophantine Equations
+      • Remainders, Units Digits & Power Cycles
+      • Congruences & Chinese Remainder Theorem
+      • Linear Diophantine, SFFT & Parity Arguments
+
+  ──────
+  4. Geometry (~719 problems → 18 leaves)
+
+  • Angles & Polygons
+      • Parallel Lines, Transversals & Angle Chasing
+      • Interior/Exterior Angles & Regular Polygons
+  • Triangles (4 levels)
+      • General Triangles
+          • Triangle Inequality & Angle Bisectors/Medians/Centers
+          • Congruence & Similar Triangles
+      • Right Triangles & Trigonometry
+          • Pythagorean Theorem & Pythagorean Triples
+          • Special Right Triangles (30-60-90, 45-45-90)
+          • Basic Right-Triangle Trigonometry
+
+  • Circles
+      • Circumference, Arc Length & Sector Area
+      • Inscribed Angles, Chords & Secants
+      • Tangents, Power of a Point & Inscribed/Circumscribed Figures
+  • Area, Perimeter & Dissection (4 levels)
+      • Perimeter & Basic Polygon Areas
+      • Quadrilaterals (Trapezoids, Rhombi, Parallelograms)
+      • Composite Shapes & Shaded Regions
+      • Area Ratios, Dissection & Heron's Formula
+  • 3D Geometry
+      • Prisms & Cylinders (Volume & Surface Area)
+      • Pyramids, Cones & Spheres
+      • Cross-Sections, Nets & Unit-Cube Counting
+  • Coordinate Geometry & Transformations
+      • Distance, Midpoint & Coordinate Polygons (Shoelace)
+      • Reflections, Rotations & Translations
+
+  ──────
+  5. Probability & Counting (~487 problems → 12 leaves)
+
+  • Counting Principles (4 levels)
+      • Fundamental Counting Principle & Organized Lists
+      • Digits, Codes & Passwords with Restrictions
+      • Arrangements & Selections
+          • Permutations & Arrangements with Repetition
+          • Combinations & Committee Selection
+          • Circular, Adjacent & Restricted Arrangements
+
+  • Advanced Counting
+      • Systematic Casework
+      • Complementary Counting & Inclusion-Exclusion (PIE)
+      • Stars-and-Bars, Lattice Paths & Binomial/Pigeonhole
+  • Probability (4 levels)
+      • Discrete Probability
+          • Single-Stage & Equally Likely Outcomes
+          • Independent/Dependent Events (Coins, Dice, Cards)
+          • Complementary & Conditional Probability
+      • Geometric Probability & Expected Value
+
+  ──────
+  6. Statistics (~189 problems → 5 leaves)
+
+  • Averages & Central Tendency
+      • Arithmetic Mean & Missing-Value Problems
+      • Median & Mode (Ordered Lists & Unknowns)
+      • Weighted Averages & Combining Groups
+  • Data, Spread & Sampling
+      • Charts, Graphs & Tables Interpretation
+      • Range, Quartiles, Spread & Sampling
+
+  ──────
