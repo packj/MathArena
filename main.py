@@ -33,7 +33,7 @@ from ratings import (
     select_next_problem_by_target,
     update_rating_and_hardness,
 )
-from math_tree import build_math_tree_data, fetch_problems_for_topic, fetch_problems_for_topic_customized
+from math_tree import build_math_tree_data, fetch_problems_for_topic, fetch_problems_for_topic_customized, load_topic_lesson
 import weekly_manager
 
 app = Flask(__name__)
@@ -1903,6 +1903,20 @@ def api_math_tree(username=None):
             return jsonify({"error": f"User '{username}' not found."}), 404
         tree_data = build_math_tree_data(conn, user_row[0])
     return jsonify(tree_data)
+
+
+@app.route('/math_tree/lesson/<topic_id>')
+@login_required
+def view_topic_lesson(topic_id):
+    """Display a generated markdown lesson for a Math Tree topic."""
+    lesson = load_topic_lesson(topic_id)
+    if not lesson:
+        abort(404)
+    return render_template(
+        'topic_lesson.html',
+        lesson=lesson,
+        username=session.get('username'),
+    )
 
 
 @app.route('/math_tree/practice/<topic_id>')

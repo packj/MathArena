@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ lesson.name }} — Lesson</title>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #e2e8f0;
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+        .banner {
+            display: flex;
+            width: 100%;
+            height: 50px;
+            background-color: #1e293b;
+            border-bottom: 1px solid #334155;
+            color: white;
+            align-items: center;
+        }
+        .banner-section {
+            flex: 1;
+            text-align: center;
+            cursor: pointer;
+            line-height: 50px;
+            font-weight: bold;
+        }
+        .banner-section:hover {
+            background-color: #334155;
+        }
+        .lesson-wrap {
+            max-width: 860px;
+            margin: 24px auto 48px auto;
+            padding: 0 20px;
+        }
+        .lesson-topbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .btn-nav {
+            background: #334155;
+            color: #f8fafc;
+            border: 1px solid #475569;
+            padding: 9px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-nav:hover {
+            background: #475569;
+        }
+        .btn-primary {
+            background: #2563eb;
+            border-color: #3b82f6;
+        }
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+        .lesson-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 28px 32px;
+            line-height: 1.65;
+        }
+        .lesson-card h1 {
+            margin-top: 0;
+            color: #f8fafc;
+            font-size: 26px;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 12px;
+        }
+        .lesson-card h2 {
+            color: #93c5fd;
+            font-size: 20px;
+            margin-top: 26px;
+            margin-bottom: 10px;
+        }
+        .lesson-card h3 {
+            color: #cbd5e1;
+            font-size: 16px;
+            margin-top: 18px;
+            margin-bottom: 8px;
+        }
+        .lesson-card p {
+            margin: 10px 0;
+            color: #e2e8f0;
+        }
+        .lesson-card ul, .lesson-card ol {
+            margin: 8px 0 14px 0;
+            padding-left: 24px;
+        }
+        .lesson-card li {
+            margin: 6px 0;
+        }
+        .lesson-card blockquote {
+            margin: 12px 0;
+            padding: 10px 16px;
+            background: #0f172a;
+            border-left: 4px solid #3b82f6;
+            border-radius: 0 8px 8px 0;
+            color: #cbd5e1;
+        }
+        .lesson-card hr {
+            border: none;
+            border-top: 1px solid #334155;
+            margin: 22px 0;
+        }
+        .lesson-card code {
+            background: #0f172a;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 90%;
+        }
+        .lesson-card .math-block {
+            margin: 12px 0;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="banner">
+        <div class="banner-section" onclick="window.location.href='/main_landing'">Home</div>
+        <div class="banner-section" onclick="window.location.href='/leaderboard'">Leaderboard</div>
+        <div class="banner-section" onclick="window.location.href='/profile/{{ username }}'">Profile</div>
+        <div class="banner-section" onclick="window.location.href='/logout'">Logout</div>
+    </div>
+
+    <div class="lesson-wrap">
+        <div class="lesson-topbar">
+            <a href="{{ url_for('view_math_tree') }}" class="btn-nav">&larr; Back to Math Tree</a>
+            <a href="/math_tree/practice/{{ lesson.id }}" class="btn-nav btn-primary">🎯 Practice This Topic &rarr;</a>
+        </div>
+
+        <article class="lesson-card">
+            {{ lesson.html | safe }}
+        </article>
+    </div>
+</body>
+</html>

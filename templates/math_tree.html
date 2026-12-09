@@ -619,6 +619,17 @@
                 actions.appendChild(drillBtn);
             }
 
+            if (node.has_lesson) {
+                const lessonBtn = document.createElement('a');
+                lessonBtn.className = 'btn-nav btn-block';
+                lessonBtn.style.textAlign = 'center';
+                lessonBtn.style.background = '#0f766e';
+                lessonBtn.style.borderColor = '#14b8a6';
+                lessonBtn.href = `/math_tree/lesson/${encodeURIComponent(node.id)}`;
+                lessonBtn.textContent = '📖 Read Lesson';
+                actions.appendChild(lessonBtn);
+            }
+
             const trainGroup = document.createElement('div');
             trainGroup.className = 'train-group';
 

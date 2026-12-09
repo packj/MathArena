@@ -1,8 +1,10 @@
 """Math Tree topic taxonomy, user-adaptive color/brightness scoring, and topic practice queries."""
 
 import colorsys
+import html
 import json
 import math
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 import sqlalchemy
@@ -17,7 +19,146 @@ from ratings import (
 )
 
 DEFAULT_TREE_PATH = Path(__file__).resolve().parent / "topic_tree_v2.json"
+LESSONS_DIR = Path(__file__).resolve().parent / "lessons"
 VOLUME_SATURATION_CAP = 60
+
+
+def has_topic_lesson(topic_id: str, lessons_dir: Path = LESSONS_DIR) -> bool:
+    """Return True if a markdown lesson file exists for `topic_id`."""
+    if not topic_id or "/" in topic_id or "\\" in topic_id or ".." in topic_id:
+        return False
+    return (lessons_dir / f"{topic_id}.md").is_file()
+
+
+def _format_inline_md(text: str) -> str:
+    """Format inline markdown (**bold**, *italic*, `code`) while preserving $...$ / $$...$$ math."""
+    math_tokens: List[str] = []
+
+    def _save_math(m: re.Match) -> str:
+        idx = len(math_tokens)
+        math_tokens.append(html.escape(m.group(0), quote=False))
+        return f"\x00MATH{idx}\x00"
+
+    protected = re.sub(r"\$\$[\s\S]*?\$\$|\$[^$\n]+?\$", _save_math, text)
+    escaped = html.escape(protected, quote=False)
+    escaped = re.sub(r"`([^`]+?)`", r"<code>\1</code>", escaped)
+    escaped = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", escaped)
+    escaped = re.sub(r"(?<!\*)\*([^*]+?)\*(?!\*)", r"<em>\1</em>", escaped)
+
+    for idx, tok in enumerate(math_tokens):
+        escaped = escaped.replace(f"\x00MATH{idx}\x00", tok)
+    return escaped
+
+
+def render_lesson_markdown(md_text: str) -> str:
+    """Convert a lesson markdown document into HTML while preserving LaTeX math."""
+    lines = md_text.splitlines()
+    out: List[str] = []
+    in_ul = False
+    in_ol = False
+    in_quote = False
+    in_display_math = False
+    math_buf: List[str] = []
+
+    def _close_lists() -> None:
+        nonlocal in_ul, in_ol, in_quote
+        if in_ul:
+            out.append("</ul>")
+            in_ul = False
+        if in_ol:
+            out.append("</ol>")
+            in_ol = False
+        if in_quote:
+            out.append("</blockquote>")
+            in_quote = False
+
+    for raw_line in lines:
+        stripped = raw_line.strip()
+
+        if in_display_math:
+            math_buf.append(raw_line)
+            if stripped.endswith("$$"):
+                out.append(f"<div class=\"math-block\">{html.escape(chr(10).join(math_buf), quote=False)}</div>")
+                math_buf = []
+                in_display_math = False
+            continue
+
+        if stripped.startswith("$$") and (len(stripped) == 2 or not stripped.endswith("$$")):
+            _close_lists()
+            in_display_math = True
+            math_buf = [raw_line]
+            continue
+
+        if not stripped:
+            _close_lists()
+            continue
+
+        if stripped == "---":
+            _close_lists()
+            out.append("<hr>")
+            continue
+
+        heading_m = re.match(r"^(#{1,4})\s+(.*)$", stripped)
+        if heading_m:
+            _close_lists()
+            lvl = len(heading_m.group(1))
+            out.append(f"<h{lvl}>{_format_inline_md(heading_m.group(2))}</h{lvl}>")
+            continue
+
+        if stripped.startswith("> "):
+            if not in_quote:
+                _close_lists()
+                out.append("<blockquote>")
+                in_quote = True
+            out.append(f"<p>{_format_inline_md(stripped[2:])}</p>")
+            continue
+
+        ul_m = re.match(r"^[-*]\s+(.*)$", stripped)
+        if ul_m:
+            if in_ol or in_quote:
+                _close_lists()
+            if not in_ul:
+                out.append("<ul>")
+                in_ul = True
+            out.append(f"<li>{_format_inline_md(ul_m.group(1))}</li>")
+            continue
+
+        ol_m = re.match(r"^\d+\.\s+(.*)$", stripped)
+        if ol_m:
+            if in_ul or in_quote:
+                _close_lists()
+            if not in_ol:
+                out.append("<ol>")
+                in_ol = True
+            out.append(f"<li>{_format_inline_md(ol_m.group(1))}</li>")
+            continue
+
+        _close_lists()
+        out.append(f"<p>{_format_inline_md(stripped)}</p>")
+
+    _close_lists()
+    return "\n".join(out)
+
+
+def load_topic_lesson(
+    topic_id: str,
+    tree_path: Path = DEFAULT_TREE_PATH,
+    lessons_dir: Path = LESSONS_DIR,
+) -> Optional[Dict[str, Any]]:
+    """Load and render the lesson for `topic_id`, or return None if unavailable."""
+    if not has_topic_lesson(topic_id, lessons_dir):
+        return None
+    cfg = load_topic_tree_config(tree_path)
+    meta = cfg["by_id"].get(topic_id)
+    if not meta:
+        return None
+    md_text = (lessons_dir / f"{topic_id}.md").read_text(encoding="utf-8")
+    return {
+        "id": topic_id,
+        "name": meta.get("display_name") or meta.get("name") or topic_id,
+        "description": meta.get("description", ""),
+        "html": render_lesson_markdown(md_text),
+    }
 
 
 def load_topic_tree_config(tree_path: Path = DEFAULT_TREE_PATH) -> Dict[str, Any]:
@@ -297,6 +438,7 @@ def build_math_tree_data(
 
         node = _finalize_node_stats(node_meta, items, level=level)
         node["problem_count"] = p_count
+        node["has_lesson"] = has_topic_lesson(nid)
         node["topic_rating"] = compute_topic_effective_rating(
             user_rating, node["attempts"], node["weighted_score"], node["avg_hardness"]
         )
