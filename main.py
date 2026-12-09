@@ -1850,13 +1850,35 @@ def view_math_tree(username=None):
     """Display interactive polygon Math Tree for exploring topic strengths & weaknesses."""
     if not username:
         username = session.get('username')
-    is_own_profile = (username == session.get('username'))
     try:
         with sql_db.connect() as conn:
+            user_row = conn.execute(
+                sqlalchemy.text("SELECT username FROM users WHERE username = :u"),
+                {"u": username},
+            ).fetchone()
+            if not user_row:
+                return render_template_string(
+                    '''
+                    <!doctype html>
+                    <html>
+                    <head><title>User Not Found — Math Arena</title></head>
+                    <body style="background:#0f172a;color:#e2e8f0;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;">
+                        <div style="background:#1e293b;border:1px solid #334155;border-radius:12px;padding:28px;max-width:480px;text-align:center;">
+                            <h2 style="margin-top:0;color:#f87171;">User Not Found</h2>
+                            <p style="line-height:1.5;color:#cbd5e1;">No user named <strong>{{ target }}</strong> exists.</p>
+                            <a href="{{ url_for('view_math_tree') }}" style="display:inline-block;margin-top:12px;background:#2563eb;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold;">&larr; Back to My Math Tree</a>
+                        </div>
+                    </body>
+                    </html>
+                    ''',
+                    target=username,
+                ), 404
+            username = user_row[0]
             tree_data = build_math_tree_data(conn, username)
     except Exception as e:
         print(f"Error building Math Tree for {username}: {e}")
         tree_data = {"username": username, "total_attempts": 0, "volume_cap": 30, "topics": []}
+    is_own_profile = (username == session.get('username'))
     return render_template(
         'math_tree.html',
         target_user=username,
@@ -1873,7 +1895,13 @@ def api_math_tree(username=None):
     if not username:
         username = session.get('username')
     with sql_db.connect() as conn:
-        tree_data = build_math_tree_data(conn, username)
+        user_row = conn.execute(
+            sqlalchemy.text("SELECT username FROM users WHERE username = :u"),
+            {"u": username},
+        ).fetchone()
+        if not user_row:
+            return jsonify({"error": f"User '{username}' not found."}), 404
+        tree_data = build_math_tree_data(conn, user_row[0])
     return jsonify(tree_data)
 
 
