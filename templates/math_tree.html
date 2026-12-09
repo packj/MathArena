@@ -814,15 +814,6 @@
                     g.appendChild(btnG);
                 }
 
-                g.addEventListener('mouseenter', () => {
-                    if (g !== selectedGroup) {
-                        svg.appendChild(g);
-                        if (selectedGroup) {
-                            svg.appendChild(selectedGroup);
-                        }
-                    }
-                });
-
                 g.addEventListener('click', () => {
                     updateDetailPanel(node);
                     renderNodes(nodes);
