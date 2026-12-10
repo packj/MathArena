@@ -70,7 +70,7 @@ def parse_gemini_json(text: str) -> Dict[str, Any]:
         return "\\\\" + seq[1:]
 
     sanitized = re.sub(r"\\(?:u[0-9a-fA-F]{4}|.)", _fix_escape, cleaned, flags=re.DOTALL)
-    return json.loads(sanitized)
+    return json.loads(sanitized, strict=False)
 
 
 def call_gemini_text(
@@ -87,6 +87,17 @@ def call_gemini_text(
         "generationConfig": {
             "temperature": 0.2,
             "responseMimeType": "application/json",
+            "responseSchema": {
+                "type": "OBJECT",
+                "properties": {
+                    "hint": {"type": "STRING"},
+                    "solution": {"type": "STRING"},
+                    "final_answer": {"type": "STRING"},
+                    "confidence": {"type": "STRING", "enum": ["high", "medium", "low"]},
+                    "notes": {"type": "STRING"},
+                },
+                "required": ["hint", "solution", "final_answer", "confidence", "notes"],
+            },
         },
     }
 
@@ -111,6 +122,13 @@ def call_gemini_text(
         text = "".join(p.get("text", "") for p in parts).strip()
         if not text:
             finish_reason = candidates[0].get("finishReason", "UNKNOWN")
+            if finish_reason == "RECITATION" and attempt < max_retries - 1:
+                payload["generationConfig"]["temperature"] = 0.7
+                payload["contents"][0]["parts"][0]["text"] = (
+                    user_prompt + "\n\nPlease write the hint and solution completely in your own original words."
+                )
+                time.sleep(1)
+                continue
             raise RuntimeError(f"Empty response (finishReason={finish_reason})")
         parsed = parse_gemini_json(text)
         usage = data.get("usageMetadata") or {}
@@ -144,18 +162,48 @@ def _latex_to_plain(s: str) -> str:
     s = (s or "").strip()
     s = s.replace("\\dfrac", "\\frac").replace("\\tfrac", "\\frac")
     s = s.replace("\\left(", "(").replace("\\right)", ")")
+    s = s.replace("\\$", "")
     s = re.sub(r"\^\{\s*\\circ\s*\}|\^\\circ|\\circ|°", "", s)
+    # Convert \sqrt[n]{a} -> ^(n)sqrt(a) and \root{a} -> sqrt(a)
+    s = re.sub(r"\\sqrt\[([^{}]+)\]\{([^{}]+)\}", r"^(\1)sqrt(\2)", s)
+    s = re.sub(r"\\root\{([^{}]+)\}", r"sqrt(\1)", s)
     # Convert \sqrt{a} -> sqrt(a) iteratively
     for _ in range(3):
         s = re.sub(r"\\sqrt\{([^{}]+)\}", r"sqrt(\1)", s)
+    # Convert mixed number a\frac{b}{c} -> a b/c before general \frac
+    s = re.sub(r"(\d+)\s*\\frac\{(\d+)\}\{(\d+)\}", r"\1 \2/\3", s)
     # Convert \frac{a}{b} -> (a)/(b) iteratively for simple/nested braces
     for _ in range(3):
         s = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", r"(\1)/(\2)", s)
+    # Drop braces around single tokens like 5^{12} -> 5^12
+    s = re.sub(r"\{([^{}+\-*/\s]+)\}", r"\1", s)
     # Drop redundant parens around single-token numerators/denominators like (3), (2x), (sqrt(2))
     s = re.sub(r"\(([^()+\-*/]+(?:\([^()]+\))?)\)", r"\1", s)
     s = re.sub(r"\\text\{([^{}]*)\}", r"\1", s)
     s = s.replace("$", "").replace(",", "").replace("%", "").strip()
     return s
+
+
+def _to_fraction(s: str):
+    from fractions import Fraction
+    s = s.strip()
+    # Mixed number: "6 3/4" or "-6 3/4"
+    m = re.fullmatch(r"(-?\d+)\s+(\d+)/(\d+)", s)
+    if m:
+        whole, num, den = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if den != 0:
+            sign = -1 if whole < 0 else 1
+            return Fraction(whole) + sign * Fraction(num, den)
+    # Plain fraction or decimal/int
+    try:
+        return Fraction(s)
+    except Exception:
+        return None
+
+
+def _strip_time_ampm(s: str) -> str:
+    m = re.fullmatch(r"(\d{1,2}:\d{2})(?:\s*(?:a\.?m\.?|p\.?m\.?))?", s.strip(), flags=re.IGNORECASE)
+    return m.group(1) if m else s
 
 
 def _answers_match(final_answer: str, true_answer: str) -> bool:
@@ -166,6 +214,21 @@ def _answers_match(final_answer: str, true_answer: str) -> bool:
     if fa.lower() == ta.lower():
         return True
     if re.sub(r"[\s*]+", "", fa).lower() == re.sub(r"[\s*]+", "", ta).lower():
+        return True
+    # Fraction / mixed-number / decimal equivalence (e.g. 6 3/4 == 27/4, 171.50 == 171.5)
+    f_fa = _to_fraction(fa)
+    f_ta = _to_fraction(ta)
+    if f_fa is not None and f_ta is not None and f_fa == f_ta:
+        return True
+    # Time HH:MM with optional am/pm
+    if _strip_time_ampm(fa).lower() == _strip_time_ampm(ta).lower():
+        return True
+    # Base subscript like 33033_5 vs 33033, or ordinal/label noise like B(15, 4) vs (15, 4), (scenario) C vs C
+    fa_clean = re.sub(r"^(?:\([^)]+\)\s*|[A-Z](?=\())", "", fa).strip()
+    ta_clean = re.sub(r"^(?:\([^)]+\)\s*|[A-Z](?=\())", "", ta).strip()
+    fa_clean = re.sub(r"(?:\^th\s*grade|_\d+)$", "", fa_clean, flags=re.IGNORECASE).strip()
+    ta_clean = re.sub(r"(?:\^th\s*grade|_\d+)$", "", ta_clean, flags=re.IGNORECASE).strip()
+    if fa_clean and fa_clean.lower() == ta_clean.lower():
         return True
     try:
         from utils import check_answer_match

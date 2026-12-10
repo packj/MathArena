@@ -114,7 +114,7 @@ def parse_gemini_json(text: str) -> Dict[str, Any]:
             return "\\\\" + seq[1:]
 
         sanitized = re.sub(r"\\(?:u[0-9a-fA-F]{4}|.)", _fix_escape, cleaned, flags=re.DOTALL)
-        return json.loads(sanitized)
+        return json.loads(sanitized, strict=False)
 
 
 def call_gemini_vision(
@@ -144,6 +144,17 @@ def call_gemini_vision(
         "generationConfig": {
             "temperature": 0.0,
             "responseMimeType": "application/json",
+            "responseSchema": {
+                "type": "OBJECT",
+                "properties": {
+                    "problem_text": {"type": "STRING"},
+                    "has_essential_figure": {"type": "BOOLEAN"},
+                    "figure_description": {"type": "STRING"},
+                    "confidence": {"type": "STRING", "enum": ["high", "medium", "low"]},
+                    "notes": {"type": "STRING"},
+                },
+                "required": ["problem_text", "has_essential_figure", "figure_description", "confidence", "notes"],
+            },
         },
     }
 
@@ -166,6 +177,16 @@ def call_gemini_vision(
             raise RuntimeError(f"No candidates in Gemini response: {data}")
         parts = (candidates[0].get("content") or {}).get("parts") or []
         text = "".join(p.get("text", "") for p in parts).strip()
+        if not text:
+            finish_reason = candidates[0].get("finishReason", "UNKNOWN")
+            if finish_reason == "RECITATION" and attempt < max_retries - 1:
+                payload["generationConfig"]["temperature"] = 0.5
+                payload["contents"][0]["parts"][0]["text"] = (
+                    prompt + "\n\nTranscribe accurately and describe any figure in your own original words."
+                )
+                time.sleep(1)
+                continue
+            raise RuntimeError(f"Empty response (finishReason={finish_reason})")
         parsed = parse_gemini_json(text)
         usage = data.get("usageMetadata") or {}
         return parsed, usage
@@ -264,6 +285,7 @@ def main() -> None:
 
     parser = argparse.ArgumentParser(description="Extract problem text & essential figure descriptions via Gemini Vision.")
     parser.add_argument("--limit", type=int, default=250, help="Max problems to process (0 = all).")
+    parser.add_argument("--problem-ids", default="", help="Optional comma-separated problem IDs to process.")
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--delay", type=float, default=0.15, help="Delay between API calls (seconds).")
     parser.add_argument("--output-dir", default=str(DEFAULT_OUTPUT_DIR))
@@ -309,7 +331,10 @@ def main() -> None:
                 )
             ).fetchall()
 
-    if args.limit > 0:
+    if args.problem_ids.strip():
+        id_filter = {int(x.strip()) for x in args.problem_ids.split(",") if x.strip()}
+        rows = [r for r in rows if int(r[0]) in id_filter]
+    elif args.limit > 0:
         rows = rows[: args.limit]
 
     records = load_checkpoint(ckpt_path)

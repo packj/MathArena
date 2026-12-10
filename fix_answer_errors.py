@@ -26,6 +26,126 @@ ANSWER_FIXES: List[Tuple[str, str, str]] = [
         "72",
         "79 cannot be divided into two equal whole-number piles; correct answer is 72",
     ),
+    (
+        "cards/sprint_2009_school_Question0030.png",
+        "0",
+        "Correct answer is 0, not 30",
+    ),
+    (
+        "cards/team_2014_chapter_Question0010.png",
+        "5/3",
+        "Correct answer is 5/3, not 2/3",
+    ),
+    (
+        "cards/sprint_2024_school_Question0021.png",
+        "0",
+        "Correct answer is 0, not 21",
+    ),
+    (
+        "cards/sprint_2009_school_Question0029.png",
+        "1 12/13",
+        "Problem asks for a mixed number: 1 12/13 (equivalent to 25/13)",
+    ),
+    (
+        "cards/team_2024_chapter_Question0009.png",
+        "2 1/7",
+        "Problem asks for a mixed number: 2 1/7 (equivalent to 15/7)",
+    ),
+    (
+        "cards/sprint_2014_state_Question0004.png",
+        "1/3",
+        "Question asks for k where area is k*pi, so k = 1/3 (remove extraneous pi)",
+    ),
+    (
+        "cards/sprint_2004_chapter_Question0023.png",
+        "C",
+        "Remove extraneous '(scenario)' label from true_answer",
+    ),
+    (
+        "cards/target_2004_chapter_Question0008.png",
+        "C",
+        "Remove extraneous '(quarter)' label from true_answer",
+    ),
+    (
+        "cards/sprint_2002_state_Question0020.png",
+        "B",
+        "Remove extraneous '(row)' label from true_answer",
+    ),
+    (
+        "cards/sprint_2008_chapter_Question0013.png",
+        "1.05",
+        "Remove '$' unit from true_answer",
+    ),
+    (
+        "cards/sprint_2015_chapter_Question0011.png",
+        "1600",
+        "Remove '$' unit from true_answer",
+    ),
+    (
+        "cards/sprint_2004_state_Question0018.png",
+        "4",
+        "Remove '%' unit from true_answer",
+    ),
+    (
+        "cards/sprint_2006_chapter_Question0020.png",
+        "28",
+        "Remove '%' unit from true_answer",
+    ),
+    (
+        "cards/target_2007_chapter_Question0005.png",
+        "44",
+        "Remove '%' unit from true_answer",
+    ),
+    (
+        "cards/sprint_2010_school_Question0017.png",
+        "32",
+        "Remove '%' unit from true_answer",
+    ),
+    (
+        "cards/target_2010_school_Question0004.png",
+        "23",
+        "Remove '%' unit from true_answer",
+    ),
+    (
+        "cards/sprint_2011_school_Question0019.png",
+        "36",
+        "Remove '%' unit from true_answer",
+    ),
+    (
+        "cards/target_2011_school_Question0004.png",
+        "20",
+        "Remove '%' unit from true_answer",
+    ),
+    (
+        "cards/target_2014_school_Question0005.png",
+        "6.25",
+        "Remove '%' unit from true_answer",
+    ),
+    (
+        "cards/sprint_2022_state_Question0014.png",
+        "86",
+        "Remove '%' unit from true_answer",
+    ),
+    (
+        "cards/sprint_2024_school_Question0015.png",
+        "30",
+        "Remove '%' unit from true_answer",
+    ),
+    (
+        "cards/sprint_2024_school_Question0008.png",
+        "11",
+        "Remove '%' unit from true_answer",
+    ),
+    (
+        "cards/target_2024_school_Question0005.png",
+        "9.34",
+        "Remove '%' unit from true_answer",
+    ),
+    (
+        "cards/sprint_2003_chapter_Question0020.png",
+        "-12",
+        "Least quotient 6 / (-1/2) = -12; true_answer was missing the negative sign",
+    ),
 ]
 
 
