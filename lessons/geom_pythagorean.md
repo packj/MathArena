@@ -1,7 +1,7 @@
-# Pythagorean Theorem, Triples & Basic Trig
+# Pythagorean Theorem, Triples
 
 ## Core Idea
-In any right triangle, the **Pythagorean Theorem** connects the two legs and the hypotenuse: $a^2 + b^2 = c^2$. Memorizing common **Pythagorean triples** (and their scaled multiples) lets you spot missing sides in seconds, while **SOH-CAH-TOA** connects acute angles to side ratios.
+In any right triangle, the **Pythagorean Theorem** connects the two legs and the hypotenuse: $a^2 + b^2 = c^2$. Memorizing common **Pythagorean triples** (and their scaled multiples) lets you spot missing sides in seconds.
 
 ## Key Formulas
 
@@ -17,11 +17,6 @@ In a triangle with sides $a \le b \le c$:
 - $(8, 15, 17)$
 - $(7, 24, 25)$
 - $(9, 40, 41)$
-
-### 3. Basic Right-Triangle Trigonometry (SOH-CAH-TOA)
-For an acute angle $\theta$ in a right triangle:
-$$\sin\theta = \frac{\text{Opposite}}{\text{Hypotenuse}}, \qquad \cos\theta = \frac{\text{Adjacent}}{\text{Hypotenuse}}, \qquad \tan\theta = \frac{\text{Opposite}}{\text{Adjacent}}$$
-And $\sin^2\theta + \cos^2\theta = 1$.
 
 ---
 
@@ -43,16 +38,6 @@ $$5 \cdot 12 = \mathbf{60}$$
 Apply the Pythagorean Theorem twice (or use $d = \sqrt{l^2 + w^2 + h^2}$):
 - Base diagonal: $\sqrt{3^2 + 4^2} = 5$ (a $3\text{-}4\text{-}5$ triangle).
 - Space diagonal: $\sqrt{5^2 + 12^2} = \mathbf{13}$ (a $5\text{-}12\text{-}13$ triangle!).
-
----
-
-### Example 3: Basic Trigonometry
-> *In right triangle $ABC$ with $\angle C = 90^\circ$, $\sin A = \frac{8}{17}$ and $AB = 34$. What is the length of leg $AC$?*
-
-Since $\sin A = \frac{\text{Opposite}}{\text{Hypotenuse}} = \frac{BC}{AB} = \frac{8}{17}$ and $AB = 34$:
-$$BC = 34 \cdot \frac{8}{17} = 16$$
-Now $(16, AC, 34)$ is $2 \times (8, 15, 17)$, so:
-$$AC = 2 \times 15 = \mathbf{30}$$
 
 ---
 
