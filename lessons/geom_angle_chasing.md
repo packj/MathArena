@@ -64,3 +64,7 @@ The larger angle measures $\mathbf{99^\circ}$.
 - **Don't assume lines are parallel** just because they look parallel in a diagram—only use parallel-line angle rules when parallelism is given or proven.
 - **Label every known angle with variables or numbers** directly on your sketch as you go, and look for triangles whose angles are now almost all known.
 - **Equal vs. supplementary:** When parallel lines are cut by a transversal, every angle in the diagram is either $\theta$ or $180^\circ - \theta$. If two angles are clearly one acute and one obtuse, they sum to $180^\circ$.
+
+---
+
+**Parent Topic:** [Angles & Polygons](/math_tree/lesson/geom_angles_polygons)

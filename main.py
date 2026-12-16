@@ -33,7 +33,7 @@ from ratings import (
     select_next_problem_by_target,
     update_rating_and_hardness,
 )
-from math_tree import build_math_tree_data, fetch_problems_for_topic, fetch_problems_for_topic_customized, load_topic_lesson
+from math_tree import build_foundational_tree, build_math_tree_data, fetch_problems_for_topic, fetch_problems_for_topic_customized, load_topic_lesson
 import weekly_manager
 
 app = Flask(__name__)
@@ -1905,18 +1905,35 @@ def api_math_tree(username=None):
     return jsonify(tree_data)
 
 
+@app.route('/math_tree/fundamentals')
+@login_required
+def view_foundational_math():
+    """Display the pruned Foundational Mathcounts Material outline."""
+    return render_template(
+        'foundational_math.html',
+        topics=build_foundational_tree(),
+        username=session.get('username'),
+    )
+
+
+@app.route('/api/math_tree/lesson/<topic_id>')
+@login_required
+def api_topic_lesson(topic_id):
+    """Return rendered HTML lesson JSON for a Math Tree topic."""
+    lesson = load_topic_lesson(topic_id)
+    if not lesson:
+        return jsonify({'error': 'Lesson not found'}), 404
+    return jsonify(lesson)
+
+
 @app.route('/math_tree/lesson/<topic_id>')
 @login_required
 def view_topic_lesson(topic_id):
-    """Display a generated markdown lesson for a Math Tree topic."""
+    """Redirect directly into the unified Math Tree + Lesson view at `topic_id`."""
     lesson = load_topic_lesson(topic_id)
     if not lesson:
         abort(404)
-    return render_template(
-        'topic_lesson.html',
-        lesson=lesson,
-        username=session.get('username'),
-    )
+    return redirect(url_for('view_math_tree', topic=topic_id))
 
 
 @app.route('/math_tree/practice/<topic_id>')

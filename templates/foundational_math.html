@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foundational Mathcounts Material</title>
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #e2e8f0;
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+        .banner {
+            display: flex;
+            width: 100%;
+            height: 50px;
+            background-color: #1e293b;
+            border-bottom: 1px solid #334155;
+            color: white;
+            align-items: center;
+        }
+        .banner-section {
+            flex: 1;
+            text-align: center;
+            cursor: pointer;
+            line-height: 50px;
+            font-weight: bold;
+        }
+        .banner-section:hover {
+            background-color: #334155;
+        }
+        .wrap {
+            max-width: 900px;
+            margin: 24px auto 48px auto;
+            padding: 0 20px;
+        }
+        .topbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .btn-nav {
+            background: #334155;
+            color: #f8fafc;
+            border: 1px solid #475569;
+            padding: 9px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-nav:hover {
+            background: #475569;
+        }
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 28px 32px;
+            line-height: 1.6;
+        }
+        .card h1 {
+            margin-top: 0;
+            color: #f8fafc;
+            font-size: 26px;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 12px;
+        }
+        .intro {
+            color: #cbd5e1;
+            margin-bottom: 22px;
+        }
+        .outline-list {
+            list-style: none;
+            padding-left: 0;
+            margin: 0;
+        }
+        .outline-list ul {
+            list-style: disc;
+            padding-left: 24px;
+            margin: 6px 0 10px 0;
+        }
+        .outline-l1 {
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #334155;
+        }
+        .outline-l1:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        .outline-l1 > a {
+            font-size: 19px;
+            font-weight: bold;
+            color: #93c5fd;
+        }
+        .outline-list a {
+            color: #60a5fa;
+            text-decoration: none;
+        }
+        .outline-list a:hover {
+            text-decoration: underline;
+            color: #93c5fd;
+        }
+        .star-badge {
+            color: #fbbf24;
+            font-weight: bold;
+        }
+        .node-desc {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="banner">
+        <div class="banner-section" onclick="window.location.href='/main_landing'">Home</div>
+        <div class="banner-section" onclick="window.location.href='/leaderboard'">Leaderboard</div>
+        <div class="banner-section" onclick="window.location.href='/profile/{{ username }}'">Profile</div>
+        <div class="banner-section" onclick="window.location.href='/logout'">Logout</div>
+    </div>
+
+    <div class="wrap">
+        <div class="topbar">
+            <a href="{{ url_for('view_math_tree') }}" class="btn-nav">&larr; Back to Math Tree</a>
+        </div>
+
+        <div class="card">
+            <h1>Foundational Mathcounts Material</h1>
+            <p class="intro">
+                This pruned outline highlights the <strong>27 core topics</strong> (<span class="star-badge">*</span>) that appear most frequently on questions 1&ndash;20 of Chapter Sprint rounds (2010&ndash;present), covering roughly 74% of those problems. Click any topic or category below to read its lesson.
+            </p>
+
+            {% macro render_branch(nodes, is_top=False) %}
+            <ul class="{{ 'outline-list' if is_top else '' }}">
+                {% for node in nodes %}
+                <li class="{{ 'outline-l1' if is_top else '' }}">
+                    {% if node.has_lesson %}
+                        <a href="/math_tree/lesson/{{ node.id }}">{{ node.name }}</a>{% if node.is_foundational %} <span class="star-badge" title="Core Chapter Sprint (Q1–20) topic">*</span>{% endif %}
+                    {% else %}
+                        <strong>{{ node.name }}</strong>{% if node.is_foundational %} <span class="star-badge">*</span>{% endif %}
+                    {% endif %}
+                    {% if node.description %}
+                        <span class="node-desc">&mdash; {{ node.description }}</span>
+                    {% endif %}
+                    {% if node.children %}
+                        {{ render_branch(node.children, False) }}
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% endmacro %}
+
+            {{ render_branch(topics, True) }}
+        </div>
+    </div>
+</body>
+</html>

@@ -61,3 +61,7 @@ Since $9 > 8$, $\mathbf{3^{200}}$ is larger.
 - **Don't add bases or multiply exponents when multiplying same bases:** $2^3 \cdot 2^4 = 2^7$, **not** $4^7$ and **not** $2^{12}$.
 - **Watch parentheses with negatives:** $(-3)^2 = 9$, whereas $-3^2 = -(3^2) = -9$.
 - **Adding powers? Factor, don't combine:** $2^{10} + 2^{10} = 2 \cdot 2^{10} = 2^{11}$, not $2^{20}$!
+
+---
+
+**Parent Topic:** [Polynomials, Exponents & Radicals](/math_tree/lesson/alg_poly_exp_rad)

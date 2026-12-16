@@ -61,3 +61,7 @@ Since $19.8 \times 30.2$ is slightly under $600$ (specifically $597.96$) and $4.
 - **Division does NOT come after multiplication:** In $24 \div 2 \cdot 3$, do $24 \div 2 = 12$ first, then $12 \cdot 3 = 36$ (never $24 \div 6 = 4$).
 - **Negative signs and exponents:** $-4^2 = -(4^2) = -16$, whereas $(-4)^2 = +16$.
 - **Re-normalize scientific notation:** After multiplying, if your coefficient is $\ge 10$ or $< 1$ (like $30 \times 10^2$ or $0.4 \times 10^5$), shift the decimal point and adjust the exponent of $10$.
+
+---
+
+**Parent Topic:** [Fractions, Decimals & Number Sense](/math_tree/lesson/arith_fractions_decimals)

@@ -14,8 +14,8 @@ MIN_PROBLEM_HARDNESS = 1.0
 ELO_SCALE = 50.0
 
 # User K-factor decay: K_u = K_min + (K_max - K_min) * exp(-n_u / tau)
-K_USER_MAX = 24.0
-K_USER_MIN = 8.0
+K_USER_MAX = 12.0
+K_USER_MIN = 4.0
 K_USER_TAU = 20.0
 
 # Problem hardness update & weak-spring regularization

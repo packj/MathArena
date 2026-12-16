@@ -58,3 +58,7 @@ $$A_{\text{segment}} = \mathbf{9\pi - 18}$$
 - **Radius vs. Diameter:** Always check whether a problem gives $r$ or $d$ before using $\pi r^2$—a common trap is plugging the diameter directly into $\pi r^2$!
 - **Perimeter of a sector includes two radii:** The *arc length* is just the curved edge, whereas the *perimeter of a sector* is $\text{arc length} + 2r$.
 - **Keep $\pi$ exact unless told otherwise:** Leave answers in terms of $\pi$ (like $9\pi - 18$) rather than approximating $\pi \approx 3.14$.
+
+---
+
+**Parent Topic:** [Circles](/math_tree/lesson/geom_circles)

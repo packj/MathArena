@@ -55,3 +55,7 @@ $$SA_{\text{new}} = \mathbf{24}$$
 - **Sanity-check painted cubes:** The four counts $8 + 12(n-2) + 6(n-2)^2 + (n-2)^3$ must always sum to $n^3$.
 - **Unfold every possible pair of faces:** On a rectangular box with unequal dimensions $l, w, h$, check all three unfoldings: $\sqrt{(l+w)^2 + h^2}$, $\sqrt{(l+h)^2 + w^2}$, and $\sqrt{(w+h)^2 + l^2}$, and pick the smallest.
 - **View-from-6-sides trick:** For stacked unit cubes without overhangs or tunnels, you can compute surface area by counting the visible squares from the top, bottom, front, back, left, and right.
+
+---
+
+**Parent Topic:** [3D Geometry](/math_tree/lesson/geom_3d)

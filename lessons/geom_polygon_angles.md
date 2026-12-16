@@ -58,3 +58,7 @@ $$\angle ACE = \frac{1}{2}(180^\circ) = \mathbf{90^\circ}$$
 - **Always use exterior angles for regular polygons:** Finding $n$ from $360^\circ / \text{ext}$ is much faster and less error-prone than solving $\frac{(n-2)180}{n} = \theta$.
 - **Subtract $3$ in the diagonal formula, not $2$:** A vertex cannot form a diagonal with itself or its two adjacent neighbors, leaving $n - 3$ choices.
 - **Inscribed circle trick:** Whenever you see an angle formed by diagonals of a regular $n$-gon, count the sides in the intercepted arc and multiply by $\frac{180^\circ}{n}$.
+
+---
+
+**Parent Topic:** [Angles & Polygons](/math_tree/lesson/geom_angles_polygons)

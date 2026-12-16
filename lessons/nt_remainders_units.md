@@ -72,3 +72,7 @@ $$(-1) \times 2 \times 3 = -6 \equiv 100 - 6 = \mathbf{94} \pmod{100}$$
 - **Remainder $0$ means the *last* term in the cycle:** For $7^{20}$, $20 \div 4$ has remainder $0$, so the units digit is the $4^{\text{th}}$ term ($1$), not the $0^{\text{th}}$ term.
 - **Use $-1$ whenever a number is $1$ below the modulus:** Turning $9 \bmod 10$ into $-1$ or $4 \bmod 5$ into $-1$ makes even/odd exponents instant!
 - **Negative remainders must be converted back:** A final remainder when dividing by $m$ must be in $\{0, 1, \dots, m - 1\}$—if you get $-6 \pmod{100}$, add $100$ to get $94$.
+
+---
+
+**Parent Topic:** [Modular Arithmetic & Diophantine Equations](/math_tree/lesson/nt_mod_diophantine)

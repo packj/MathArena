@@ -64,3 +64,7 @@ $$x = 2^6 = \mathbf{64}$$
 - **Check domain restrictions for logs:** Every argument of $\log_b(\text{expr})$ must be strictly positive; always plug candidate solutions back into the original equation to reject extraneous roots.
 - **Horizontal shifts go "backward":** $f(x - 3)$ shifts *right* by $3$, whereas $f(x + 3)$ shifts *left* by $3$.
 - **Split floor/ceiling at half-integers:** For expressions like $\lfloor 2x \rfloor$, splitting the fractional part $f$ at $\frac{1}{2}$ keeps every piece constant on each interval.
+
+---
+
+**Parent Topic:** [Functions, Lines & Logs](/math_tree/lesson/alg_functions_logs)

@@ -63,3 +63,7 @@ $$k - 4 = 0 \implies k = \mathbf{4}$$
 - **Minus sign before a fraction:** In $-\frac{x - 4}{4}$, the minus sign applies to the *entire* numerator! Keep parentheses: $-3(x - 4) = -3x + 12$, not $-3x - 4$.
 - **Multiply *every* term:** When clearing denominators by multiplying by $12$, don't forget to multiply standalone integers or fractions on the other side too.
 - **Quick plug-in check:** Always substitute your answer back into the original equation to catch sign or arithmetic slips.
+
+---
+
+**Parent Topic:** [Linear Equations & Systems](/math_tree/lesson/alg_linear)

@@ -66,3 +66,7 @@ $$3^{100} \equiv \mathbf{3} \pmod{13}$$
 - **Reduce the exponent mod $p - 1$, NOT mod $p$:** When using Fermat's Little Theorem $\bmod\ p$, exponents reduce modulo $p - 1$ (provided $\gcd(a, p) = 1$).
 - **Don't divide congruences blindly:** You can only cancel $c$ from $ca \equiv cb \pmod m$ if $\gcd(c, m) = 1$; otherwise you must divide the modulus $m$ by $\gcd(c, m)$.
 - **Pairwise coprime check for CRT:** If moduli share a factor (e.g., $\bmod\ 4$ and $\bmod\ 6$), check that the congruences are consistent modulo $\gcd(4, 6) = 2$, and the combined modulus is $\operatorname{lcm}(4, 6) = 12$.
+
+---
+
+**Parent Topic:** [Modular Arithmetic & Diophantine Equations](/math_tree/lesson/nt_mod_diophantine)

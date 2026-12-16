@@ -61,3 +61,7 @@ $$50 - 10 = \mathbf{40}$$
 - **Always multiply first:** As soon as you read "the average of $n$ numbers is $M$," write down $\text{Sum} = nM$.
 - **Watch for "distinct" and "positive":** In max/min mean problems, check whether values can be $0$, negative, or repeated!
 - **Don't average two averages without group sizes:** If two groups have different sizes, you cannot just take $\frac{M_1 + M_2}{2}$—you must add their total sums and divide by the total count.
+
+---
+
+**Parent Topic:** [Averages & Central Tendency](/math_tree/lesson/stat_averages)

@@ -61,3 +61,7 @@ Check that every digit in the equation ($1, 2, 3, 4, 5, 6$) is strictly less tha
 - **Digit bound check:** In base $b$, every digit must be $< b$. If an equation gives $b = 5$ but a digit $6$ appears, that solution is invalid.
 - **Read remainders bottom-to-top:** When converting from base $10$ to base $b$, the *first* remainder is the units digit (rightmost) and the *last* remainder is the leading digit (leftmost).
 - **Use base $10$ as a bridge** when converting between two unfamiliar bases (e.g., base $7 \to$ base $10 \to$ base $5$), unless one base is a power of the other (like base $2$ and base $8$).
+
+---
+
+**Parent Topic:** [Digits, Place Value & Bases](/math_tree/lesson/nt_digits_bases)

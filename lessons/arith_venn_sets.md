@@ -61,3 +61,7 @@ $$\text{None} = 50 - 45 = \mathbf{5}$$
 - **"Both" vs. "only both":** In three-set problems, "$9$ have a dog and a cat" almost always includes the $3$ who have all three—so "dog and cat *only*" is $9 - 3 = 6$.
 - **Don't forget the "neither" group:** Always check whether every element in the total must belong to at least one circle, or if some elements lie outside all circles.
 - **Check your regions sum to the total:** After filling a Venn diagram from the inside out, add all regions (plus "neither") to verify they equal the given total.
+
+---
+
+**Parent Topic:** [Logic & Set Puzzles](/math_tree/lesson/arith_logic_sets)

@@ -62,3 +62,7 @@ Checking: $74 \times 6 = 444$. So $\underline{AB} = \mathbf{74}$.
 - **Every even-length palindrome is a multiple of $11$:** For $\underline{abba}$ or $\underline{abccba}$, the alternating sum of digits cancels to $0$.
 - **Distinct letters mean distinct digits:** Always verify at the end that no two different letters were assigned the same digit, and that no leading letter equals $0$.
 - **Look for $111 = 3 \times 37$:** Repeated-digit numbers like $\underline{BBB} = 111B$ almost always simplify by factoring out $3$ or $37$.
+
+---
+
+**Parent Topic:** [Digits, Place Value & Bases](/math_tree/lesson/nt_digits_bases)

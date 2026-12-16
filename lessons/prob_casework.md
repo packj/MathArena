@@ -62,3 +62,7 @@ $$40 + 5 = \mathbf{45}$$
 - **Check for overlap:** Before adding your cases, verify that no outcome can appear in two different cases (e.g., "at least 1 boy" and "at least 1 girl" overlap! Use "exactly $k$ boys" instead).
 - **Check boundary cases:** Don't forget extreme cases like $0$ of one type (Case 2 in Example 3) or equilateral triangles (Case $c = 4$ in Example 2).
 - **Spot patterns in small cases:** In Example 1, the counts $4, 3, 2, 1$ form an arithmetic progression—a great sanity check that you didn't miss a pair.
+
+---
+
+**Parent Topic:** [Advanced Counting](/math_tree/lesson/prob_advanced_counting)

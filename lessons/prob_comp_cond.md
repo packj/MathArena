@@ -58,3 +58,7 @@ $$P(\text{Box B} \mid \text{Red}) = \frac{P(\text{Box B and Red})}{P(\text{Red})
 - **Spot "at least one":** Whenever you see "at least one," immediately test whether $1 - P(\text{none})$ is faster than adding multiple cases.
 - **$P(A \mid B) \ne P(B \mid A)$:** Knowing the ball is red makes Box B more likely ($2/3$), whereas knowing it came from Box B gives red with probability $4/5$. Keep the "given" condition in the denominator!
 - **Equally likely shortcuts:** For finite equally likely spaces (like dice or cards), listing the reduced sample space $B$ is often faster and less error-prone than computing $P(A \cap B)$ and $P(B)$ separately.
+
+---
+
+**Parent Topic:** [Discrete Probability](/math_tree/lesson/prob_discrete)

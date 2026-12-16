@@ -63,3 +63,7 @@ $$A_{\text{segment}} = \mathbf{9\pi - 18}$$
 - **Combine partial circles first:** Two semicircles of the same radius make $1$ circle; four $90^\circ$ sectors make $1$ circle; six $60^\circ$ sectors make $1$ circle.
 - **Check for overlaps:** Before adding areas of cutouts, verify they don't overlap—if they do, use Inclusion-Exclusion.
 - **Keep $\pi$ exact:** Unless a problem asks for a decimal approximation, leave final answers in exact form like $36 - 9\pi$.
+
+---
+
+**Parent Topic:** [Area, Perimeter & Dissection](/math_tree/lesson/geom_area_perimeter)

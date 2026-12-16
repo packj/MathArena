@@ -62,3 +62,7 @@ $$r_2 = \frac{60}{1} = \mathbf{60\text{ mph}}$$
 - **Never average speeds blindly:** For a round trip at $r_1 \ne r_2$, the average speed is always **strictly less** than $\frac{r_1 + r_2}{2}$ because you spend more time going at the slower speed.
 - **Pick a smart distance:** If a problem gives fractions of a trip (e.g., "first third at $30\text{ mph}$, rest at $60\text{ mph}$") without a total distance, set the total distance to a multiple of all speeds and denominators.
 - **Check units:** Make sure minutes are converted to hours (divide by $60$) before combining with speeds in $\text{mph}$ or $\text{km/h}$.
+
+---
+
+**Parent Topic:** [Rates, Distance & Work](/math_tree/lesson/arith_rates_work)

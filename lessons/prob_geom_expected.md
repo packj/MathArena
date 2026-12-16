@@ -62,3 +62,7 @@ $$\frac{3}{2}p = 1 \implies p = \mathbf{\frac{2}{3}}$$
 - **Draw the region:** For two continuous variables on $[0, a]$ and $[0, b]$, always sketch the rectangle and shade the boundary line (like $x + y = \frac{1}{2}$) before computing the area.
 - **Gross payout vs. net profit:** Always check whether a problem asks for expected *winnings* (payout) or expected *net profit* (payout minus cost to play).
 - **Use states instead of infinite series:** In Example 3, setting up $p = \frac{1}{2} + \frac{1}{2}(1 - p)$ avoids summing $\frac{1}{2} + \frac{1}{8} + \frac{1}{32} + \dots$ and generalizes easily to biased coins or dice.
+
+---
+
+**Parent Topic:** [Probability](/math_tree/lesson/prob_probability)

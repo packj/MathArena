@@ -4,11 +4,15 @@ import unittest
 import sqlalchemy
 
 from math_tree import (
+    FOUNDATIONAL_TOPIC_IDS,
+    build_foundational_tree,
     build_math_tree_data,
+    compute_recency_weighted_stats,
     compute_topic_effective_rating,
     compute_user_adaptive_colors,
     fetch_problems_for_topic,
     fetch_problems_for_topic_customized,
+    render_lesson_markdown,
     slider_to_hardness_offset,
 )
 
@@ -107,13 +111,15 @@ class TestMathTree(unittest.TestCase):
             self.assertEqual(tree["total_attempts"], 2)
             geom = next(t for t in tree["topics"] if t["id"] == "geometry")
             self.assertEqual(geom["attempts"], 2)
-            self.assertEqual(geom["accuracy"], 0.5)
-            # Weighted score: (100*1.0 + 20*0.0) / 120 = 0.8333
-            self.assertAlmostEqual(geom["weighted_score"], 0.8333, places=4)
+            # Recency-weighted (decay=0.93):
+            # accuracy = 0.93 / (0.93 + 1.0) = 0.4819
+            # weighted_score = (0.93*100*1.0 + 1.0*20*0.0) / (0.93*100 + 20) = 93 / 113 = 0.8230
+            self.assertAlmostEqual(geom["accuracy"], 0.4819, places=4)
+            self.assertAlmostEqual(geom["weighted_score"], 0.8230, places=4)
 
             circles = next(c for c in geom["children"] if c["id"] == "geom_circles")
             self.assertEqual(circles["attempts"], 2)
-            self.assertAlmostEqual(circles["weighted_score"], 0.8333, places=4)
+            self.assertAlmostEqual(circles["weighted_score"], 0.8230, places=4)
 
             arcs = next(c for c in circles["children"] if c["id"] == "geom_circ_arcs_sectors")
             self.assertEqual(arcs["attempts"], 2)
@@ -225,6 +231,48 @@ class TestMathTree(unittest.TestCase):
             )
             self.assertFalse(res_default["too_hard"])
             self.assertEqual(res_default["problem_ids"][0], 2)
+
+    def test_recency_weighted_stats_window_and_decay(self):
+        # 25 old wrong attempts (ignored beyond 30-attempt window) + 30 recent right attempts
+        items = [(0.0, 50.0)] * 25 + [(1.0, 80.0)] * 30
+        acc, w_score, avg_h = compute_recency_weighted_stats(items)
+        self.assertEqual(acc, 1.0)
+        self.assertEqual(w_score, 1.0)
+        self.assertEqual(avg_h, 80.0)
+
+        # Within 30 attempts, newer attempts carry more weight (decay=0.93)
+        mixed = [(0.0, 50.0), (1.0, 50.0)]
+        acc_m, w_m, avg_m = compute_recency_weighted_stats(mixed)
+        self.assertAlmostEqual(acc_m, 1.0 / 1.93, places=4)
+        self.assertAlmostEqual(w_m, 1.0 / 1.93, places=4)
+        self.assertEqual(avg_m, 50.0)
+
+    def test_render_lesson_markdown_links(self):
+        html_out = render_lesson_markdown(
+            "- [Circles](/math_tree/lesson/geom_circles) and [Bad](javascript:alert(1))"
+        )
+        self.assertIn('<a href="/math_tree/lesson/geom_circles">Circles</a>', html_out)
+        self.assertNotIn('href="javascript:', html_out)
+
+    def test_build_foundational_tree_pruning(self):
+        pruned = build_foundational_tree()
+        found_ids = set()
+        non_found_leaves = set()
+
+        def _walk(nodes):
+            for n in nodes:
+                if not n["children"]:
+                    if n["is_foundational"]:
+                        found_ids.add(n["id"])
+                    else:
+                        non_found_leaves.add(n["id"])
+                else:
+                    _walk(n["children"])
+
+        _walk(pruned)
+        self.assertEqual(found_ids, set(FOUNDATIONAL_TOPIC_IDS))
+        self.assertEqual(len(found_ids), 27)
+        self.assertEqual(non_found_leaves, set())
 
 
 if __name__ == "__main__":

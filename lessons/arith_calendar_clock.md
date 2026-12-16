@@ -65,3 +65,7 @@ Since the remainder is $9$, the frog lands on marker $\mathbf{9}$.
 - **Check whether Feb 29 is crossed:** A leap year only adds an extra day if your date range actually passes through February 29.
 - **Don't freeze the hour hand:** At $4:20$, the hour hand is *not* pointing straight at $4$; it has moved $20 \times 0.5^\circ = 10^\circ$ past $4$.
 - **Zero remainder on $1$-indexed cycles:** In $1$-to-$12$ or $1$-to-$7$ cycles, remainder $0$ means position $12$ or $7$, not $0$.
+
+---
+
+**Parent Topic:** [Patterns, Sequences & Calendar/Clock](/math_tree/lesson/arith_patterns_calendar)

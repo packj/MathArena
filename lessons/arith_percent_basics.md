@@ -53,3 +53,7 @@ Comparing $\$96$ to $\$100$, the final price is $\mathbf{4\%\text{ less}}$ than 
 - **Identify the base after "of" or "than":** "What percent less than $A$" puts $A$ in the denominator, not $B$.
 - **Percents don't cancel when reversed:** $+20\%$ followed by $-20\%$ is *not* $0\%$ change, because the $20\%$ decrease applies to a larger number ($120$).
 - **Use $100$ as a test value:** When no starting number is given, setting the initial value to $100$ makes every percent step instant mental math.
+
+---
+
+**Parent Topic:** [Percents & Financial Math](/math_tree/lesson/arith_percents)

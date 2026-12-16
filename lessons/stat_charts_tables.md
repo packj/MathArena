@@ -67,3 +67,7 @@ $$\frac{12}{30} = \frac{2}{5} = \mathbf{40\%}$$
 - **Check the key and axis units:** A stem-and-leaf key could mean $42$ or $4.2$, and a bar chart's $y$-axis might be in *thousands* or *percents* rather than raw counts.
 - **Repeated leaves count separately:** In Example 2, `3, 3` on stem `5` means **two** scores of $53$, not one.
 - **Line graph slopes:** When a line graph asks for the "greatest rate of increase," look for the **steepest** upward segment, not necessarily the highest point on the graph.
+
+---
+
+**Parent Topic:** [Data, Spread & Sampling](/math_tree/lesson/stat_data_spread)

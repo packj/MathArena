@@ -59,3 +59,7 @@ $$k = 3 \cdot 3 = \mathbf{9}$$
 - **Look before you grind:** Before eliminating $x$ or $y$, check if adding or subtracting the equations gives $x + y$ or $x - y$ directly.
 - **Distribute negatives when subtracting:** If you subtract $(2x - 3y = 5)$ from $(2x + y = 9)$, write $(2x + y) - (2x - 3y) = 4y$, not $-2y$.
 - **Word problem check:** In 2-variable word problems (like tickets or mixtures), make sure your final answer matches what was asked (e.g., number of adult tickets, not child tickets).
+
+---
+
+**Parent Topic:** [Systems of Linear Equations](/math_tree/lesson/alg_linear_systems)

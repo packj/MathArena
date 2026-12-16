@@ -65,3 +65,7 @@ The tens digit is $3 + 3 = 6$, so the original number is $\mathbf{63}$.
 - **Define your variable to match the question:** If the problem asks for dimes, let $d$ be the number of dimes so you don't accidentally report nickels.
 - **Consecutive odd integers step by $2$:** Never write $n, n+1, n+3$; both consecutive even and consecutive odd integers are $n, n+2, n+4$.
 - **Don't write $tu$ for a two-digit number:** In algebra, $tu$ means $t \times u$; always write $10t + u$.
+
+---
+
+**Parent Topic:** [Linear Word Problems](/math_tree/lesson/alg_linear_word)

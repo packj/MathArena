@@ -67,3 +67,7 @@ Counting all $6$ branches gives $\mathbf{6}$ possible sequences.
 - **"And" vs. "Or":** Multiply choices for sequential steps ("choose A **and** then B"), and add counts for mutually exclusive cases ("either case 1 **or** case 2").
 - **Force a canonical order:** In organized lists, always enforce $a \le b \le c$ (or list largest coin first) so you never count the same combination twice.
 - **Check stopping conditions:** In tournament or path problems, don't keep branching after the goal has already been reached.
+
+---
+
+**Parent Topic:** [Counting Principles](/math_tree/lesson/prob_counting_principles)

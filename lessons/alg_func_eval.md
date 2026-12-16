@@ -61,3 +61,7 @@ $$5 \diamond 4 = 5^2 - 5(4) + 4 = 25 - 20 + 4 = \mathbf{9}$$
 - **$f^{-1}(x)$ is not $\frac{1}{f(x)}$:** The $-1$ superscript denotes the *inverse function*, never the reciprocal.
 - **Evaluate inside-out:** Always compute the innermost parentheses first in $f(g(3))$ or $(3 \diamond 2) \diamond 4$.
 - **Use $f(a) = b$ for single-value inverse questions:** If you only need $f^{-1}(7)$, solving $f(a) = 7$ is faster and less error-prone than finding the full formula for $f^{-1}(x)$.
+
+---
+
+**Parent Topic:** [Functions, Lines & Logs](/math_tree/lesson/alg_functions_logs)

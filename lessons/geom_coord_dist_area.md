@@ -64,3 +64,7 @@ strictly interior lattice points—namely $(4, 4)$, $(7, 6)$, and $(10, 8)$.
 - **Order matters in Shoelace:** Always list polygon vertices consecutively around the perimeter (clockwise or counterclockwise); scrambling the order gives the wrong area.
 - **Don't forget the $\frac{1}{2}$:** In the Shoelace formula, students often compute $|S_1 - S_2|$ and forget to divide by $2$.
 - **Use a bounding box as a backup:** If a coordinate polygon has only $3$ or $4$ vertices, enclosing it in an axis-aligned rectangle and subtracting right triangles is a great way to double-check your Shoelace answer.
+
+---
+
+**Parent Topic:** [Coordinate Geometry & Transformations](/math_tree/lesson/geom_coord_transform)

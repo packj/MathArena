@@ -67,3 +67,7 @@ Check $x = 20, y = 5$: $20 + 5 = 25$ items and $7(20) + 2(5) = 150 \le 150$. Thu
 - **Strict vs. inclusive bounds:** Always check whether $<$ or $\le$ is used before counting integers; $n < 6$ means $n \le 5$ for integers, not $n \le 6$.
 - **Don't lose track of the flip:** Whenever you divide by $-2$, reverse *every* inequality sign in a compound chain immediately.
 - **Round the right way in optimization:** If an inequality gives $x \le 14.8$ for an integer $x$, the maximum integer is $14$ (floor), not $15$.
+
+---
+
+**Parent Topic:** [Inequalities & Absolute Value](/math_tree/lesson/alg_inequalities_abs)

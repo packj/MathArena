@@ -71,3 +71,7 @@ $$650 \times 45 = \mathbf{29250}$$
 - **Don't forget $0$ in the middle:** A $4$-digit number can't *start* with $0$, but $0$ is completely valid in the hundreds, tens, and units places.
 - **Always split when $0$ is shared:** If digits can't repeat and the units digit might be $0$, you must separate "units digit $= 0$" from "units digit $\ne 0$"—otherwise the number of choices for the leading digit isn't constant.
 - **Check "at most" vs. "exactly":** "3-digit integer" means $100$ to $999$, whereas "3-digit code" usually allows a leading $0$ (like `042`). Read the wording carefully!
+
+---
+
+**Parent Topic:** [Counting Principles](/math_tree/lesson/prob_counting_principles)

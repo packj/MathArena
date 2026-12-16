@@ -73,3 +73,7 @@ $$(-3) + (-2) + 2 + 3 = \mathbf{0}$$
 - **Watch the minus sign in Vieta's:** The sum of the roots is $-\frac{b}{a}$, **not** $\frac{b}{a}$. Remember to divide by $a$ when $a \ne 1$.
 - **Move everything to one side first:** Always rewrite the equation in the standard form $ax^2 + bx + c = 0$ before reading $a, b, c$ for Vieta's Formulas or the discriminant.
 - **Check if roots are real:** When a problem asks for the sum or product of *real* roots, verify that $\Delta \ge 0$ so you don't accidentally include non-real complex roots.
+
+---
+
+**Parent Topic:** [Quadratics & Parabolas](/math_tree/lesson/alg_quadratics)

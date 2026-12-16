@@ -63,3 +63,7 @@ This gives $x = 2(1) = 2$ and $3^y = 2^2 - 1 = 3 \implies y = 1$. So $(x, y) = \
 - **Same-parity filter:** When solving $(a - b)(a + b) = N$, immediately discard any factor pair $(d_1, d_2)$ where one factor is even and the other is odd—they give half-integers for $a$ and $b$.
 - **Don't forget negative or zero solutions** if the problem asks for *integers* instead of *positive integers* (e.g., $b = 0$ is valid for non-negative integers).
 - **Adjacent powers of $2$:** $(2^k - 1)$ and $(2^k + 1)$ are consecutive odd numbers, so $\gcd(2^k - 1, 2^k + 1) = 1$.
+
+---
+
+**Parent Topic:** [Powers & Roots](/math_tree/lesson/nt_powers)

@@ -55,3 +55,7 @@ $$\frac{20\left(\frac{3}{4} - \frac{2}{5}\right)}{20\left(\frac{1}{2} + \frac{3}
 - **Never convert mixed numbers only halfway:** Always turn mixed numbers into improper fractions before multiplying or dividing (e.g., $2\frac{1}{2} \times 2\frac{1}{2} = \frac{5}{2} \times \frac{5}{2} = \frac{25}{4}$, not $4\frac{1}{4}$).
 - **Cancel before multiplying:** In $\frac{14}{15} \times \frac{25}{21}$, divide $14$ and $21$ by $7$, and $25$ and $15$ by $5$, to get $\frac{2}{3} \times \frac{5}{3} = \frac{10}{9}$ immediately.
 - **Fraction bars are grouping symbols:** Treat the numerator and denominator of a complex fraction as if wrapped in parentheses before dividing.
+
+---
+
+**Parent Topic:** [Fractions, Decimals & Number Sense](/math_tree/lesson/arith_fractions_decimals)

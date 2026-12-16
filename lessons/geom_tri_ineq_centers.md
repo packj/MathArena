@@ -63,3 +63,7 @@ $$AD + BE = 15 + 12 = \mathbf{27}$$
 - **Strict inequality:** A triangle with sides $3, 4, 7$ is *degenerate* (a flat line segment), not a valid triangle. Always use $<$ rather than $\le$.
 - **Which side gets which ratio?** In the Angle Bisector Theorem, match each segment of $BC$ to the *adjacent* side: $BD$ pairs with $AB$, and $DC$ pairs with $AC$.
 - **Right triangles and centers:** In a right triangle, the **circumcenter** is the midpoint of the hypotenuse ($R = \frac{c}{2}$) and the **orthocenter** is the right-angle vertex.
+
+---
+
+**Parent Topic:** [General Triangles](/math_tree/lesson/geom_tri_general)

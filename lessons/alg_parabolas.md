@@ -65,3 +65,7 @@ The $y$-intercept is $\mathbf{(0, 5)}$.
 - **Watch the sign of $h$:** In $y = 2(x - 3)^2 + 5$, the vertex is $(3, 5)$, not $(-3, 5)$; in $y = 2(x + 3)^2 + 5$, the vertex is $(-3, 5)$.
 - **Multiply by $a$ when completing the square:** When pulling $-9$ out of $2(x^2 - 6x + 9 - 9)$, remember to multiply by $2$ to get $-18$, not $-9$.
 - **Distinguish "where" from "what":** Check whether a problem asks for the $x$-value where the max/min occurs ($h$) or the max/min value itself ($k$).
+
+---
+
+**Parent Topic:** [Quadratics & Parabolas](/math_tree/lesson/alg_quadratics)

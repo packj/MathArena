@@ -60,3 +60,7 @@ $$\pi(6^2)h = 144\pi \implies 36h = 144 \implies h = \mathbf{4}$$
 - **Radius vs. diameter:** Always halve the diameter before computing $\pi r^2 h$.
 - **Open-top containers:** For an open box or open-top cylindrical cup, include only **one** base ($B + Ph$ or $\pi r^2 + 2\pi r h$) instead of two.
 - **Volume scaling:** Doubling the radius of a cylinder multiplies its volume by $2^2 = 4$, not $2$.
+
+---
+
+**Parent Topic:** [3D Geometry](/math_tree/lesson/geom_3d)

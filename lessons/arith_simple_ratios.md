@@ -57,3 +57,7 @@ Thus, there are $4k = 4(10) = \mathbf{40}$ girls in the club.
 - **Track what stays constant:** When boys join a club, the number of girls does *not* change—use that invariant to set up your equation.
 - **Part-to-part is not a fraction of the whole:** A $3 : 5$ ratio means $\frac{3}{8}$ and $\frac{5}{8}$ of the total, *not* $\frac{3}{5}$.
 - **Keep units consistent:** Before writing a ratio like $45\text{ minutes} : 2\text{ hours}$, convert both to the same unit ($45 : 120 = 3 : 8$).
+
+---
+
+**Parent Topic:** [Ratios, Proportions & Mixtures](/math_tree/lesson/arith_ratios_proportions)

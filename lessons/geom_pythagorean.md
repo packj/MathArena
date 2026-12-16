@@ -45,3 +45,7 @@ Apply the Pythagorean Theorem twice (or use $d = \sqrt{l^2 + w^2 + h^2}$):
 - **Identify which side is the hypotenuse:** A triangle with legs $5$ and $13$ does **not** have third side $12$—the hypotenuse is always the *longest* side, opposite $90^\circ$!
 - **Factor out the GCD first:** Before computing $36^2 + 48^2$, notice $36 = 12 \cdot 3$ and $48 = 12 \cdot 4$, so the hypotenuse is immediately $12 \cdot 5 = 60$.
 - **Difference of squares saves time:** When finding a leg $b = \sqrt{c^2 - a^2}$, use $c^2 - a^2 = (c - a)(c + a)$—for instance, $\sqrt{41^2 - 9^2} = \sqrt{32 \cdot 50} = \sqrt{1600} = 40$.
+
+---
+
+**Parent Topic:** [Right Triangles & Trigonometry](/math_tree/lesson/geom_tri_right_trig)

@@ -61,3 +61,7 @@ $$D_4 = 4!\left(1 - 1 + \frac{1}{2!} - \frac{1}{3!} + \frac{1}{4!}\right) = 24\l
 - **Circular + Block:** When $k$ items form a block around a circle of $n$ items, there are $n - k + 1$ blocks total, so $(n - k)!$ circular arrangements of the blocks, times $k!$ internal orders.
 - **Line vs. Circle gaps:** $m$ items in a **line** create $m + 1$ gaps; $m$ items in a **circle** create only $m$ gaps.
 - **Do NOT use "total minus all-together" for 3+ items:** Subtracting the cases where all $3$ girls are together still leaves cases where *two* girls are together. Use the **gap method** whenever **no two** of $k \ge 3$ items may be adjacent.
+
+---
+
+**Parent Topic:** [Arrangements & Selections](/math_tree/lesson/prob_arrangements_sel)

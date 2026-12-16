@@ -63,3 +63,7 @@ $$A = \sqrt{(3 \cdot 7) \cdot 2^3 \cdot 7 \cdot (2 \cdot 3)} = \sqrt{2^4 \cdot 3
 - **Square the scale factor:** A common trap is using $k$ instead of $k^2$ for areas. Remember: length $\to k$, area $\to k^2$, volume $\to k^3$.
 - **Don't multiply out inside Heron's radical:** Prime-factor each term $(s, s-a, s-b, s-c)$ and pull out pairs.
 - **Check the part vs. whole:** In $\triangle ADE \sim \triangle ABC$, the side ratio is $\frac{AD}{AB}$, not $\frac{AD}{DB}$.
+
+---
+
+**Parent Topic:** [Area, Perimeter & Dissection](/math_tree/lesson/geom_area_perimeter)

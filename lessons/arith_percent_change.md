@@ -55,3 +55,7 @@ The factor $1.17$ corresponds to a **$\mathbf{17\%}$ increase**.
 - **Pick $100$ when no starting value is given:** Setting the initial amount to $100$ turns multipliers directly into percents.
 - **Keep the base straight:** "A is $25\%$ more than B" means $A = 1.25B$, so $B = \frac{4}{5}A = 0.80A$—meaning B is **$20\%$ less** than A, not $25\%$ less!
 - **Order doesn't matter for successive changes:** Since multiplication is commutative, $+30\%$ then $-10\%$ gives the exact same result as $-10\%$ then $+30\%$.
+
+---
+
+**Parent Topic:** [Percents & Financial Math](/math_tree/lesson/arith_percents)

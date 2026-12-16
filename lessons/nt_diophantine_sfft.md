@@ -66,3 +66,7 @@ Since $11$ is odd, after $11$ jumps the grasshopper **must** be at an odd intege
 - **Check both positive and negative factor pairs in SFFT:** Even when $x, y > 0$, expressions like $(x - 5)(y - 3) = 16$ can sometimes admit negative factor pairs if the shifts are large enough (e.g., $x - 5 = -2 \implies x = 3 > 0$!). Always check the lower bounds $x \ge 1, y \ge 1$.
 - **Step by $b/d$ and $a/d$:** Once you find one solution to $ax + by = c$, you don't need to guess any more—just add $b/d$ to $x$ and subtract $a/d$ from $y$.
 - **Parity first:** Before doing casework on a grid, game, or Diophantine equation, check whether the two sides can even have the same parity.
+
+---
+
+**Parent Topic:** [Modular Arithmetic & Diophantine Equations](/math_tree/lesson/nt_mod_diophantine)

@@ -64,3 +64,7 @@ $$8N = 2000 \implies N = \mathbf{250}$$
 - **Sort first:** Never compute a median or quartile without sorting the list from least to greatest.
 - **"Unique mode" is a strong constraint:** If the unique mode appears twice, *no other number* in the list can repeat! That immediately prevents ties like $(2, 2)$ or $(1, 1)$.
 - **Positive vs. non-negative:** Check whether $0$ is allowed in unknown-integer problems ("positive integers" means $\ge 1$; "non-negative integers" includes $0$).
+
+---
+
+**Parent Topic:** [Averages & Central Tendency](/math_tree/lesson/stat_averages)

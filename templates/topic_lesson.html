@@ -134,6 +134,15 @@
             margin: 12px 0;
             overflow-x: auto;
         }
+        .lesson-card a {
+            color: #60a5fa;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .lesson-card a:hover {
+            text-decoration: underline;
+            color: #93c5fd;
+        }
     </style>
 </head>
 <body>
@@ -146,7 +155,7 @@
 
     <div class="lesson-wrap">
         <div class="lesson-topbar">
-            <a href="{{ url_for('view_math_tree') }}" class="btn-nav">&larr; Back to Math Tree</a>
+            <a href="{{ url_for('view_math_tree', topic=lesson.id) }}" class="btn-nav">&larr; Back to Math Tree</a>
             <a href="/math_tree/practice/{{ lesson.id }}" class="btn-nav btn-primary">🎯 Practice This Topic &rarr;</a>
         </div>
 

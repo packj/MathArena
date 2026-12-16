@@ -65,3 +65,7 @@ The lines intersect at $\mathbf{(4, 3)}$.
 - **Subtract in the same order for slope:** Always pair $(y_2 - y_1)$ with $(x_2 - x_1)$—reversing only the top or only the bottom flips the sign of $m$.
 - **Don't forget the negative sign for perpendicular slopes:** Perpendicular to $\frac{3}{2}$ is $-\frac{2}{3}$, not $\frac{2}{3}$.
 - **Horizontal vs. vertical lines:** A horizontal line is $y = c$ (slope $0$); a vertical line is $x = c$ (undefined slope), and they are perpendicular to each other.
+
+---
+
+**Parent Topic:** [Functions, Lines & Logs](/math_tree/lesson/alg_functions_logs)

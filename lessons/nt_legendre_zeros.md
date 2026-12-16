@@ -62,3 +62,7 @@ To have a factor of $13$, we need $n \ge 13$. Does $13!$ already contain $2^3 \t
 - **Repeated division shortcut:** Instead of computing $5, 25, 125, 625$, just divide the previous integer quotient by $p$: $2002 \xrightarrow{\div 5} 400 \xrightarrow{\div 5} 80 \xrightarrow{\div 5} 16 \xrightarrow{\div 5} 3$.
 - **Don't forget repeated prime powers:** For $45^k = (3^2 \cdot 5)^k$, divide the exponent of $3$ by $2$ before taking the minimum.
 - **Check all prime factors** when finding the smallest $n$ such that $m \mid n!$: the largest prime factor isn't always the bottleneck if another prime appears to a high power (like $5^3$ in $1000$).
+
+---
+
+**Parent Topic:** [Primes & Prime Factorization](/math_tree/lesson/nt_primes)

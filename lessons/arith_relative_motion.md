@@ -57,3 +57,7 @@ $$b = \frac{12 + 6}{2} = \mathbf{9\text{ km/hr}}, \qquad c = \frac{12 - 6}{2} = 
 - **Read carefully who starts when:** In catch-up problems, check whether the question asks for the time since the *second* traveler left or since the *first* traveler left.
 - **Compute the head start first:** If one object leaves earlier, advance it to the moment the second object starts, then use $t = \frac{\text{gap}}{r_1 - r_2}$.
 - **Current cancels on the average of speeds, NOT times:** The still-water speed is the average of the upstream and downstream *speeds*, not the total distance divided by total time.
+
+---
+
+**Parent Topic:** [Rates, Distance & Work](/math_tree/lesson/arith_rates_work)

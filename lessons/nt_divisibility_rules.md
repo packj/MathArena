@@ -67,3 +67,7 @@ For $14 - D$ to be a multiple of $11$ (with $0 \le D \le 9$), we need $14 - D = 
 - **Only split into *coprime* factors:** Divisibility by $4$ and $6$ does **not** guarantee divisibility by $24$ (for example, $12$ is divisible by $4$ and $6$, not $24$). Use $3$ and $8$ instead!
 - **Start with last-digit rules:** When solving for multiple unknown digits (like $36 = 4 \times 9$ or $45 = 5 \times 9$), always apply the last-digit rule ($4, 5, 8$) first to pin down the units digit, then use the digit-sum rule ($3, 9$).
 - **Zero is divisible by everything (except $0$):** When checking the alternating sum for $11$, $0$ counts as a multiple of $11$!
+
+---
+
+**Parent Topic:** [Divisibility, Factors & Multiples](/math_tree/lesson/nt_div_factors)

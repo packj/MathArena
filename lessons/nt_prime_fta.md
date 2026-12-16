@@ -58,3 +58,7 @@ Checking $p = 3$ gives $(3, 5, 7)$, which are all prime. So $p = \mathbf{3}$ is 
 - **$1$ is NOT prime:** Never count $1$ as a prime number; $2$ is the smallest prime.
 - **Think mod $2$ and mod $3$ first:** Most prime-puzzle constraints collapse immediately when you check parity ($2$) and divisibility by $3$.
 - **Testing primality:** To check if $n$ is prime, you only need to test prime divisors up to $\sqrt{n}$.
+
+---
+
+**Parent Topic:** [Primes & Prime Factorization](/math_tree/lesson/nt_primes)

@@ -55,3 +55,7 @@ Factor $30 = 2 \cdot 3 \cdot 5$. Because $\gcd(x, y) = 1$, each of the $3$ disti
 - **Consecutive integers are always coprime:** $\gcd(n, n + 1) = 1$ for every integer $n$, because any common divisor must divide $(n + 1) - n = 1$.
 - **Don't apply $\gcd \cdot \text{lcm} = abc$ to $3$ numbers:** For three numbers, use prime factorizations ($\min$ and $\max$ exponents) instead.
 - **Ordered vs. unordered pairs:** In Example 3, there are $8$ *ordered* pairs $(a, b)$, which correspond to $4$ *unordered* sets $\{a, b\}$. Always check which one the problem asks for!
+
+---
+
+**Parent Topic:** [Factors & Multiples](/math_tree/lesson/nt_factors_multiples)

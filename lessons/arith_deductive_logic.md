@@ -70,3 +70,7 @@ Thus Green loses to Red and Blue, and beats Yellow, giving Green $\mathbf{1}$ wi
 - **Negate carefully:** If *"Both $B$ and $C$ are Knaves"* is false, it does *not* mean both are Knights—only that *at least one* is a Knight.
 - **Don't forget implicit constraints:** In a round-robin of $n$ teams, no team can have more than $n-1$ wins, and total wins always equal $\binom{n}{2}$.
 - **Verify every clue at the end:** Once you find an ordering or assignment, re-read every condition to be $100\%$ sure nothing was violated.
+
+---
+
+**Parent Topic:** [Logic & Set Puzzles](/math_tree/lesson/arith_logic_sets)

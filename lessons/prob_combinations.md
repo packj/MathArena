@@ -64,3 +64,7 @@ $$\binom{12}{10} = \binom{12}{2} = \frac{12 \times 11}{2} = \mathbf{66}$$
 - **Order matters vs. order doesn't matter:** Choosing a *president, VP, and secretary* is $8 \times 7 \times 6$ (permutations), whereas choosing a *$3$-person committee* is $\binom{8}{3} = 56$ (combinations).
 - **"At least" committees:** If a problem asks for "at least $1$ girl," it's often fastest to use complementary counting: $(\text{all } 4\text{-person teams}) - (\text{all-boy teams})$.
 - **Avoid double-counting when splitting into "rest":** If you pick $1$ captain first ($\binom{8}{1}$) and then $2$ teammates ($\binom{7}{2}$), you get $8 \times 21 = 168$, which counts every $3$-person team $3$ times (once for each choice of captain). If all roles are identical, just use $\binom{8}{3}$!
+
+---
+
+**Parent Topic:** [Arrangements & Selections](/math_tree/lesson/prob_arrangements_sel)

@@ -65,3 +65,7 @@ $$2 + 2 + 2 + 1 = \mathbf{7}$$
 - **Identical items, distinct boxes:** Stars-and-Bars applies **only** when the items are *identical* and the boxes are *distinct*. If the items are distinct, each item has $k$ choices ($k^n$).
 - **Check $\ge 0$ vs. $\ge 1$:** Read carefully whether variables are *non-negative* integers ($\binom{n+k-1}{k-1}$) or *positive* integers ($\binom{n-1}{k-1}$).
 - **For Pigeonhole "guarantee" questions, build the worst case:** Don't divide blindly—ask "what is the maximum number I can pick *without* succeeding?" and then add $1$.
+
+---
+
+**Parent Topic:** [Advanced Counting](/math_tree/lesson/prob_advanced_counting)

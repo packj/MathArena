@@ -52,3 +52,7 @@ $$6000\text{ yen} \times \frac{1\text{ euro}}{150\text{ yen}} \times \frac{1\tex
 - **Always square/cube for area/volume:** $1\text{ m} = 100\text{ cm}$ means $1\text{ m}^2 = 10{,}000\text{ cm}^2$ and $1\text{ m}^3 = 1{,}000{,}000\text{ cm}^3$—never multiply an area by $100$.
 - **Let the units guide you:** If your units don't cancel to leave the target unit (e.g., you get $\text{s/m}$ instead of $\text{m/s}$), flip that conversion factor.
 - **Sanity-check the size:** Converting to a *smaller* unit (like yards to inches) must give a *larger* number.
+
+---
+
+**Parent Topic:** [Ratios, Proportions & Mixtures](/math_tree/lesson/arith_ratios_proportions)

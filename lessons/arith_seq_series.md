@@ -69,3 +69,7 @@ Counting from $a_1 = 1$, the first term over $1000$ is $a_{12} = 1365$, so $k = 
 - **Off-by-one errors:** Always check the number of terms with $\frac{\text{last} - \text{first}}{d} + 1$.
 - **Middle term = average:** For an arithmetic sequence with an *odd* number of terms, $\text{Sum} = (\text{number of terms}) \times (\text{middle term})$.
 - **Odd vs. even sums:** $1 + 3 + \dots + (2n-1) = n^2$, and $2 + 4 + \dots + 2n = n(n+1)$.
+
+---
+
+**Parent Topic:** [Patterns, Sequences & Calendar/Clock](/math_tree/lesson/arith_patterns_calendar)

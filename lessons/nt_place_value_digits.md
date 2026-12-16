@@ -63,3 +63,7 @@ $$A + B = 5 + 8 = \mathbf{13}$$
 - **Leading digits can't be $0$:** For a $k$-digit number, the leftmost digit is always between $1$ and $9$, while other digits can be $0$.
 - **Watch for carries in digit addition:** When adding $\underline{4A7} + 326$, the units column $7 + 6 = 13$ sends a carry of $1$ into the tens column.
 - **Use divisibility by $9$ or $11$ early:** Whenever digits are permuted or reversed, their difference is automatically a multiple of $9$.
+
+---
+
+**Parent Topic:** [Digits, Place Value & Bases](/math_tree/lesson/nt_digits_bases)

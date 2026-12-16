@@ -66,3 +66,7 @@ $$x^2(x - 3) - 4(x - 3) = (x^2 - 4)(x - 3) = \mathbf{(x - 2)(x + 2)(x - 3)}$$
 - **Never distribute $(a + b)^2$ as $a^2 + b^2$:** Always include the middle term $2ab$.
 - **Cancel factors, not terms:** You can cancel $(x + 3)$ in $\frac{(x+3)(x-1)}{x+3}$, but you **cannot** cancel $x$ in $\frac{x + 3}{x + 5}$.
 - **Check for extraneous solutions:** After solving a rational equation by clearing denominators, plug your answers back into the original denominators to ensure none equal $0$.
+
+---
+
+**Parent Topic:** [Polynomials, Exponents & Radicals](/math_tree/lesson/alg_poly_exp_rad)

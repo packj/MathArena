@@ -72,3 +72,7 @@ $$\tau(120) = (3 + 1)(1 + 1)(1 + 1) = 4 \times 2 \times 2 = \mathbf{16}$$
 - **Don't forget the exponent $1$:** A prime with no written exponent (like $5$ in $2^3 \cdot 3^2 \cdot 5$) has $e = 1$, so it contributes a factor of $(1 + 1) = 2$, not $1$.
 - **Positive vs. all integer divisors:** Competition problems usually ask for *positive* divisors; if they ask for *all* integer divisors (including negatives), double your answer.
 - **Check multiple ways to factor $d$:** For $d = 12$, $2^2 \cdot 3 \cdot 5 = 60$ beats $2^3 \cdot 3^2 = 72$. Always test all partitions of $d$ into factors $> 1$.
+
+---
+
+**Parent Topic:** [Factors & Multiples](/math_tree/lesson/nt_factors_multiples)

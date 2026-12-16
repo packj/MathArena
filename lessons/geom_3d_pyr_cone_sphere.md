@@ -66,3 +66,7 @@ $$SA = 18\pi + 9\pi = \mathbf{27\pi}$$
 - **Height $h$ vs. slant height $l$:** Volume always uses the perpendicular height $h$; lateral surface area of a cone or regular pyramid always uses the slant height $l$.
 - **Don't forget $\frac{1}{3}$:** Pyramids and cones always have the $\frac{1}{3}$ factor compared to prisms and cylinders.
 - **Solid hemisphere base:** A hollow hemispherical bowl has $SA = 2\pi r^2$, whereas a *solid* hemisphere includes the flat disk and has $SA = 3\pi r^2$.
+
+---
+
+**Parent Topic:** [3D Geometry](/math_tree/lesson/geom_3d)

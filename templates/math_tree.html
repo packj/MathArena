@@ -3,6 +3,15 @@
 <head>
     <title>{{ target_user }}'s Math Tree — Math Arena</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='arena_setup.css') }}">
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            }
+        };
+    </script>
+    <script src="/static/mathjax/es5/tex-mml-chtml.js" defer></script>
     <style>
         body {
             background: #0f172a;
@@ -329,6 +338,76 @@
             line-height: 1.4;
             display: none;
         }
+        .lesson-card {
+            margin-top: 22px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 26px 32px;
+            line-height: 1.65;
+        }
+        .lesson-card h1 {
+            margin-top: 0;
+            color: #f8fafc;
+            font-size: 24px;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 12px;
+        }
+        .lesson-card h2 {
+            color: #93c5fd;
+            font-size: 19px;
+            margin-top: 24px;
+            margin-bottom: 10px;
+        }
+        .lesson-card h3 {
+            color: #cbd5e1;
+            font-size: 16px;
+            margin-top: 16px;
+            margin-bottom: 8px;
+        }
+        .lesson-card p {
+            margin: 10px 0;
+            color: #e2e8f0;
+        }
+        .lesson-card ul, .lesson-card ol {
+            margin: 8px 0 14px 0;
+            padding-left: 24px;
+        }
+        .lesson-card li {
+            margin: 6px 0;
+        }
+        .lesson-card blockquote {
+            margin: 12px 0;
+            padding: 10px 16px;
+            background: #0f172a;
+            border-left: 4px solid #3b82f6;
+            border-radius: 0 8px 8px 0;
+            color: #cbd5e1;
+        }
+        .lesson-card hr {
+            border: none;
+            border-top: 1px solid #334155;
+            margin: 22px 0;
+        }
+        .lesson-card code {
+            background: #0f172a;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 90%;
+        }
+        .lesson-card .math-block {
+            margin: 12px 0;
+            overflow-x: auto;
+        }
+        .lesson-card a {
+            color: #60a5fa;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .lesson-card a:hover {
+            text-decoration: underline;
+            color: #93c5fd;
+        }
     </style>
 </head>
 <body>
@@ -350,6 +429,7 @@
             </div>
             <div class="tree-nav-actions">
                 <button id="upBtn" class="btn-nav" onclick="goUp()" disabled>⬆ Up One Level</button>
+                <a href="{{ url_for('view_foundational_math') }}" class="btn-nav" style="background: #0f766e; border-color: #14b8a6;">* Focus on Fundamentals</a>
                 <a href="/profile/{{ target_user }}" class="btn-nav">← Back to Profile</a>
             </div>
         </div>
@@ -407,9 +487,14 @@
                         <span>0 solved (Black)</span>
                         <span>{{ tree_data.volume_cap }}+ attempts (Vivid)</span>
                     </div>
+                    <div style="margin-top: 10px; font-size: 12px; color: #cbd5e1;">
+                        <strong style="color: #fbbf24;">*</strong> Core Chapter Sprint (Q1&ndash;20) topic
+                    </div>
                 </div>
             </div>
         </div>
+
+        <article class="lesson-card" id="lessonContainer" style="display: none;"></article>
     </div>
 
     <script>
@@ -599,7 +684,7 @@
                 return;
             }
             selectedNodeId = node.id;
-            document.getElementById('detailName').textContent = node.name;
+            document.getElementById('detailName').textContent = node.is_foundational ? `* ${node.name}` : node.name;
             document.getElementById('detailDesc').textContent = node.description || '';
             document.getElementById('statAttempts').textContent = node.attempts;
             document.getElementById('statWeighted').textContent =
@@ -619,16 +704,7 @@
                 actions.appendChild(drillBtn);
             }
 
-            if (node.has_lesson) {
-                const lessonBtn = document.createElement('a');
-                lessonBtn.className = 'btn-nav btn-block';
-                lessonBtn.style.textAlign = 'center';
-                lessonBtn.style.background = '#0f766e';
-                lessonBtn.style.borderColor = '#14b8a6';
-                lessonBtn.href = `/math_tree/lesson/${encodeURIComponent(node.id)}`;
-                lessonBtn.textContent = '📖 Read Lesson';
-                actions.appendChild(lessonBtn);
-            }
+            loadLessonForNode(node);
 
             const trainGroup = document.createElement('div');
             trainGroup.className = 'train-group';
@@ -763,7 +839,8 @@
                 poly.setAttribute('stroke-linejoin', 'round');
                 g.appendChild(poly);
 
-                const lines = wrapLabel(node.name, node.level === 1 ? 15 : 14);
+                const displayLabel = node.is_foundational ? `* ${node.name}` : node.name;
+                const lines = wrapLabel(displayLabel, node.level === 1 ? 15 : 14);
                 const hasChildren = Boolean(node.children && node.children.length > 0);
                 const startY = cy - ((lines.length - 1) * 8) - (hasChildren ? 14 : 8);
                 lines.forEach((line, li) => {
@@ -839,7 +916,7 @@
             }
         }
 
-        function renderCurrentLevel() {
+        function renderCurrentLevel(initialSelectedId = null) {
             const nodes = navStack.length === 0
                 ? (TREE_DATA.topics || [])
                 : (navStack[navStack.length - 1].children || []);
@@ -865,7 +942,10 @@
                 : 'Click a topic to select it, then click Practice';
 
             if (nodes.length > 0) {
-                updateDetailPanel(nodes[0]);
+                const initialNode = initialSelectedId
+                    ? (nodes.find(n => n.id === initialSelectedId) || nodes[0])
+                    : nodes[0];
+                updateDetailPanel(initialNode);
                 renderNodes(nodes);
             } else {
                 svg.innerHTML = '';
@@ -917,8 +997,110 @@
             }
         });
 
-        // Initial render
-        renderCurrentLevel();
+        function findPathById(nodes, targetId) {
+            for (const n of nodes || []) {
+                if (n.id === targetId) return [n];
+                if (n.children && n.children.length > 0) {
+                    const sub = findPathById(n.children, targetId);
+                    if (sub) return [n, ...sub];
+                }
+            }
+            return null;
+        }
+
+        const lessonContainer = document.getElementById('lessonContainer');
+        const lessonCache = new Map();
+        let latestLessonReqId = 0;
+
+        function typesetLesson() {
+            if (!lessonContainer) return;
+            if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+                window.MathJax.typesetClear && window.MathJax.typesetClear([lessonContainer]);
+                window.MathJax.typesetPromise([lessonContainer]).catch(() => {});
+            } else if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
+                window.MathJax.startup.promise.then(() => {
+                    window.MathJax.typesetPromise && window.MathJax.typesetPromise([lessonContainer]).catch(() => {});
+                }).catch(() => {});
+            }
+        }
+
+        function renderLessonHtml(html) {
+            if (!lessonContainer) return;
+            lessonContainer.innerHTML = html;
+            lessonContainer.style.display = 'block';
+            typesetLesson();
+        }
+
+        function loadLessonForNode(node) {
+            if (!lessonContainer) return;
+            if (!node || !node.has_lesson) {
+                lessonContainer.style.display = 'none';
+                lessonContainer.innerHTML = '';
+                return;
+            }
+            const reqId = ++latestLessonReqId;
+            if (lessonCache.has(node.id)) {
+                renderLessonHtml(lessonCache.get(node.id));
+                return;
+            }
+            lessonContainer.style.display = 'block';
+            lessonContainer.innerHTML = '<p style="color: #94a3b8; margin: 0;">Loading lesson...</p>';
+            fetch(`/api/math_tree/lesson/${encodeURIComponent(node.id)}`)
+                .then(r => r.ok ? r.json() : null)
+                .then(data => {
+                    if (reqId !== latestLessonReqId) return;
+                    if (data && data.html) {
+                        lessonCache.set(node.id, data.html);
+                        renderLessonHtml(data.html);
+                    } else {
+                        lessonContainer.style.display = 'none';
+                    }
+                })
+                .catch(() => {
+                    if (reqId === latestLessonReqId) {
+                        lessonContainer.style.display = 'none';
+                    }
+                });
+        }
+
+        if (lessonContainer) {
+            lessonContainer.addEventListener('click', (e) => {
+                const link = e.target.closest('a');
+                if (!link) return;
+                const href = link.getAttribute('href') || '';
+                if (href.startsWith('/math_tree/lesson/')) {
+                    const targetId = decodeURIComponent(href.slice('/math_tree/lesson/'.length).split('?')[0]);
+                    const path = findPathById(TREE_DATA.topics, targetId);
+                    if (path && path.length > 0) {
+                        e.preventDefault();
+                        navStack = path.slice(0, -1);
+                        renderCurrentLevel(targetId);
+                        const url = new URL(window.location.href);
+                        url.searchParams.set('topic', targetId);
+                        window.history.replaceState({}, '', url);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                } else if (href === '/math_tree') {
+                    e.preventDefault();
+                    navStack = [];
+                    renderCurrentLevel();
+                    const url = new URL(window.location.href);
+                    url.searchParams.delete('topic');
+                    window.history.replaceState({}, '', url);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            });
+        }
+
+        // Initial render (restore last visited topic if ?topic=<id> is provided)
+        const initialTopicId = new URLSearchParams(window.location.search).get('topic');
+        const initialPath = initialTopicId ? findPathById(TREE_DATA.topics, initialTopicId) : null;
+        if (initialPath && initialPath.length > 0) {
+            navStack = initialPath.slice(0, -1);
+            renderCurrentLevel(initialPath[initialPath.length - 1].id);
+        } else {
+            renderCurrentLevel();
+        }
     </script>
 </body>
 </html>

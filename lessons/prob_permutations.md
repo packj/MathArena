@@ -55,3 +55,7 @@ $$\frac{8!}{5!\,3!} = \frac{8 \times 7 \times 6}{3 \times 2 \times 1} = \mathbf{
 - **Cancel before multiplying:** When computing $\frac{8!}{5!\,3!}$, cancel $5!$ first to get $\frac{8 \times 7 \times 6}{6} = 56$ instead of computing $40320 / (120 \times 6)$.
 - **Permutations vs. combinations:** Use $P(n, r)$ when roles or positions are **different** (gold/silver/bronze, president/VP); use $\binom{n}{r}$ when roles are **identical** (a 3-person committee).
 - **Check the sum of counts:** In $\frac{n!}{k_1!\,k_2!\cdots k_m!}$, make sure $k_1 + k_2 + \dots + k_m = n$ so no letter or item is left out.
+
+---
+
+**Parent Topic:** [Arrangements & Selections](/math_tree/lesson/prob_arrangements_sel)

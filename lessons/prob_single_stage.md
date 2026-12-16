@@ -64,3 +64,7 @@ $$P(\text{divisible by } 5) = \frac{18}{90} = \mathbf{\frac{1}{5}}$$
 - **Make outcomes equally likely:** For two dice, $(3, 6)$ and $(6, 3)$ are **two distinct** outcomes, while $(4, 4)$ is only **one**. Never treat unordered sums like $\{3,6\}$ and $\{4,4\}$ as equally likely!
 - **Match numerator and denominator:** If you use $\binom{n}{k}$ (unordered) in the denominator, you must also use unordered combinations in the numerator.
 - **Inclusive counting:** From $10$ to $99$ there are $99 - 10 + 1 = 90$ numbers, not $99 - 10 = 89$.
+
+---
+
+**Parent Topic:** [Discrete Probability](/math_tree/lesson/prob_discrete)

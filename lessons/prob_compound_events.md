@@ -58,3 +58,7 @@ $$P(\text{different colors}) = \frac{15}{56} + \frac{15}{56} = \frac{30}{56} = \
 - **With vs. without replacement:** Always check whether the drawn item goes back into the bag/deck. "Without replacement" shrinks the denominator by $1$ on each draw.
 - **Don't forget the $\binom{n}{k}$ factor:** The probability of `HHHTT` in that exact order is $(1/2)^5 = 1/32$, but there are $\binom{5}{3} = 10$ orders that give $3$ heads.
 - **Order matters when multiplying sequentially:** In Example 3, multiplying $\frac{3}{8} \times \frac{5}{7}$ only counts Green-first; you must double it (or add Yellow-first) to include both orders.
+
+---
+
+**Parent Topic:** [Discrete Probability](/math_tree/lesson/prob_discrete)

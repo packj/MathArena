@@ -62,3 +62,7 @@ $$t = \frac{3/5}{1/6} = \frac{3}{5} \times 6 = \frac{18}{5} = \mathbf{3.6\text{ 
 - **Sanity-check your answer:** Working together must take **less time** than the *fastest* individual worker alone.
 - **Identical workers:** If $n$ identical machines each take $T$ hours alone, together their rate is $n \cdot \frac{1}{T}$, so they take $\frac{T}{n}$ hours.
 - **Watch for "how many *more* hours" vs. "total hours":** In shift problems, re-read the question carefully to see whether it asks for the remaining time or the total elapsed time from the start.
+
+---
+
+**Parent Topic:** [Rates, Distance & Work](/math_tree/lesson/arith_rates_work)

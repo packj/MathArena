@@ -64,3 +64,7 @@ $$a + b + c = 2(21) - 34 = 42 - 34 = \mathbf{8}$$
 - **Don't solve for everything if you don't have to:** Always check whether adding, subtracting, or scaling the given equations gives the target expression in one step.
 - **Eliminate the *same* variable twice:** In a $3 \times 3$ system, eliminating $z$ from Eqs. 1 & 2 and $x$ from Eqs. 2 & 3 leaves you with three variables still in play—always eliminate the same variable in both pairs.
 - **Check your combination on all three variables:** In Example 3, verify that $2(2) - 3 = 1$, $2(3) - 5 = 1$, and $2(4) - 7 = 1$ all match before trusting the shortcut.
+
+---
+
+**Parent Topic:** [Systems of Linear Equations](/math_tree/lesson/alg_linear_systems)

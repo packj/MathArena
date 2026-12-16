@@ -57,3 +57,7 @@ The compound-interest account earns $210 - 200 = \mathbf{\$10}$ more.
 - **Discount and tax commute:** $P \times 0.75 \times 1.10 = P \times 1.10 \times 0.75$, so applying tax before or after a percentage discount gives the same total.
 - **Never subtract discount % from markup %:** A $50\%$ markup followed by a $20\%$ discount is $1.50 \times 0.80 = 1.20$ ($20\%$ profit), *not* $50\% - 20\% = 30\%$.
 - **Check the rate format:** Convert $6\%$ to $0.06$ (not $0.6$) in $I = Prt$ and $A = P(1+r)^t$.
+
+---
+
+**Parent Topic:** [Percents & Financial Math](/math_tree/lesson/arith_percents)

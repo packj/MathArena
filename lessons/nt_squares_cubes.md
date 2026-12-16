@@ -65,3 +65,7 @@ $$3 \times 3 \times 2 = \mathbf{18}$$
 - **Don't forget exponent $0$:** When counting square or cube divisors, $p^0 = 1$ is always a valid even/multiple-of-$3$ exponent!
 - **Multiplier vs. divisor:** To find the smallest $k$ such that $n/k$ is a square, $k$ is still the product of all primes with *odd* exponents in $n$. For cubes, however, dividing out excess exponents uses $a_i \bmod 3$ rather than $3 - (a_i \bmod 3)$.
 - **Square-free core:** Every integer $n$ factors uniquely as $n = m \cdot s^2$ where $m$ is square-free (all exponents $1$). That $m$ is the smallest multiplier to make $n$ a square.
+
+---
+
+**Parent Topic:** [Powers & Roots](/math_tree/lesson/nt_powers)

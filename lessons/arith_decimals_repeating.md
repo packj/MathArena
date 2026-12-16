@@ -61,3 +61,7 @@ To round $0.291\overline{6}$ to the nearest hundredth, check the thousandths dig
 - **Reduce first before testing termination:** For example, $\frac{9}{30}$ has $30 = 2 \cdot 3 \cdot 5$, but reducing gives $\frac{3}{10}$, which terminates ($0.3$).
 - **Don't double-round:** To round $0.2449$ to the nearest tenth, look directly at the hundredths digit ($4 < 5$) to get $0.2$; do *not* round to $0.245 \to 0.25 \to 0.3$.
 - **Memorize common repeaters:** $\frac{1}{3} = 0.\overline{3}$, $\frac{1}{6} = 0.1\overline{6}$, $\frac{1}{9} = 0.\overline{1}$, $\frac{1}{11} = 0.\overline{09}$, and $\frac{1}{7} = 0.\overline{142857}$.
+
+---
+
+**Parent Topic:** [Fractions, Decimals & Number Sense](/math_tree/lesson/arith_fractions_decimals)

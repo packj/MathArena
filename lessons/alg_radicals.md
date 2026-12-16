@@ -67,3 +67,7 @@ Thus the only solution is $x = \mathbf{9}$.
 - **$\sqrt{x^2} = |x|$, not $x$:** When taking the square root of a square, keep the result non-negative (e.g., $\sqrt{(-3)^2} = 3$).
 - **Never distribute a radical over addition:** $\sqrt{a + b} \ne \sqrt{a} + \sqrt{b}$; for example, $\sqrt{9 + 16} = 5 \ne 3 + 4$.
 - **Always check after squaring:** Squaring both sides turns $A = -B$ into $A^2 = B^2$, which is why extraneous solutions appear.
+
+---
+
+**Parent Topic:** [Polynomials, Exponents & Radicals](/math_tree/lesson/alg_poly_exp_rad)

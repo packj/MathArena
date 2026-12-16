@@ -54,3 +54,7 @@ $$t = \frac{120\text{ pages}}{15\text{ pages/min}} = \mathbf{8\text{ minutes}}$$
 - **Never take the arithmetic mean of speeds for equal distances:** In Example 2, the average of $30$ and $60$ is $45$, which is *wrong* because Maya spends twice as much time driving at $30\text{ mph}$.
 - **Pick a convenient distance if none is given:** For round-trip problems without a stated distance, set the one-way distance to $\text{lcm}(r_1, r_2)$ to avoid fractions.
 - **Check units at the end:** If speed is in $\text{km/hr}$ and time is in minutes, divide minutes by $60$ before multiplying.
+
+---
+
+**Parent Topic:** [Rates, Distance & Work](/math_tree/lesson/arith_rates_work)

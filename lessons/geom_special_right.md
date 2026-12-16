@@ -64,3 +64,7 @@ $$\text{Area} = \frac{1}{2}(10)(4\sqrt{3}) = \mathbf{20\sqrt{3}}$$
 - **Match the side to the right angle:** In a $30^\circ\text{-}60^\circ\text{-}90^\circ$ triangle, $2s$ is always the **hypotenuse** (opposite $90^\circ$), **never** the leg opposite $60^\circ$.
 - **Always find the short leg first:** When given the hypotenuse or the $60^\circ$ leg, convert to the short leg $s$ first (divide by $2$ or by $\sqrt{3}$), then scale to the other sides.
 - **Create special triangles by dropping altitudes:** Whenever you see a $30^\circ$, $45^\circ$, $60^\circ$, $120^\circ$, $135^\circ$, or $150^\circ$ angle in a non-right triangle or trapezoid, dropping a perpendicular often unlocks a $30^\circ\text{-}60^\circ\text{-}90^\circ$ or $45^\circ\text{-}45^\circ\text{-}90^\circ$ triangle.
+
+---
+
+**Parent Topic:** [Right Triangles & Trigonometry](/math_tree/lesson/geom_tri_right_trig)

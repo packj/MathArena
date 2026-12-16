@@ -63,3 +63,7 @@ The distance between the towns is $\mathbf{30}$ miles.
 - **Watch for "of the remainder":** $\frac{1}{3}$ of the whole followed by $\frac{2}{5}$ of the *remainder* is not $\frac{1}{3} + \frac{2}{5}$; always multiply the remaining fractions.
 - **Average speed is not $\frac{r_1 + r_2}{2}$:** In Example 3, the round-trip distance is $60$ miles in $5$ hours, giving an average speed of $12\text{ mph}$ (not $12.5\text{ mph}$), because more time is spent at the slower speed.
 - **Keep units consistent:** Convert minutes to hours (when speed is in $\text{mph}$) and percents to decimals (or multiply all terms by $100$) before solving.
+
+---
+
+**Parent Topic:** [Linear Word Problems](/math_tree/lesson/alg_linear_word)

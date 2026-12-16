@@ -11,6 +11,7 @@ hints_solutions_output
 .env
 staging
 *.sql
+mathjax
 # Python pycache:
 __pycache__/
 

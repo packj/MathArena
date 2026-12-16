@@ -53,3 +53,7 @@ $$8x + 420 - 14x = 300 \implies -6x = -120 \implies x = \mathbf{20\text{ kg}}$$
 - **Track the invariant:** When evaporating or adding pure water, the mass of *salt/sugar* never changes; when adding pure acid, the amount of *water* never changes.
 - **Check the bounds:** The final concentration $c_{\text{mix}}$ must always lie strictly between $c_1$ and $c_2$.
 - **Alligation shortcut:** In Example 1, $30\%$ is $10\%$ away from $20\%$ and $20\%$ away from $50\%$, so the amounts are in a $20 : 10 = 2 : 1$ ratio—meaning $2 \times 12 = 24$ liters immediately.
+
+---
+
+**Parent Topic:** [Ratios, Proportions & Mixtures](/math_tree/lesson/arith_ratios_proportions)

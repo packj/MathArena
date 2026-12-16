@@ -70,3 +70,7 @@ $$n = 3^3 = \mathbf{27}$$
 - **Proper vs. all divisors:** Always check whether a problem asks for the sum of *all* divisors ($\sigma(n)$) or *proper* divisors ($\sigma(n) - n$).
 - **Odd vs. even $\sigma(n)$:** $\sigma(n)$ is odd if and only if $n$ is a square or twice a square (since $1 + p + \dots + p^a$ is odd for $p = 2$, and for odd $p$ it is odd iff $a$ is even).
 - **Odd $\tau(n)$ means perfect square:** In $n^{\tau(n)/2}$, if $\tau(n)$ is odd, $n$ is a perfect square so $n^{1/2}$ is still an integer!
+
+---
+
+**Parent Topic:** [Factors & Multiples](/math_tree/lesson/nt_factors_multiples)

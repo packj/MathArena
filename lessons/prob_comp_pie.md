@@ -70,3 +70,7 @@ $$120 - 88 = \mathbf{32}$$
 - **Spot the "at least one" signal:** Phrases like *at least one*, *not all*, or *no two adjacent* are strong clues that complementary counting will save several cases.
 - **Check the complement carefully:** The opposite of "all digits are even" is "**at least one** digit is odd," *not* "all digits are odd."
 - **Use LCM for intersections:** When applying PIE to divisibility, the intersection of "multiples of $a$" and "multiples of $b$" is multiples of $\text{lcm}(a, b)$, not always $a \cdot b$!
+
+---
+
+**Parent Topic:** [Advanced Counting](/math_tree/lesson/prob_advanced_counting)

@@ -6,7 +6,7 @@ import json
 import math
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 import sqlalchemy
 
 from ratings import (
@@ -21,6 +21,39 @@ from ratings import (
 DEFAULT_TREE_PATH = Path(__file__).resolve().parent / "topic_tree_v2.json"
 LESSONS_DIR = Path(__file__).resolve().parent / "lessons"
 VOLUME_SATURATION_CAP = 60
+RECENT_ATTEMPT_WINDOW = 30
+RECENCY_DECAY = 0.93
+
+# Top 27 leaf topics (>= 6 appearances in Chapter Sprint Q1-20 since 2010)
+FOUNDATIONAL_TOPIC_IDS = frozenset({
+    "alg_single_linear",
+    "arith_simple_ratios",
+    "geom_perim_basic_area",
+    "arith_order_estimation",
+    "arith_unit_conversions",
+    "arith_frac_ops",
+    "arith_percent_basics",
+    "alg_word_general",
+    "arith_seq_series",
+    "arith_drt_basic",
+    "stat_mean_missing",
+    "nt_prime_fta",
+    "prob_fcp_lists",
+    "alg_systems_2var",
+    "alg_func_eval",
+    "alg_exponents",
+    "alg_coord_lines",
+    "nt_divisibility_rules",
+    "geom_polygon_angles",
+    "nt_place_value_digits",
+    "prob_combinations",
+    "alg_word_age_coin_num",
+    "prob_casework",
+    "alg_radicals",
+    "stat_median_mode",
+    "arith_decimals_repeating",
+    "stat_charts_tables",
+})
 
 
 def has_topic_lesson(topic_id: str, lessons_dir: Path = LESSONS_DIR) -> bool:
@@ -31,7 +64,7 @@ def has_topic_lesson(topic_id: str, lessons_dir: Path = LESSONS_DIR) -> bool:
 
 
 def _format_inline_md(text: str) -> str:
-    """Format inline markdown (**bold**, *italic*, `code`) while preserving $...$ / $$...$$ math."""
+    """Format inline markdown (**bold**, *italic*, `code`, [label](url)) while preserving $...$ / $$...$$ math."""
     math_tokens: List[str] = []
 
     def _save_math(m: re.Match) -> str:
@@ -44,6 +77,15 @@ def _format_inline_md(text: str) -> str:
     escaped = re.sub(r"`([^`]+?)`", r"<code>\1</code>", escaped)
     escaped = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", escaped)
     escaped = re.sub(r"(?<!\*)\*([^*]+?)\*(?!\*)", r"<em>\1</em>", escaped)
+
+    def _replace_link(m: re.Match) -> str:
+        label = m.group(1)
+        url = m.group(2).strip()
+        if url.startswith(("/", "https://", "http://")):
+            return f'<a href="{html.escape(url, quote=True)}">{label}</a>'
+        return m.group(0)
+
+    escaped = re.sub(r"\[([^\]]+?)\]\(([^)\s]+)\)", _replace_link, escaped)
 
     for idx, tok in enumerate(math_tokens):
         escaped = escaped.replace(f"\x00MATH{idx}\x00", tok)
@@ -274,12 +316,43 @@ def compute_user_adaptive_colors(nodes: List[Dict[str, Any]]) -> None:
         n["border_color"] = hsv_to_hex(hue, min(95.0, sat + 8.0), min(98.0, val + 14.0))
 
 
+def compute_recency_weighted_stats(
+    items: Sequence[Tuple[float, float]],
+    window: int = RECENT_ATTEMPT_WINDOW,
+    decay: float = RECENCY_DECAY,
+) -> Tuple[Optional[float], Optional[float], Optional[float]]:
+    """Compute (accuracy, weighted_score, avg_hardness) over the last `window` attempts with exponential decay."""
+    if not items:
+        return None, None, None
+
+    recent = items[-window:] if window > 0 else items
+    n = len(recent)
+    decay_sum = 0.0
+    raw_weighted_sum = 0.0
+    total_weight = 0.0
+    weighted_sum = 0.0
+
+    for idx, (y, w) in enumerate(recent):
+        age = n - 1 - idx
+        d = decay ** age
+        decay_sum += d
+        raw_weighted_sum += y * d
+        eff_w = w * d
+        total_weight += eff_w
+        weighted_sum += y * eff_w
+
+    accuracy = round(raw_weighted_sum / decay_sum, 4) if decay_sum > 0 else 0.0
+    weighted_score = round(weighted_sum / total_weight, 4) if total_weight > 0 else 0.0
+    avg_hardness = round(total_weight / decay_sum, 1) if decay_sum > 0 else 0.0
+    return accuracy, weighted_score, avg_hardness
+
+
 def _finalize_node_stats(
     node_meta: Dict[str, Any],
     items: List[Tuple[float, float]],
     level: int,
 ) -> Dict[str, Any]:
-    """Compute aggregate stats from (outcome, weight) pairs for a topic node."""
+    """Compute aggregate stats from chronologically ordered (outcome, weight) pairs for a topic node."""
     attempts = len(items)
     if attempts == 0:
         return {
@@ -295,9 +368,7 @@ def _finalize_node_stats(
             "avg_hardness": None,
         }
 
-    total_weight = sum(w for _, w in items)
-    weighted_sum = sum(y * w for y, w in items)
-    raw_sum = sum(y for y, _ in items)
+    accuracy, weighted_score, avg_hardness = compute_recency_weighted_stats(items)
     solved = sum(1 for y, _ in items if y >= 0.5)
 
     return {
@@ -308,9 +379,9 @@ def _finalize_node_stats(
         "level": level,
         "attempts": attempts,
         "solved": solved,
-        "accuracy": round(raw_sum / attempts, 4),
-        "weighted_score": round(weighted_sum / total_weight, 4) if total_weight > 0 else 0.0,
-        "avg_hardness": round(total_weight / attempts, 1),
+        "accuracy": accuracy,
+        "weighted_score": weighted_score,
+        "avg_hardness": avg_hardness,
     }
 
 
@@ -350,7 +421,8 @@ def build_math_tree_data(
             sqlalchemy.text(
                 f"SELECT r.problem_id, r.result, p.classification, {h_expr} AS weight "
                 f"FROM `{tbl_name}` r "
-                "LEFT JOIN problems p ON r.problem_id = p.id"
+                "LEFT JOIN problems p ON r.problem_id = p.id "
+                "ORDER BY r.id ASC"
             )
         ).fetchall()
 
@@ -433,12 +505,13 @@ def build_math_tree_data(
                     if a_idx not in seen_attempts:
                         seen_attempts[a_idx] = (outcome, w)
                 pset.update(leaf_problem_sets.get(lid, ()))
-            items = list(seen_attempts.values())
+            items = [seen_attempts[k] for k in sorted(seen_attempts)]
             p_count = len(pset)
 
         node = _finalize_node_stats(node_meta, items, level=level)
         node["problem_count"] = p_count
         node["has_lesson"] = has_topic_lesson(nid)
+        node["is_foundational"] = nid in FOUNDATIONAL_TOPIC_IDS
         node["topic_rating"] = compute_topic_effective_rating(
             user_rating, node["attempts"], node["weighted_score"], node["avg_hardness"]
         )
@@ -462,6 +535,37 @@ def build_math_tree_data(
         "volume_cap": VOLUME_SATURATION_CAP,
         "topics": l1_nodes,
     }
+
+
+def build_foundational_tree(tree_path: Path = DEFAULT_TREE_PATH) -> List[Dict[str, Any]]:
+    """Return a pruned topic tree containing only FOUNDATIONAL_TOPIC_IDS and their ancestors."""
+    raw_tree = load_topic_tree_config(tree_path)["raw"]
+
+    def _prune(node: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        nid = node["id"]
+        is_found = nid in FOUNDATIONAL_TOPIC_IDS
+        pruned_children = []
+        for ch in node.get("children") or []:
+            kept = _prune(ch)
+            if kept is not None:
+                pruned_children.append(kept)
+        if not is_found and not pruned_children:
+            return None
+        return {
+            "id": nid,
+            "name": node.get("display_name") or node.get("name") or nid,
+            "description": node.get("description", ""),
+            "is_foundational": is_found,
+            "has_lesson": has_topic_lesson(nid),
+            "children": pruned_children,
+        }
+
+    result = []
+    for top in raw_tree["topics"]:
+        kept = _prune(top)
+        if kept is not None:
+            result.append(kept)
+    return result
 
 
 def slider_to_hardness_offset(slider_val: float) -> float:
@@ -669,7 +773,7 @@ def fetch_problems_for_topic_customized(
         tbl_name = f"results_{username}"
         if inspector.has_table(tbl_name):
             res_rows = conn.execute(
-                sqlalchemy.text(f"SELECT problem_id, result FROM `{tbl_name}`")
+                sqlalchemy.text(f"SELECT problem_id, result FROM `{tbl_name}` ORDER BY id ASC")
             ).fetchall()
             cand_set = set(candidate_ids)
             for pid, res_code in res_rows:
@@ -683,13 +787,7 @@ def fetch_problems_for_topic_customized(
                         w = max(1.0, hardness_map.get(pid_int, 50.0))
                         topic_items.append((outcome, w))
 
-    if topic_items:
-        total_w = sum(w for _, w in topic_items)
-        weighted_score = sum(y * w for y, w in topic_items) / total_w if total_w > 0 else 0.0
-        avg_hardness = total_w / len(topic_items)
-    else:
-        weighted_score = None
-        avg_hardness = None
+    _, weighted_score, avg_hardness = compute_recency_weighted_stats(topic_items)
 
     effective_rating = compute_topic_effective_rating(
         user_rating, len(topic_items), weighted_score, avg_hardness

@@ -55,3 +55,7 @@ $$20n + 38 = 22n + 22 \implies 16 = 2n \implies n = \mathbf{8}$$
 - **Never average averages blindly:** In Example 1, $\frac{85 + 90}{2} = 87.5$ is wrong because there are more girls ($18$) than boys ($12$); the true average ($88$) is pulled closer to $90$.
 - **Always use "Sum = Count $\times$ Mean":** Turning every mean into a sum immediately turns word problems into simple linear equations.
 - **Sanity-check with bounds:** A weighted average must always lie strictly between the smallest and largest group means (unless all groups have the same mean).
+
+---
+
+**Parent Topic:** [Averages & Central Tendency](/math_tree/lesson/stat_averages)

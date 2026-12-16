@@ -62,3 +62,7 @@ $$15h = 120 \implies h = \mathbf{8}$$
 - **Never multiply adjacent slanted sides:** The area of a parallelogram is $b \cdot h$, not $a \cdot b$ (unless it is a rectangle).
 - **Rhombus = parallelogram + kite:** You can use *either* $A = bh$ *or* $A = \frac{1}{2}d_1 d_2$ for a rhombus, depending on whether you know height or diagonals.
 - **Drop two altitudes in a trapezoid:** Dropping altitudes from the shorter base splits any trapezoid into a central rectangle and two right triangles.
+
+---
+
+**Parent Topic:** [Area, Perimeter & Dissection](/math_tree/lesson/geom_area_perimeter)

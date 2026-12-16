@@ -62,3 +62,7 @@ $$A = \frac{\sqrt{3}}{4}(6^2) = \frac{36\sqrt{3}}{4} = \mathbf{9\sqrt{3}}$$
 - **Don't forget the $\frac{1}{2}$:** Triangle area is $\frac{1}{2}bh$, not $bh$; when working backwards from area $A$ to $b$ or $h$, remember to double $A$ first ($bh = 2A$).
 - **Obtuse triangles:** The altitude $h$ can fall *outside* the base on an obtuse triangle, but $A = \frac{1}{2}bh$ still uses the original base length $b$, not the extended segment.
 - **Square from diagonal:** If you are given a square's diagonal $d$ instead of its side, use $A = \frac{d^2}{2}$ directly without finding $s$ first.
+
+---
+
+**Parent Topic:** [Area, Perimeter & Dissection](/math_tree/lesson/geom_area_perimeter)

@@ -60,3 +60,7 @@ $$\angle P = \frac{1}{2}\left(\widehat{BD} - \widehat{AC}\right) = \frac{1}{2}(1
 - **Drop the perpendicular to a chord:** Whenever a problem gives a chord length and radius (or distance to the center), draw the perpendicular from the center to split the chord into a right triangle.
 - **Inside = average, outside = half-difference:** Remember $+$ for chords crossing *inside* the circle and $-$ for secants/tangents meeting *outside*.
 - **Spot hidden cyclic quads:** If opposite angles of a quadrilateral add to $180^\circ$ (such as two right angles sharing a hypotenuse), all four vertices lie on a circle.
+
+---
+
+**Parent Topic:** [Circles](/math_tree/lesson/geom_circles)

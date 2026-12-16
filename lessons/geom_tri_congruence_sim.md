@@ -60,3 +60,7 @@ $$\text{Area}_{\text{large}} = 12 \times \left(\frac{5}{2}\right)^2 = 12 \times 
 - **Match vertices in order:** When writing $\triangle ABC \sim \triangle DEF$, always order the letters so equal angles sit in matching positions ($\angle A = \angle D$, $\angle B = \angle E$, $\angle C = \angle F$). That prevents matching the wrong sides!
 - **Use $AD / AB$, not $AD / DB$, for parallel bases:** In Example 1, the side of $\triangle ABC$ is $AB = AD + DB$, not $DB$.
 - **Square the ratio for area:** If you double every side of a triangle, the area multiplies by $2^2 = 4$, not $2$.
+
+---
+
+**Parent Topic:** [General Triangles](/math_tree/lesson/geom_tri_general)

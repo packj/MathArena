@@ -55,3 +55,7 @@ $$a_{20} = a_2 = \mathbf{5}$$
 - **Don't stop at 3 terms:** A pattern like $1, 2, 4$ could continue as $8$ (doubling) or $7$ (differences $+1, +2, +3$)—always check every given term or table entry.
 - **Remainder $0$ means the last item in the cycle:** In a cycle of length $4$, $n = 8$ has $8 \bmod 4 = 0$, which corresponds to the $4^{\text{th}}$ entry, *not* the $0^{\text{th}}$.
 - **In grids and tables, check both rows and columns:** Look for row sums, column differences, or diagonal rules when a single-row pattern isn't obvious.
+
+---
+
+**Parent Topic:** [Patterns, Sequences & Calendar/Clock](/math_tree/lesson/arith_patterns_calendar)

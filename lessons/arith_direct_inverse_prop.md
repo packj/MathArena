@@ -55,3 +55,7 @@ $$z = \frac{9 \cdot 10}{5} = \mathbf{18}$$
 - **Check the direction first:** Ask yourself, "If $x$ doubles, does $y$ double (direct) or halve (inverse)?" before writing any equation.
 - **Scale factors save time:** If $y \propto x^2$ and $x$ is multiplied by $\frac{5}{2}$, then $y$ is multiplied by $\left(\frac{5}{2}\right)^2 = \frac{25}{4}$, giving $20 \times \frac{25}{4} = 125$ without even finding $k$.
 - **Don't forget powers or roots:** "Directly proportional to $x^2$" is *not* the same as "directly proportional to $x$."
+
+---
+
+**Parent Topic:** [Ratios, Proportions & Mixtures](/math_tree/lesson/arith_ratios_proportions)

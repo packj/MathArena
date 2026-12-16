@@ -63,3 +63,7 @@ $$r = \frac{a + b - c}{2} = \frac{9 + 12 - 15}{2} = \frac{6}{2} = \mathbf{3}$$
 - **Measure from $P$, not from $A$:** In $PA \cdot PB = PC \cdot PD$, $PB$ is the *entire* secant from $P$ to $B$, not the internal chord $AB$.
 - **Mark equal tangents:** Whenever a circle is inscribed in a polygon, label the equal tangent pieces from each vertex ($x, x, y, y, z, z$)—this solves almost every perimeter-and-tangent problem.
 - **Check $A = rs$:** If a triangle isn't right-angled, you can still find its inradius $r$ immediately once you know its area and perimeter via $r = \frac{A}{s}$.
+
+---
+
+**Parent Topic:** [Circles](/math_tree/lesson/geom_circles)

@@ -61,3 +61,7 @@ $$2 - (-5) = \mathbf{7}$$
 - **Isolate $|u|$ before splitting:** In $2|x - 3| + 1 = 9$, first subtract $1$ and divide by $2$ to get $|x - 3| = 4$, *then* split into $x - 3 = \pm 4$.
 - **Check for negative right-hand sides:** An equation like $|x + 4| = -2$ has **no solution**; don't blindly set $x + 4 = \pm 2$.
 - **Watch for extraneous roots** when variables appear outside the absolute value (e.g., $|x - 1| = 2x - 5$): always plug solutions back into the original equation.
+
+---
+
+**Parent Topic:** [Inequalities & Absolute Value](/math_tree/lesson/alg_inequalities_abs)

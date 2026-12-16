@@ -59,3 +59,7 @@ $$\theta = \frac{360^\circ}{12} = \mathbf{30^\circ}$$
 - **Test with $(1, 0)$:** If you ever forget a rotation rule, test where $(1, 0)$ goes: a $90^\circ$ CCW rotation sends $(1, 0) \to (0, 1)$, matching $(x, y) \mapsto (-y, x)$.
 - **Order of transformations matters:** Reflecting across $y = x$ and then rotating $90^\circ$ CCW does **not** give the same result as rotating first and reflecting second.
 - **Reflection across $x = c$ or $y = c$:** To reflect $(x, y)$ across $x = c$, the new $x$-coordinate is $2c - x$ (same $y$).
+
+---
+
+**Parent Topic:** [Coordinate Geometry & Transformations](/math_tree/lesson/geom_coord_transform)
