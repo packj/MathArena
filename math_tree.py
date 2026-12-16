@@ -385,6 +385,41 @@ def _finalize_node_stats(
     }
 
 
+def _aggregate_parent_stats_from_children(
+    node: Dict[str, Any],
+    child_nodes: List[Dict[str, Any]],
+) -> None:
+    """
+    Set a parent node's weighted_score, accuracy, and avg_hardness from its attempted children
+    (weighted by each child's effective attempt count up to RECENT_ATTEMPT_WINDOW) so parent
+    scores always stay bounded by their children's scores.
+    """
+    attempted = [
+        c for c in child_nodes
+        if c.get("attempts", 0) > 0 and c.get("weighted_score") is not None
+    ]
+    if not attempted:
+        return
+
+    weights = [min(int(c["attempts"]), RECENT_ATTEMPT_WINDOW) for c in attempted]
+    total_w = sum(weights)
+    if total_w <= 0:
+        return
+
+    node["weighted_score"] = round(
+        sum(float(c["weighted_score"]) * w for c, w in zip(attempted, weights)) / total_w,
+        4,
+    )
+    acc_pairs = [(float(c["accuracy"]), w) for c, w in zip(attempted, weights) if c.get("accuracy") is not None]
+    if acc_pairs:
+        acc_w = sum(w for _, w in acc_pairs)
+        node["accuracy"] = round(sum(v * w for v, w in acc_pairs) / acc_w, 4)
+    hard_pairs = [(float(c["avg_hardness"]), w) for c, w in zip(attempted, weights) if c.get("avg_hardness") is not None]
+    if hard_pairs:
+        hard_w = sum(w for _, w in hard_pairs)
+        node["avg_hardness"] = round(sum(v * w for v, w in hard_pairs) / hard_w, 1)
+
+
 def build_math_tree_data(
     conn,
     username: str,
@@ -512,16 +547,18 @@ def build_math_tree_data(
         node["problem_count"] = p_count
         node["has_lesson"] = has_topic_lesson(nid)
         node["is_foundational"] = nid in FOUNDATIONAL_TOPIC_IDS
-        node["topic_rating"] = compute_topic_effective_rating(
-            user_rating, node["attempts"], node["weighted_score"], node["avg_hardness"]
-        )
 
         if children_meta:
             child_nodes = [_build_node(ch, level + 1) for ch in children_meta]
             compute_user_adaptive_colors(child_nodes)
             node["children"] = child_nodes
+            _aggregate_parent_stats_from_children(node, child_nodes)
         else:
             node["children"] = []
+
+        node["topic_rating"] = compute_topic_effective_rating(
+            user_rating, node["attempts"], node["weighted_score"], node["avg_hardness"]
+        )
         return node
 
     l1_nodes = [_build_node(cat, level=1) for cat in raw_tree["topics"]]

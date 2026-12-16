@@ -274,6 +274,68 @@ class TestMathTree(unittest.TestCase):
         self.assertEqual(len(found_ids), 27)
         self.assertEqual(non_found_leaves, set())
 
+    def test_parent_weighted_score_bounded_by_children(self):
+        engine = sqlalchemy.create_engine("sqlite:///:memory:")
+        with engine.begin() as conn:
+            conn.execute(
+                sqlalchemy.text(
+                    "CREATE TABLE problems ("
+                    "id INTEGER PRIMARY KEY, classification TEXT, "
+                    "initial_hardness REAL, hardness REAL)"
+                )
+            )
+            conn.execute(
+                sqlalchemy.text(
+                    "CREATE TABLE problem_topics ("
+                    "problem_id INTEGER, topic_id TEXT, is_primary BOOLEAN)"
+                )
+            )
+            conn.execute(
+                sqlalchemy.text(
+                    "CREATE TABLE results_alice ("
+                    "id INTEGER PRIMARY KEY, problem_id INTEGER, result INTEGER)"
+                )
+            )
+            conn.execute(
+                sqlalchemy.text(
+                    "INSERT INTO problems VALUES "
+                    "(1, 'Algebra', 50.0, 50.0), "
+                    "(2, 'Algebra', 50.0, 50.0)"
+                )
+            )
+            conn.execute(
+                sqlalchemy.text(
+                    "INSERT INTO problem_topics VALUES "
+                    "(1, 'alg_single_linear', 1), "
+                    "(2, 'alg_quad_solving', 1)"
+                )
+            )
+            # 25 right in leaf 1, 25 right in leaf 2, then 5 wrong in leaf 1, 5 wrong in leaf 2.
+            # Each leaf's last 30 has 25 right + 5 wrong (~0.671), whereas the last 30 overall
+            # in Algebra has only 20 right + 10 wrong (~0.459).
+            attempts = (
+                [(1, 2)] * 25
+                + [(2, 2)] * 25
+                + [(1, 0)] * 5
+                + [(2, 0)] * 5
+            )
+            for idx, (pid, res) in enumerate(attempts, start=1):
+                conn.execute(
+                    sqlalchemy.text("INSERT INTO results_alice VALUES (:id, :pid, :res)"),
+                    {"id": idx, "pid": pid, "res": res},
+                )
+
+        with engine.connect() as conn:
+            tree = build_math_tree_data(conn, "alice")
+            alg = next(t for t in tree["topics"] if t["id"] == "algebra")
+            attempted_children = [c for c in alg["children"] if c["weighted_score"] is not None]
+            self.assertEqual(len(attempted_children), 2)
+            min_child = min(c["weighted_score"] for c in attempted_children)
+            max_child = max(c["weighted_score"] for c in attempted_children)
+            self.assertGreaterEqual(alg["weighted_score"], min_child)
+            self.assertLessEqual(alg["weighted_score"], max_child)
+            self.assertGreater(alg["weighted_score"], 0.65)
+
 
 if __name__ == "__main__":
     unittest.main()
