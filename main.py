@@ -434,7 +434,35 @@ def refresh_count():
 @app.route('/main_landing', methods=['GET', 'POST'])
 @login_required
 def main_landing():
-    """Landing page for regular users."""
+    """Clean landing page for regular users with Learn, Train, and Compete."""
+    username = session.get('username', '')
+    room_id = session.pop('room_id', None)
+    if room_id:
+        leave_current_room(username, room_id)
+    update_in_lobby_flag(username, False)
+
+    badge_notification = session.pop('badge_notification', None)
+    star_notification = session.pop('star_notification', None)
+
+    user_rating_info = {'rating': 50.0, 'rating_attempts': 0, 'assessment_completed': False}
+    try:
+        with sql_db.connect() as conn:
+            user_rating_info = get_user_rating_info(conn, username)
+    except Exception as e:
+        print(f"Error fetching user rating info for main_landing: {e}")
+
+    return render_template(
+        'main_landing.html',
+        badge_notification=badge_notification,
+        star_notification=star_notification,
+        user_rating_info=user_rating_info,
+    )
+
+
+@app.route('/train')
+@login_required
+def train_setup():
+    """Train setup page for Adaptive Training and Solo Training (filters/playlists)."""
     username = session.get('username', '')
     room_id = session.pop('room_id', None)
     if room_id:
@@ -443,12 +471,6 @@ def main_landing():
     playlist_id = session.get('playlist_id', None)
     playlist_name = session.get('playlist_name', None)
     update_in_lobby_flag(username, False)
-
-    if request.method == 'POST':
-        codename = request.form.get('codename', '').strip()
-        if codename:
-            session['codename'] = codename
-        return redirect(url_for('launch_training'))
 
     # If a playlist is active, determine problem count from session or DB
     if playlist_id and not filter_criteria:
@@ -537,14 +559,12 @@ def main_landing():
         print(f"Error fetching user rating info for main_landing: {e}")
 
     return render_template(
-        'main_landing.html',
+        'train_setup.html',
         filter_criteria=filter_criteria,
         playlist_name=playlist_name if (playlist_id and not filter_criteria) else None,
         question_count=question_count,
         filters=filters,
         filter_loaded_message=filter_loaded_message,
-        badge_notification=badge_notification,
-        star_notification=star_notification,
         user_rating_info=user_rating_info,
     )
 
@@ -598,8 +618,7 @@ def load_filter(username):
                 session['filter_loaded_message'] = f"""Filter "{filter_clean}" was successfully loaded."""  # Add success message
                 if request.referrer and '/arena_setup' in request.referrer:
                     return redirect(url_for('arena.arena_setup'))
-                else:
-                    return redirect(url_for('landing'))  # Redirect back to the landing page
+                return redirect(url_for('train_setup'))
             else:
                 return f"No filters found for user: {username}"
     except Exception as e:
@@ -705,8 +724,7 @@ def setup_filter():
             return 'An error occurred while saving the filters.'
         if room_id:
             return redirect(url_for('arena.arena_setup'))
-        else:
-            return redirect(url_for('landing'))
+        return redirect(url_for('train_setup'))
 
     max_year = get_max_problem_year(sql_db)
     # Fetch the current filter criteria from the session or use defaults this is line 482

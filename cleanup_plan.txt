@@ -1,0 +1,46 @@
+MathArena Main Landing & Train Flow Cleanup Plan
+=================================================
+
+Goal
+----
+Simplify the main landing page (`/`) to 3 large action cards/buttons:
+  1. Learn   -> Math Tree (`/math_tree`)
+  2. Train   -> New Train Setup page (`/train`) with Solo Training & Adaptive Training
+  3. Compete -> Math Arena (`/arena/math_arena`)
+
+Remove filter selection, preset filter buttons, and codename entry from the main landing page.
+
+---
+
+Step 1: Simplify `templates/main_landing.html` (and `main_landing()` in `main.py`)
+- Keep the top nav bar (Home, Profile, My Log, Playlists, Logout) and the uncalibrated-user assessment banner.
+- Remove from `main_landing.html`:
+  - Active filter / playlist summary panel
+  - Custom Filter / Select Playlist buttons
+  - Preset filter buttons loop (`{% for filter in filters %}`)
+  - Codename input (`#codename`)
+  - Old launch buttons (`#launch-solo-button`, `#launch-adaptive-button`, `#enter-math-arena-button`)
+- Add 3 large, responsive cards/buttons in a centered row (each with a placeholder slot for a future icon/symbol/image, title, and short 1-line subtitle):
+  - **Learn** -> `/math_tree`
+  - **Train** -> `/train`
+  - **Compete** -> `/arena/math_arena`
+- In `main.py:main_landing()`, stop querying all preset filters/question_count if no longer rendered on `/`.
+
+Step 2: Add Train Setup Page (`/train` + `templates/train_setup.html`)
+- Create `/train` route in `main.py` (`@login_required`) rendering `templates/train_setup.html`.
+- Include two clear sections/options:
+  1. **Adaptive Practice**:
+     - Shows current user rating (`user_rating_info.rating`) and launches `/launch_adaptive` (no filter required).
+  2. **Solo Training**:
+     - Shows active playlist or filter criteria summary + matching `question_count`.
+     - Provides **Custom Filter** (`/setup_filter`), **Select / Create Playlist** (`/playlists`), and the saved preset filter buttons (`/load_filter/<name>`).
+     - **Launch Solo Training** button (enabled when `question_count > 0` or playlist active) -> `/launch_training`.
+
+Step 3: Return-to-Origin Redirects & Codename Defaults
+- Track origin (e.g. `session['filter_return_to'] = '/train'` vs `'/arena/...'`) or support `?next=` in `/setup_filter`, `/load_filter/<name>`, and playlist activation so picking a filter/playlist from `/train` returns the user to `/train` instead of `/`.
+- In `main.py:launch_training()` and `arena.py:math_arena()`, default `codename` to `session['username']` when `request.args.get('codename')` is omitted (so no codename box is needed on `/`).
+
+Step 4: Verification
+- Verify `/` renders only the 3 main cards (Learn, Train, Compete) plus nav/calibration banner.
+- Verify Learn -> `/math_tree`, Compete -> `/arena/math_arena`, Train -> `/train`.
+- Verify `/train` can launch Adaptive Practice, select a preset/custom filter or playlist, and launch Solo Training.

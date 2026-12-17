@@ -123,11 +123,8 @@ def _stamp_state_change(conn, room_id):
 def math_arena():
     # make a list of any rooms that have been busy for more than 70 minutes
     # determine the codename from the form info passed in
-    codename = request.args.get('codename', None)
-    if codename:
-        session['codename'] = codename
-    else:
-        session['codename'] = None
+    codename = request.args.get('codename', '').strip() or session.get('username')
+    session['codename'] = codename
     try:
         with sql_db.connect() as conn:
             dead_rooms = conn.execute(sqlalchemy.text('''

@@ -201,7 +201,7 @@ def load_playlist(playlist_id):
         if room_id:
             return redirect(url_for('arena.arena_setup', room_id=room_id))
         return redirect(url_for('arena.arena_setup'))
-    return redirect(url_for('landing'))
+    return redirect(url_for('train_setup'))
 
 
 @playlists_bp.route('/api/problems/search')

@@ -1,69 +1,72 @@
 <!doctype html>
+<html>
 <head>
-    <title>User Landing Page</title>
+    <title>Math Arena</title>
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
     <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any">
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='arena_setup.css') }}">
     <style>
         body {
-            background-color: #dce6f1; /* Light greyish blue */
+            background-color: #dce6f1;
             font-family: Arial, sans-serif;
             margin: 0;
         }
-        .launch-button {
-            background-color: #4CAF50; /* Green */
+        .mode-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 28px;
+            max-width: 960px;
+            margin: 48px auto 32px;
+            padding: 0 20px;
+        }
+        .mode-card {
+            flex: 1 1 250px;
+            max-width: 290px;
+            min-height: 220px;
+            border: none;
+            border-radius: 16px;
+            padding: 28px 22px;
             color: white;
-            padding: 15px 30px;
-            font-size: 18px;
-            border: none;
-            border-radius: 5px;
             cursor: pointer;
-            transition: background-color 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            text-decoration: none;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
         }
-        .launch-button:hover {
-            background-color: #45a049; /* Darker green */
+        .mode-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22);
+            filter: brightness(1.06);
         }
-        .launch-button:disabled {
-            background-color: #cccccc; /* Gray */
-            cursor: not-allowed;
+        .mode-card.learn {
+            background: linear-gradient(135deg, #1976d2, #0d47a1);
         }
-        .filter-button {
-            font-size: 16px;
-            padding: 8px 16px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            margin: 2px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-            color: #333;
-            transition: transform 0.15s ease-in-out, filter 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        .mode-card.train {
+            background: linear-gradient(135deg, #43a047, #2e7d32);
         }
-        .filter-button:hover {
-            transform: translateY(-2px) scale(1.05);
-            filter: brightness(1.1);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        .mode-card.compete {
+            background: linear-gradient(135deg, #8e24aa, #5e1780);
         }
-        .filter-button.sprint {
-            background-color: #cfae5a; /* Vivid red */
+        .card-icon {
+            font-size: 46px;
+            line-height: 1;
+            margin-bottom: 14px;
         }
-        .filter-button.target {
-            background-color: #66b3ff; /* Vivid blue */
+        .card-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 8px;
         }
-        .filter-button.other {
-            background-color: #aaaaaa; /* Gray */
-        }
-        .arena-button {
-            background-color: #8e44ad; /* Purple */
-        }
-        .arena-button:hover {
-            background-color: #6e248d; /* Purple */
-        }
-        .adaptive-button {
-            background-color: #1976d2; /* Blue */
-        }
-        .adaptive-button:hover {
-            background-color: #115293; /* Darker blue */
+        .card-desc {
+            font-size: 14px;
+            opacity: 0.92;
+            line-height: 1.4;
         }
     </style>
 </head>
@@ -76,19 +79,23 @@
         <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/change_password'">Change Password</div>
         <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/logout'">Logout</div>
     </div>
-    <h1 style="text-align: center;">Welcome, {{ session['username'] }}, to Math Arena!</h1>
+
+    <h1 style="text-align: center; margin-top: 32px;">Welcome, {{ session['username'] }}, to Math Arena!</h1>
+
     {% if star_notification %}
     <div style="background: linear-gradient(135deg, #ffd700, #ff8c00); color: #222; padding: 12px 20px; text-align: center; font-size: 16px; font-weight: bold; border-radius: 8px; margin: 15px auto; max-width: 70%; box-shadow: 0 4px 10px rgba(0,0,0,0.15);">
         🌟 <strong>Weekly Leaderboard Update!</strong> You have taken a top spot on this week's leaderboard: {{ star_notification.emoji }} <u>{{ star_notification.tier.capitalize() }} Star</u> ({{ star_notification.score }} weekly pts)!
         <a href="/leaderboard?tab=weekly" style="margin-left: 15px; color: #0d47a1; text-decoration: underline;">View Leaderboard</a>
     </div>
     {% endif %}
+
     {% if badge_notification %}
     <div style="background: linear-gradient(135deg, #ffd700, #ffae19); color: #333; padding: 12px 20px; text-align: center; font-size: 16px; font-weight: bold; border-radius: 8px; margin: 15px auto; max-width: 70%; box-shadow: 0 4px 10px rgba(0,0,0,0.15);">
         🎉 <strong>New Badge Unlocked!</strong> You earned {{ badge_notification.emoji }} <u>{{ badge_notification.name }}</u>{% if badge_notification.desc %} — {{ badge_notification.desc }}{% endif %}!
         <a href="/profile/{{ session['username'] }}" style="margin-left: 15px; color: #1a5276; text-decoration: underline;">View Profile</a>
     </div>
     {% endif %}
+
     {% if user_rating_info and user_rating_info.rating_attempts == 0 and not user_rating_info.assessment_completed %}
     <div style="background: linear-gradient(135deg, #e8f4fd, #d1ecf1); color: #0c5460; border: 1px solid #bee5eb; padding: 14px 20px; text-align: center; border-radius: 8px; margin: 15px auto; max-width: 70%; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
         <strong>🎯 Calibrate Your Skill Rating!</strong> Take a quick 10-problem adaptive assessment so Math Arena can match problems to your level.
@@ -98,83 +105,29 @@
         </div>
     </div>
     {% endif %}
-    {% if filter_loaded_message %}
-    <p style="color: green; text-align: center;">{{ filter_loaded_message }}</p>
-    {% endif %}
-    <table style="width: 70%; margin: 0 auto;">
-        <tr>
-            <td>
-                <h2>Problem Source:</h2>
-                {% if playlist_name %}
-                    <div style="margin-bottom: 12px; padding: 10px; background: #eaf4e8; border: 1px solid #a5d6a7; border-radius: 6px;">
-                        📋 Active Playlist: <strong>{{ playlist_name }}</strong>
-                        <p style="margin: 6px 0 0;"><strong>Number of Questions:</strong> {{ question_count }}</p>
-                    </div>
-                {% elif filter_criteria %}
-                    <ul>
-                        <li><strong>Year Range:</strong> {{ filter_criteria['start_year'] }} - {{ filter_criteria['end_year'] }}</li>
-                        <li><strong>Formats:</strong> {{ ', '.join(filter_criteria['formats']) }}</li>
-                        <li><strong>Levels:</strong> {{ ', '.join(filter_criteria['levels']) }}</li>
-                        <li><strong>Classifications:</strong> {{ ', '.join(filter_criteria['classifications']) }}</li>
-                        <li><strong>Tags:</strong> {{ ', '.join(filter_criteria['tags']) }}</li>
-                        <li><strong>Question Range:</strong> {{ filter_criteria['start_question'] }} - {{ filter_criteria['end_question'] }}</li>
-                        <li><strong>Shuffle:</strong> {{ 'Yes' if filter_criteria['shuffle'] else 'No' }}</li>
-                    </ul>
-                    <p><strong>Number of Questions:</strong> {{ question_count }}</p>
-                {% else %}
-                    <p>No filter or playlist selected.</p>
-                {% endif %}
-                <div style="display: flex; gap: 10px; justify-content: center; margin-top: 10px;">
-                    <button id="custom-filter-button" class="top-button" onclick="window.location.href='/setup_filter'">Custom Filter</button>
-                    <button class="top-button" style="background-color: #27ae60; color: white;" onclick="window.location.href='/playlists'">Select / Create Playlist</button>
-                </div>
-            </td>
-            <td style="text-align: center; vertical-align: middle;">
-                <div style="margin-bottom: 30px;">
-                    <label for="codename">Enter Codename:</label>
-                    <input type="text" id="codename" name="codename" value="{{ session['username'] }}" required>
-                </div>
-                <div style="margin-bottom: 18px;">
-                    <button type="button" id="launch-solo-button" class="launch-button" {% if question_count == 0 %}disabled{% endif %}>Launch Solo Training</button>
-                </div>
-                <div style="margin-bottom: 18px;">
-                    <button type="button" id="launch-adaptive-button" class="launch-button adaptive-button">Adaptive Practice (Rating: {{ "%.0f"|format(user_rating_info.rating if user_rating_info else 50) }})</button>
-                </div>
-                <div style="margin-bottom: 0px;">
-                    <button type="button" id="enter-math-arena-button" class="launch-button arena-button" style="text-decoration: none; display: inline-block;">Enter Math Arena</button>
-                </div>
-            </td>
-        </tr>
-    </table>
-    <h2>Load Preset Filters</h2>
-    {% for filter in filters %}
-    {% set category = 'other' %}
-    {% if 'sprint' in filter[0].lower() %}
-        {% set category = 'sprint' %}
-    {% elif 'target' in filter[0].lower() %}
-        {% set category = 'target' %}
-    {% elif 'team' in filter[0].lower() %}
-        {% set category = 'team' %}
-    {% endif %}
-    <button class="filter-button {{ category }}" onclick="window.location.href='/load_filter/{{ filter[0] }}'">{{ filter[0][1:] }}</button>
-    {% endfor %}
-    <br><br><br>
-    <button class="top-button" onclick="window.location.href='/contrib/suggestions'">Make a Suggestion</button>
-    <script>
-        document.getElementById('enter-math-arena-button').addEventListener('click', function() {
-            var codename = document.getElementById('codename').value;
-            window.location.href = '/arena/math_arena?codename=' + encodeURIComponent(codename);
-        });
 
-        document.getElementById('launch-solo-button').addEventListener('click', function() {
-            var codename = document.getElementById('codename').value;
-            window.location.href = '/launch_training?codename=' + encodeURIComponent(codename);
-        });
+    <div class="mode-grid">
+        <a href="/math_tree" class="mode-card learn">
+            <div class="card-icon">🌳</div>
+            <div class="card-title">Learn</div>
+            <div class="card-desc">Explore the Math Tree, study topic lessons, and build your foundations.</div>
+        </a>
 
-        document.getElementById('launch-adaptive-button').addEventListener('click', function() {
-            var codename = document.getElementById('codename').value;
-            window.location.href = '/launch_adaptive?codename=' + encodeURIComponent(codename);
-        });
-    </script>
-    <br><br>
+        <a href="/train" class="mode-card train">
+            <div class="card-icon">🎯</div>
+            <div class="card-title">Train</div>
+            <div class="card-desc">Practice solo with custom filters &amp; playlists, or try adaptive training.</div>
+        </a>
+
+        <a href="/arena/math_arena" class="mode-card compete">
+            <div class="card-icon">⚔️</div>
+            <div class="card-title">Compete</div>
+            <div class="card-desc">Enter the Math Arena to race head-to-head or team up in live rooms.</div>
+        </a>
+    </div>
+
+    <div style="text-align: center; margin-top: 24px;">
+        <button class="top-button" onclick="window.location.href='/contrib/suggestions'">Make a Suggestion</button>
+    </div>
 </body>
+</html>
