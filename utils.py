@@ -183,13 +183,16 @@ def normalize_math_answer(ans: str) -> str:
     # Canonicalize implicit multiplication with pi and sqrt
     s = re.sub(r'(\d)(pi|sqrt)', r'\1*\2', s)
 
+    # Canonicalize leading decimal point: .3 -> 0.3, -.3 -> -0.3
+    s = re.sub(r'(?<![\d.])\.(\d)', r'0.\1', s)
+
     return s
 
 
 def is_unambiguous_math_answer(ans: str) -> bool:
     """
     Returns True if an answer is non-ambiguous:
-    e.g. an integer (42, -5), a decimal (5.82, 0.32), or a simple fraction (4/5, -13/16),
+    e.g. an integer (42, -5), a decimal (5.82, 0.32, .3), or a simple fraction (4/5, -13/16),
     with optional $, %, or commas.
     Ambiguous answers like expressions (3*sqrt(2), 4+3i, 9\\pi, tuples, equations) return False.
     """
@@ -199,8 +202,8 @@ def is_unambiguous_math_answer(ans: str) -> bool:
     s = s.lstrip('$').rstrip('%')
     s = re.sub(r'(?<=\d),(?=\d{3}(?!\d))', '', s)
     s = re.sub(r'\s+', '', s)
-    # Integer or decimal
-    if re.fullmatch(r'-?\d+(\.\d+)?', s):
+    # Integer or decimal (including leading decimal like .3 or -.3)
+    if re.fullmatch(r'-?(?:\d+(?:\.\d+)?|\.\d+)', s):
         return True
     # Simple fraction a/b
     if re.fullmatch(r'-?\d+/\d+', s):
@@ -306,8 +309,11 @@ def _parse_numeric_value(s: str):
 def check_answer_match(user_answer: str, accepted_answers_json: str, true_answer: str = None) -> bool:
     """
     Checks if user_answer matches any accepted answer for a problem.
-    Also handles equivalent numeric representations (e.g. 0.8 vs 4/5, 42.0 vs 42,
-    sqrt(2)/2 vs 1/sqrt(2), 32pi-64 vs -64+32*pi).
+    For unambiguous answers (integers, decimals, simple fractions), requires an exact
+    normalized match so unevaluated expressions (e.g. 3^4-4^3 for 17) and unreduced
+    fractions (e.g. 8/6 for 4/3) are not accepted.
+    For ambiguous/expression answers (e.g. sqrt(2)/2, 32pi-64), also allows
+    equivalent constant numeric representations.
     """
     norm_user = normalize_math_answer(user_answer)
     if not norm_user:
@@ -327,12 +333,18 @@ def check_answer_match(user_answer: str, accepted_answers_json: str, true_answer
     if true_answer and true_answer not in candidates:
         candidates.append(true_answer)
 
-    user_val = _parse_numeric_value(norm_user)
+    user_val = None
+    user_val_computed = False
 
     for cand in candidates:
         norm_cand = normalize_math_answer(cand)
         if norm_cand == norm_user:
             return True
+        if is_unambiguous_math_answer(cand):
+            continue
+        if not user_val_computed:
+            user_val = _parse_numeric_value(norm_user)
+            user_val_computed = True
         if user_val is not None:
             cand_val = _parse_numeric_value(norm_cand)
             if cand_val is not None and abs(user_val - cand_val) <= 1e-9 * max(1.0, abs(user_val), abs(cand_val)):

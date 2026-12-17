@@ -24,15 +24,32 @@ class TestAnswerScoring(unittest.TestCase):
             (r"3\sqrt(2)-3", "3*sqrt(2) - 3"),
             ("5*pi/3", "5pi/3"),
             ("2(sqrt(3)+1)", "2 + 2*sqrt(3)"),
-            ("(1+sqrt(2))(1-sqrt(2))", "-1"),
-            ("5^12", "244140625"),
             ("2*sqrt13", "2*sqrt(13)"),
             (".3", "0.3"),
-            ("3/10", ".3"),
+            ("-.3", "-0.3"),
         ]
         for a, b in pairs:
             self.assertTrue(check_answer_match(a, None, b), f"Expected {a!r} == {b!r}")
             self.assertTrue(check_answer_match(b, None, a), f"Expected {b!r} == {a!r}")
+
+    def test_unambiguous_answers_require_exact_match(self):
+        # Unevaluated expressions must not match an unambiguous true answer
+        self.assertFalse(check_answer_match("3^4-4^3", None, "17"))
+        self.assertFalse(check_answer_match("10+7", None, "17"))
+        self.assertFalse(check_answer_match("5^12", None, "244140625"))
+        self.assertFalse(check_answer_match("(1+sqrt(2))(1-sqrt(2))", None, "-1"))
+        # Unreduced fractions must not match a reduced fraction answer
+        self.assertFalse(check_answer_match("8/6", None, "4/3"))
+        self.assertFalse(check_answer_match("6/8", None, "3/4"))
+        # Different unambiguous representations must not match unless listed in accepted_answers
+        self.assertFalse(check_answer_match("0.8", None, "4/5"))
+        self.assertFalse(check_answer_match("3/10", None, ".3"))
+        self.assertFalse(check_answer_match(".3", None, "3/10"))
+        # Exact matches (with formatting normalization) still pass
+        self.assertTrue(check_answer_match("17", None, "17"))
+        self.assertTrue(check_answer_match("$17", None, "17"))
+        self.assertTrue(check_answer_match(" 4 / 3 ", None, "4/3"))
+        self.assertTrue(check_answer_match("0.8", '["4/5", "0.8"]', "4/5"))
 
     def test_non_matching_numeric_expressions(self):
         self.assertFalse(check_answer_match("3.14", None, "pi"))
@@ -67,6 +84,8 @@ class TestAnswerScoring(unittest.TestCase):
         self.assertTrue(is_unambiguous_math_answer("42"))
         self.assertTrue(is_unambiguous_math_answer("1,000"))
         self.assertTrue(is_unambiguous_math_answer("4/5"))
+        self.assertTrue(is_unambiguous_math_answer(".3"))
+        self.assertTrue(is_unambiguous_math_answer("-.3"))
         self.assertFalse(is_unambiguous_math_answer("3*sqrt(2)"))
         self.assertFalse(is_unambiguous_math_answer("9pi"))
 
