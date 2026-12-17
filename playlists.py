@@ -8,10 +8,19 @@ filter) so a coach or student can curate an exact set of problems.
 
 from flask import Blueprint, request, redirect, url_for, session, render_template, jsonify
 import sqlalchemy
-from utils import login_required
+from utils import login_required, get_problem_filter_options
 from db_aws import sql_db, get_max_problem_year
 
 playlists_bp = Blueprint('playlists', __name__)
+
+
+def _render_playlist_editor(**kwargs):
+    """Render playlist_editor.html with dynamic formats, levels, and max_year."""
+    formats, levels = get_problem_filter_options(sql_db)
+    kwargs.setdefault('max_year', get_max_problem_year(sql_db))
+    kwargs.setdefault('formats', formats)
+    kwargs.setdefault('levels', levels)
+    return render_template('playlist_editor.html', **kwargs)
 
 
 @playlists_bp.route('/playlists')
@@ -47,16 +56,16 @@ def new_playlist():
         raw_ids = request.form.get('problem_ids', '').strip()
         # Validate: must be non-empty name and at least one problem
         if not name:
-            return render_template('playlist_editor.html', error="Playlist name is required.",
-                                   problems=[], playlist=None, username=username)
+            return _render_playlist_editor(error="Playlist name is required.",
+                                           problems=[], playlist=None, username=username)
         if not raw_ids:
-            return render_template('playlist_editor.html', error="Please add at least one problem.",
-                                   problems=[], playlist=None, username=username)
+            return _render_playlist_editor(error="Please add at least one problem.",
+                                           problems=[], playlist=None, username=username)
         # Clean the IDs (digits only, comma-separated)
         ids = [i.strip() for i in raw_ids.split(',') if i.strip().isdigit()]
         if not ids:
-            return render_template('playlist_editor.html', error="No valid problem IDs found.",
-                                   problems=[], playlist=None, username=username)
+            return _render_playlist_editor(error="No valid problem IDs found.",
+                                           problems=[], playlist=None, username=username)
         try:
             with sql_db.connect() as conn:
                 conn.execute(sqlalchemy.text('''
@@ -70,16 +79,16 @@ def new_playlist():
                 })
                 conn.commit()
         except sqlalchemy.exc.IntegrityError:
-            return render_template('playlist_editor.html',
-                                   error=f"A playlist named \"{name}\" already exists. Choose a different name.",
-                                   problems=[], playlist=None, username=username)
+            return _render_playlist_editor(
+                error=f"A playlist named \"{name}\" already exists. Choose a different name.",
+                problems=[], playlist=None, username=username)
         except Exception as e:
             print(f"Error creating playlist: {e}")
-            return render_template('playlist_editor.html', error="An error occurred while saving.",
-                                   problems=[], playlist=None, username=username)
+            return _render_playlist_editor(error="An error occurred while saving.",
+                                           problems=[], playlist=None, username=username)
         return redirect(url_for('playlists.list_playlists'))
 
-    return render_template('playlist_editor.html', error=None, problems=[], playlist=None, username=username, max_year=get_max_problem_year(sql_db))
+    return _render_playlist_editor(error=None, problems=[], playlist=None, username=username)
 
 
 @playlists_bp.route('/playlists/<int:playlist_id>/edit', methods=['GET', 'POST'])
@@ -112,9 +121,9 @@ def edit_playlist(playlist_id):
         raw_ids = request.form.get('problem_ids', '').strip()
         ids = [i.strip() for i in raw_ids.split(',') if i.strip().isdigit()]
         if not name or not ids:
-            return render_template('playlist_editor.html',
-                                   error="Name and at least one problem are required.",
-                                   problems=[], playlist=playlist, username=username)
+            return _render_playlist_editor(
+                error="Name and at least one problem are required.",
+                problems=[], playlist=playlist, username=username)
         try:
             with sql_db.connect() as conn:
                 conn.execute(sqlalchemy.text('''
@@ -132,7 +141,7 @@ def edit_playlist(playlist_id):
             print(f"Error updating playlist {playlist_id}: {e}")
         return redirect(url_for('playlists.list_playlists'))
 
-    return render_template('playlist_editor.html', error=None, problems=[], playlist=playlist, username=username, max_year=get_max_problem_year(sql_db))
+    return _render_playlist_editor(error=None, problems=[], playlist=playlist, username=username)
 
 
 @playlists_bp.route('/playlists/<int:playlist_id>/delete', methods=['POST'])

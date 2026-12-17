@@ -2,6 +2,9 @@
 <html>
 <head>
     <title>{{ 'Edit' if playlist else 'New' }} Playlist — Math Arena</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='arena_setup.css') }}">
     <style>
         body { background-color: #dce6f1; font-family: Arial, sans-serif; margin: 0; }
@@ -154,18 +157,17 @@
                 </select>
                 <select id="f-format">
                     <option value="">Any format</option>
-                    <option>sprint</option>
-                    <option>target</option>
-                    <option>team</option>
+                    {% for fmt in formats|default(['sprint', 'target', 'team']) %}
+                        <option value="{{ fmt }}">{{ fmt }}</option>
+                    {% endfor %}
                 </select>
                 <select id="f-level">
                     <option value="">Any level</option>
-                    <option>school</option>
-                    <option>chapter</option>
-                    <option>state</option>
-                    <option>national</option>
+                    {% for lvl in levels|default(['school', 'chapter', 'state', 'national']) %}
+                        <option value="{{ lvl }}">{{ lvl }}</option>
+                    {% endfor %}
                 </select>
-                <input type="number" id="f-q" placeholder="Q#" min="1" max="30" style="max-width:60px;">
+                <input type="number" id="f-q" placeholder="Q#" min="1" style="max-width:60px;">
                 <button onclick="searchProblems(1)" style="padding:6px 12px; background:#3498db; color:white; border:none; border-radius:4px; cursor:pointer;">Search</button>
             </div>
             <div id="total-label"></div>

@@ -1,4 +1,4 @@
-from flask import Flask, send_file, abort, render_template_string, request, redirect, url_for, session, render_template, jsonify
+from flask import Flask, send_file, send_from_directory, abort, render_template_string, request, redirect, url_for, session, render_template, jsonify
 from datetime import timedelta
 from io import BytesIO
 import os
@@ -17,8 +17,8 @@ from contributions import contrib_bp
 from playlists import playlists_bp  # Import the playlists Blueprint
 from utils import (
     login_required, fetch_problems_by_filter, get_all_filters, get_sorted_tag_set,
-    check_answer_match, is_unambiguous_math_answer, calculate_regular_points,
-    ensure_contribution_tables
+    get_problem_filter_options, check_answer_match, is_unambiguous_math_answer,
+    calculate_regular_points, ensure_contribution_tables
 )  # Import from utils
 from badges import get_user_stats, evaluate_all_badges, ALL_BADGE_DEFINITIONS
 from db_aws import sql_db, get_max_problem_year  # Import the SQLAlchemy engine
@@ -72,6 +72,15 @@ app.register_blueprint(arena_bp, url_prefix='/arena')
 app.register_blueprint(contrib_bp, url_prefix='/contrib')
 app.register_blueprint(user_logs_bp)
 app.register_blueprint(playlists_bp)  # Registers /playlists/* and /api/problems/search
+
+
+@app.route('/favicon.ico')
+def favicon():
+    return send_from_directory(
+        os.path.join(app.root_path, 'static'),
+        'favicon.ico',
+        mimetype='image/vnd.microsoft.icon',
+    )
 
 
 def render_register_form(error_message=None, username=""):
@@ -725,8 +734,7 @@ def setup_filter():
         session['show_tags'] = False
     #test
     years = range(2000, max_year + 1)
-    formats = ['sprint', 'target', 'team']
-    levels = ['school', 'chapter', 'state', 'national']
+    formats, levels = get_problem_filter_options(sql_db)
     classifications = ['Arithmetic', 'Statistics', 'Number Theory', 'Algebra', 'Probability and Counting', 'Geometry', 'None']
 
     tags = get_sorted_tag_set(sql_db)

@@ -1,0 +1,1182 @@
+#!/usr/bin/env python3
+"""
+Unified Test Ingestion Pipeline for MathArena.
+
+Given a test PDF on the command line, guides the user through:
+  1. Selecting test type (mathcounts, aime, amc, vamo, mock, saved custom, or other)
+     and capturing/persisting custom vision instructions for new test types.
+  2. Rendering PDF pages and detecting problem/answer bounding boxes with Gemini Vision.
+  3. Optional browser-based box/answer review via `review_boxes.py`.
+  4. Extracting problem text (for tagging, hints, solutions, search) from cropped PNGs.
+  5. Assigning canonical classification + primary/secondary topic leaves (topic_tree_v2.json)
+     and estimating initial problem difficulty/hardness.
+  6. Generating MathJax hints and step-by-step solutions with answer cross-check.
+  7. Rendering a local HTML review summary (`review_summary.html`) and, with `--commit`,
+     uploading cropped PNGs to S3 and writing all metadata to MySQL.
+
+Usage:
+  .venv/bin/python ingest_test.py path/to/test.pdf
+  .venv/bin/python ingest_test.py path/to/test.pdf --answer-pdf path/to/answers.pdf
+  .venv/bin/python ingest_test.py path/to/test.pdf --type amc --year 2025 --level amc10 --format amc --commit
+"""
+
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import boto3
+import fitz  # PyMuPDF
+import requests
+import sqlalchemy
+from PIL import Image
+
+import apply_problem_text
+import apply_topic_tags
+import categorize_problems_text
+import db_aws
+import detect_boxes
+import extract_problem_text
+import generate_hints_solutions
+import publish_test
+import ratings
+from utils import ensure_contribution_tables
+
+REPO_ROOT = Path(__file__).resolve().parent
+TEST_TYPES_PATH = REPO_ROOT / "test_types.json"
+BUILTIN_ORDER = ["mathcounts", "aime", "amc", "vamo", "mock"]
+DEFAULT_MODEL = "gemini-2.5-flash"
+DEFAULT_LITE_MODEL = "gemini-flash-lite-latest"
+DEFAULT_AI_USERNAME = "MathArena_AI"
+
+
+# ---------------------------------------------------------------------------
+# Test-type registry & interactive prompts
+# ---------------------------------------------------------------------------
+
+def load_test_types(path: Optional[Path] = None) -> Dict[str, Dict[str, Any]]:
+    """Load persisted test-type profiles from JSON."""
+    target = path or TEST_TYPES_PATH
+    if not target.exists():
+        return {}
+    return json.loads(target.read_text(encoding="utf-8"))
+
+
+def save_test_types(types: Dict[str, Dict[str, Any]], path: Optional[Path] = None) -> None:
+    """Persist test-type profiles to JSON."""
+    target = path or TEST_TYPES_PATH
+    target.write_text(json.dumps(types, indent=2) + "\n", encoding="utf-8")
+
+
+def _slugify(text: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "_", text.strip().lower()).strip("_")
+    return slug or "custom"
+
+
+def prompt_multiline_or_line(prompt_text: str) -> str:
+    """Prompt for instructions; supports single line or blank-line-terminated multi-line."""
+    print(prompt_text)
+    val = input("> ").strip()
+    return val
+
+
+def _maybe_customize_instructions(
+    key: str,
+    profile: Dict[str, Any],
+    types: Dict[str, Dict[str, Any]],
+) -> Dict[str, Any]:
+    """Show stored vision instructions and let the user keep, append to, or replace them."""
+    current = (profile.get("vision_instructions") or "").strip()
+    print(f"\nStored vision instructions for '{key}':")
+    print(f"  {current or '(none)'}")
+    choice = input("Press Enter to use these, or type extra/new instructions (prefix with 'save:' to update default): ").strip()
+    if not choice:
+        return profile
+
+    updated = dict(profile)
+    if choice.lower().startswith("save:"):
+        new_instr = choice[5:].strip()
+        updated["vision_instructions"] = new_instr
+        types[key] = updated
+        save_test_types(types)
+        print(f"Updated default instructions for '{key}' in {TEST_TYPES_PATH.name}.")
+    else:
+        updated["vision_instructions"] = f"{current}\n{choice}".strip() if current else choice
+    return updated
+
+
+def select_or_create_test_type(
+    cli_type: Optional[str],
+    types: Dict[str, Dict[str, Any]],
+) -> Tuple[str, Dict[str, Any]]:
+    """Select a test type (from CLI or interactive menu) and create/save if new."""
+    if cli_type:
+        key = _slugify(cli_type)
+        if key in types:
+            return key, types[key]
+        print(f"\nTest type '{key}' has not been seen before.")
+        return _create_new_test_type(key, types)
+
+    ordered_keys = [k for k in BUILTIN_ORDER if k in types] + [
+        k for k in sorted(types) if k not in BUILTIN_ORDER
+    ]
+    print("\nSelect the type of test:")
+    for idx, k in enumerate(ordered_keys, start=1):
+        disp = types[k].get("display_name", k)
+        print(f"  {idx}. {k} ({disp})")
+    other_idx = len(ordered_keys) + 1
+    print(f"  {other_idx}. other (new type)")
+
+    while True:
+        raw = input(f"Enter choice [1-{other_idx}] or name: ").strip()
+        if not raw:
+            continue
+        if raw.isdigit():
+            num = int(raw)
+            if 1 <= num <= len(ordered_keys):
+                key = ordered_keys[num - 1]
+                return key, _maybe_customize_instructions(key, types[key], types)
+            if num == other_idx:
+                return _create_new_test_type(None, types)
+        else:
+            key = _slugify(raw)
+            if key == "other":
+                return _create_new_test_type(None, types)
+            if key in types:
+                return key, _maybe_customize_instructions(key, types[key], types)
+            print(f"\nTest type '{key}' has not been seen before.")
+            return _create_new_test_type(key, types)
+        print("Invalid selection, please try again.")
+
+
+def _create_new_test_type(
+    preset_key: Optional[str],
+    types: Dict[str, Dict[str, Any]],
+) -> Tuple[str, Dict[str, Any]]:
+    """Prompt user for new test type details and persist to test_types.json."""
+    if preset_key:
+        key = preset_key
+        display_name = input(f"Display name for '{key}' [{key.upper()}]: ").strip() or key.upper()
+    else:
+        raw_name = input("Enter new test type name (e.g. 'hmmt', 'bmt'): ").strip()
+        key = _slugify(raw_name)
+        display_name = raw_name or key.upper()
+
+    instructions = prompt_multiline_or_line(
+        f"Enter vision model instructions specific to '{display_name}'\n"
+        "(e.g., multiple choice A-E? answers in separate section at end? cover pages to skip?):"
+    )
+    mc_raw = input("Is this test multiple-choice? [y/N]: ").strip().lower()
+    is_mc = mc_raw in ("y", "yes")
+
+    ans_loc_raw = input(
+        "Where are answers typically located? [1=separate PDF, 2=same PDF, 3=ask each time] (3): "
+    ).strip()
+    ans_loc = {"1": "separate_pdf", "2": "same_pdf"}.get(ans_loc_raw, "ask")
+
+    req_lvl_raw = input("Does this test type have multiple levels/divisions per year? [y/N]: ").strip().lower()
+    req_lvl = req_lvl_raw in ("y", "yes")
+
+    profile = {
+        "display_name": display_name,
+        "vision_instructions": instructions,
+        "answer_location": ans_loc,
+        "is_multiple_choice": is_mc,
+        "requires_level": req_lvl,
+        "default_level": key if req_lvl else "",
+        "default_format": key,
+        "difficulty_model": "ai_estimate",
+    }
+    types[key] = profile
+    save_test_types(types)
+    print(f"Saved new test type '{key}' to {TEST_TYPES_PATH.name} for future runs.")
+    return key, profile
+
+
+def prompt_test_metadata(
+    args: argparse.Namespace,
+    pdf_path: Path,
+    type_key: str,
+    profile: Dict[str, Any],
+) -> Tuple[str, str, str, Optional[Path], bool, Optional[Path], bool]:
+    """Gather year, level, format, optional answer_pdf/same_pdf_answers, and solutions_pdf/same_pdf_solutions."""
+    year = args.year
+    if not year:
+        m = re.search(r"(19|20)\d{2}", pdf_path.name)
+        default_year = m.group(0) if m else "2025"
+        year = input(f"Test year [{default_year}]: ").strip() or default_year
+
+    if args.level is not None:
+        level = args.level
+    elif not profile.get("requires_level", True):
+        level = ""
+    else:
+        default_level = profile.get("default_level", type_key)
+        choices = profile.get("levels") or []
+        hint = f" ({'/'.join(choices)})" if choices else ""
+        level = input(f"Level/division{hint} [{default_level}]: ").strip() or default_level
+
+    default_fmt = profile.get("default_format", type_key)
+    fmt = args.format or (input(f"Format [{default_fmt}]: ").strip() or default_fmt)
+
+    answer_pdf: Optional[Path] = Path(args.answer_pdf).expanduser().resolve() if args.answer_pdf else None
+    same_pdf_answers = bool(args.answers_in_same_pdf)
+
+    if answer_pdf is None and not same_pdf_answers:
+        loc = profile.get("answer_location", "ask")
+        if loc == "same_pdf":
+            same_pdf_answers = True
+        else:
+            ans_in = input(
+                "Answer key PDF path (leave blank if none, or type 'same' if answers are in this PDF): "
+            ).strip()
+            if ans_in.lower() == "same":
+                same_pdf_answers = True
+            elif ans_in:
+                answer_pdf = Path(ans_in).expanduser().resolve()
+
+    if answer_pdf is not None and not answer_pdf.exists():
+        raise SystemExit(f"Answer PDF not found: {answer_pdf}")
+
+    solutions_pdf: Optional[Path] = Path(args.solutions_pdf).expanduser().resolve() if args.solutions_pdf else None
+    same_pdf_solutions = bool(args.solutions_in_same_pdf)
+
+    if solutions_pdf is None and not same_pdf_solutions:
+        sol_in = input(
+            "Solutions PDF path (leave blank if none, or type 'same' if solutions are in this PDF): "
+        ).strip()
+        if sol_in.lower() == "same":
+            same_pdf_solutions = True
+        elif sol_in:
+            solutions_pdf = Path(sol_in).expanduser().resolve()
+
+    if solutions_pdf is not None and not solutions_pdf.exists():
+        raise SystemExit(f"Solutions PDF not found: {solutions_pdf}")
+
+    return year, level, fmt, answer_pdf, same_pdf_answers, solutions_pdf, same_pdf_solutions
+
+
+# ---------------------------------------------------------------------------
+# Generalized Detection (reuses detect_boxes.py with test-type instructions)
+# ---------------------------------------------------------------------------
+
+def normalize_extracted_answer(raw: str) -> str:
+    """Strip leading '$', trailing '%', thousands commas, and trailing units from an extracted answer."""
+    ans = str(raw or "").strip()
+    if not ans:
+        return ""
+    # Strip surrounding LaTeX math delimiters if Gemini included them
+    if len(ans) >= 2 and ans.startswith("$") and ans.endswith("$"):
+        ans = ans[1:-1].strip()
+    # Strip leading currency '$' and trailing '%'
+    ans = re.sub(r"^\$\s*", "", ans)
+    ans = re.sub(r"\s*%$", "", ans)
+    # Remove thousands commas (e.g. 720,000 -> 720000) without touching list commas (1, 2)
+    ans = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", ans)
+    # Strip trailing unit words/exponents like "14 km", "12 in^3", "30 degrees"
+    # (keep math constants/symbols like pi, sqrt, etc.)
+    m = re.match(
+        r"^(.+?)\s+(?:[a-zA-Z]{1,12}(?:\^\d+|\u00b2|\u00b3)?(?:/[a-zA-Z]+)?|degrees?|dollars?|cents?|hrs?|mins?|secs?)$",
+        ans,
+    )
+    if m:
+        candidate, unit_part = m.group(1).strip(), ans[len(m.group(1)):].strip().lower()
+        if unit_part not in ("pi", "\\pi", "or", "and", "i") and re.search(r"\d", candidate):
+            ans = candidate
+    return ans.strip()
+
+
+def detect_boxes_for_pdf(
+    pdf_path: Path,
+    kind: str,
+    target_format: str,
+    vision_instructions: str,
+    pages_dir: Path,
+    api_key: str,
+    model: str,
+    dpi: int,
+    pad_px: int,
+    detect_dpi: int = 140,
+) -> Tuple[List[Dict[str, Any]], Dict[str, int]]:
+    """Render PDF pages at `dpi` for crisp crops, and send `detect_dpi` image to Gemini Vision."""
+    doc = fitz.open(str(pdf_path))
+    if kind == "problem":
+        base_prompt = (
+            detect_boxes.PROBLEM_PROMPT
+            + "\n\nIMPORTANT: If this page is an Answer Key or Worked Solutions page "
+            "(containing solutions/explanations rather than blank test problems), "
+            "return an empty `items` list []."
+        )
+    elif target_format.lower() in ("sprint", "target", "team"):
+        base_prompt = detect_boxes.ANSWER_PROMPT.format(format_upper=target_format.upper())
+    else:
+        base_prompt = (
+            "You are detecting bounding boxes and extracting answers from a math competition answer key page.\n"
+            "If this page is an Answer Key (even if labeled Sprint/Target/Part/etc.), find every numbered answer "
+            "(`question_number`, `box_2d` in [ymin, xmin, ymax, xmax] normalized 0..1000, and `true_answer` without the question number).\n"
+            "If this page is NOT an answer key (e.g., cover, blank problems, or worked solutions), return an empty `items` list []."
+        )
+    if vision_instructions:
+        prompt = f"{base_prompt}\n\nTEST-SPECIFIC INSTRUCTIONS:\n{vision_instructions}\n"
+    else:
+        prompt = base_prompt
+
+    schema = detect_boxes.build_schema(kind)
+    page_entries: List[Dict[str, Any]] = []
+    totals = {"pages_total": len(doc), "pages_sent": 0, "prompt_tokens": 0, "output_tokens": 0, "total_tokens": 0}
+
+    for idx, page in enumerate(doc):
+        page_num = idx + 1
+        text = page.get_text() or ""
+        if detect_boxes.should_skip_text_page(text, kind, target_format):
+            print(f"  [{kind}] page {page_num}/{len(doc)}: skipped (cover/other round)")
+            continue
+        if kind == "answer" and "solution" in text.lower() and "answer key" not in text.lower():
+            print(f"  [{kind}] page {page_num}/{len(doc)}: skipped (solutions page)")
+            continue
+
+        pix = page.get_pixmap(dpi=dpi)
+        img_bytes = pix.tobytes("png")
+        img_filename = f"{kind}_p{page_num:02d}.png"
+        img_path = pages_dir / img_filename
+        img_path.write_bytes(img_bytes)
+
+        with Image.open(img_path) as im:
+            w, h = im.size
+
+        # Send a lighter downscaled PNG for problem box detection; keep full DPI for cramped answer keys
+        if kind == "problem" and 0 < detect_dpi < dpi:
+            detect_bytes = page.get_pixmap(dpi=detect_dpi).tobytes("png")
+        else:
+            detect_bytes = img_bytes
+
+        print(f"  [{kind}] page {page_num}/{len(doc)} ({w}x{h}): calling {model}...")
+        t0 = time.time()
+        result, usage = detect_boxes.call_gemini_vision(api_key, model, detect_bytes, prompt, schema)
+        dt = time.time() - t0
+
+        in_tok = usage.get("promptTokenCount", 0)
+        out_tok = usage.get("candidatesTokenCount", 0)
+        tot_tok = usage.get("totalTokenCount", in_tok + out_tok)
+        totals["pages_sent"] += 1
+        totals["prompt_tokens"] += in_tok
+        totals["output_tokens"] += out_tok
+        totals["total_tokens"] += tot_tok
+
+        items = []
+        for raw in result.get("items", []):
+            box_px = detect_boxes.box_1000_to_px(raw.get("box_2d", []), w, h, pad_px=pad_px)
+            if box_px is None:
+                continue
+            entry: Dict[str, Any] = {
+                "question_number": int(raw["question_number"]),
+                "box_px": box_px,
+            }
+            if kind == "answer":
+                entry["true_answer"] = normalize_extracted_answer(raw.get("true_answer", ""))
+            items.append(entry)
+
+        if kind == "problem":
+            items = detect_boxes.refine_problem_boxes_with_fitz(page, items, dpi, w, h, pad_px)
+
+        # In mock tests with Sprint (1-30) + Target (1-8), offset Target 1-8 -> 31-38 deterministically
+        if target_format.lower() == "mock" and "target" in text.lower() and "sprint" not in text.lower():
+            for entry in items:
+                if 1 <= entry["question_number"] <= 8:
+                    entry["question_number"] += 30
+
+        print(f"    -> {len(items)} items in {dt:.1f}s ({tot_tok} tokens)")
+        page_entries.append({
+            "kind": kind,
+            "page_number": page_num,
+            "image_file": f"pages/{img_filename}",
+            "width": w,
+            "height": h,
+            "approved": False,
+            "items": items,
+        })
+
+    return page_entries, totals
+
+
+# ---------------------------------------------------------------------------
+# Enrichment steps: Text, Tags + Difficulty, Hints + Solutions
+# ---------------------------------------------------------------------------
+
+def extract_texts_for_problems(
+    problems: Dict[int, Dict[str, Any]],
+    crops_dir: Path,
+    vision_instructions: str,
+    is_mc: bool,
+    api_key: str,
+    model: str,
+    cache_path: Path,
+) -> Dict[int, Dict[str, Any]]:
+    """Extract problem_text and figure metadata from locally cropped PNGs (resumable)."""
+    results: Dict[int, Dict[str, Any]] = {}
+    if cache_path.exists():
+        results = {int(k): v for k, v in json.loads(cache_path.read_text(encoding="utf-8")).items()}
+
+    prompt = extract_problem_text.EXTRACTION_PROMPT
+    if is_mc:
+        prompt += "\nNote: This is a multiple-choice problem. Include all answer choices (A)-(E) cleanly formatted in problem_text."
+    if vision_instructions:
+        prompt += f"\nTest-specific context: {vision_instructions}"
+
+    for q in sorted(problems):
+        crop_path = crops_dir / f"q_{q:04d}.png"
+        if not crop_path.exists():
+            crop_bytes = publish_test.crop_png_bytes(problems[q]["image_path"], problems[q]["box_px"])
+            crop_path.write_bytes(crop_bytes)
+        else:
+            crop_bytes = crop_path.read_bytes()
+
+        if q in results:
+            continue
+
+        print(f"  [text] Q{q}...")
+        pred, _usage = extract_problem_text.call_gemini_vision(
+            api_key, model, prompt, crop_bytes, "image/png"
+        )
+        results[q] = pred
+        cache_path.write_text(json.dumps(results, indent=2), encoding="utf-8")
+
+    return results
+
+
+def _call_gemini_topics_and_diff_batch(
+    api_key: str,
+    model: str,
+    sys_prompt: str,
+    batch_items: List[Tuple[int, str]],
+    test_label: str,
+    max_retries: int = 4,
+) -> Dict[int, Dict[str, Any]]:
+    """Classify a batch of problems into topic_tree_v2 + rate difficulty 1-10 in one API call."""
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    joined = "\n\n---\n\n".join(msg for _, msg in batch_items)
+    prompt = (
+        f"{sys_prompt}\n\n"
+        f"ADDITIONAL TASK: For each problem below ({test_label}), ALSO rate its competition math difficulty "
+        "on an integer scale from 1 (very easy middle-school warm-up) to 10 (hard late AIME / Olympiad).\n"
+        "Return a JSON object with an `items` array containing one entry per problem, preserving `question_number`."
+    )
+    payload = {
+        "system_instruction": {"parts": [{"text": prompt}]},
+        "contents": [{"parts": [{"text": joined}]}],
+        "generationConfig": {
+            "temperature": 0.0,
+            "responseMimeType": "application/json",
+            "responseSchema": {
+                "type": "OBJECT",
+                "properties": {
+                    "items": {
+                        "type": "ARRAY",
+                        "items": {
+                            "type": "OBJECT",
+                            "properties": {
+                                "question_number": {"type": "INTEGER"},
+                                "primary_id": {"type": "STRING"},
+                                "secondary_ids": {"type": "ARRAY", "items": {"type": "STRING"}},
+                                "confidence": {"type": "STRING", "enum": ["high", "medium", "low"]},
+                                "reasoning": {"type": "STRING"},
+                                "difficulty_1_to_10": {"type": "INTEGER"},
+                                "difficulty_rationale": {"type": "STRING"},
+                            },
+                            "required": [
+                                "question_number", "primary_id", "secondary_ids",
+                                "confidence", "difficulty_1_to_10",
+                            ],
+                        },
+                    }
+                },
+                "required": ["items"],
+            },
+        },
+    }
+    headers = {"Content-Type": "application/json", "x-goog-api-key": api_key}
+    for attempt in range(max_retries):
+        resp = requests.post(url, headers=headers, json=payload, timeout=90)
+        if resp.status_code in (429, 500, 502, 503, 504):
+            time.sleep(2 ** (attempt + 1))
+            continue
+        resp.raise_for_status()
+        raw = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+        parsed = categorize_problems_text.parse_gemini_json(raw)
+        return {int(item["question_number"]): item for item in parsed.get("items", [])}
+    raise RuntimeError(f"Gemini batch topic+difficulty failed after {max_retries} retries.")
+
+
+def difficulty_to_hardness(
+    diff_1_to_10: int,
+    qnum: int,
+    level: str,
+    fmt: str,
+    difficulty_model: str,
+) -> float:
+    """Convert difficulty into MathArena's initial_hardness scale (centered ~50)."""
+    if difficulty_model == "mathcounts_points":
+        return float(ratings.compute_initial_hardness(qnum, level, fmt))
+    return round(15.0 + (diff_1_to_10 - 1) * 12.0, 2)
+
+
+def assign_topics_and_difficulty(
+    problems: Dict[int, Dict[str, Any]],
+    texts: Dict[int, Dict[str, Any]],
+    profile: Dict[str, Any],
+    level: str,
+    fmt: str,
+    api_key: str,
+    model: str,
+    cache_path: Path,
+    batch_size: int = 10,
+) -> Dict[int, Dict[str, Any]]:
+    """Assign classification, primary/secondary leaves from topic_tree_v2.json, and difficulty in batches."""
+    results: Dict[int, Dict[str, Any]] = {}
+    if cache_path.exists():
+        results = {int(k): v for k, v in json.loads(cache_path.read_text(encoding="utf-8")).items()}
+
+    pending = [q for q in sorted(problems) if q not in results]
+    if not pending:
+        return results
+
+    tree = categorize_problems_text.load_tree_v2()
+    sys_prompt = categorize_problems_text.build_system_prompt(tree)
+    leaves = tree["leaves"]
+    valid_ids = set(leaves.keys())
+    diff_model = profile.get("difficulty_model", "ai_estimate")
+    test_label = profile.get("display_name", fmt)
+
+    for i in range(0, len(pending), batch_size):
+        chunk_qs = pending[i : i + batch_size]
+        batch_items: List[Tuple[int, str]] = []
+        for q in chunk_qs:
+            t_rec = texts.get(q, {})
+            ptext = (t_rec.get("problem_text") or "").strip()
+            fig_desc = (t_rec.get("figure_description") or "").strip()
+            user_msg = f"Problem #{q} (question_number={q}):\n{ptext}"
+            if fig_desc and fig_desc.lower() != "none":
+                user_msg += f"\nFigure description: {fig_desc}"
+            batch_items.append((q, user_msg))
+
+        print(f"  [tags+diff] batch Q{chunk_qs[0]}..Q{chunk_qs[-1]} ({len(chunk_qs)} problems)...")
+        preds = _call_gemini_topics_and_diff_batch(api_key, model, sys_prompt, batch_items, test_label)
+
+        for q in chunk_qs:
+            pred = preds.get(q, {})
+            primary = pred.get("primary_id")
+            secondaries = [s for s in (pred.get("secondary_ids") or []) if s in valid_ids and s != primary]
+            subtopics = ([primary] if primary in valid_ids else []) + secondaries
+
+            top_cls = leaves[subtopics[0]]["classification"] if subtopics else None
+            diff_score = max(1, min(10, int(pred.get("difficulty_1_to_10", 5))))
+            hardness = difficulty_to_hardness(diff_score, q, level, fmt, diff_model)
+
+            results[q] = {
+                "classification": top_cls or "Misc",
+                "primary_id": subtopics[0] if subtopics else None,
+                "secondary_ids": subtopics[1:] if len(subtopics) > 1 else [],
+                "subtopics": subtopics,
+                "confidence": pred.get("confidence", "medium"),
+                "reasoning": pred.get("reasoning", ""),
+                "difficulty_1_to_10": diff_score,
+                "difficulty_rationale": pred.get("difficulty_rationale", ""),
+                "initial_hardness": hardness,
+            }
+        cache_path.write_text(json.dumps(results, indent=2), encoding="utf-8")
+
+    return results
+
+
+def extract_solutions_from_pdf(
+    pdf_path: Path,
+    vision_instructions: str,
+    api_key: str,
+    model: str,
+    detect_dpi: int,
+    cache_path: Path,
+    max_retries: int = 4,
+) -> Dict[int, Dict[str, str]]:
+    """Extract official solutions (and optional hint/answer) page-by-page from a PDF using lite Vision."""
+    if cache_path.exists():
+        return {int(k): v for k, v in json.loads(cache_path.read_text(encoding="utf-8")).items()}
+
+    doc = fitz.open(str(pdf_path))
+    base_prompt = (
+        "Extract any worked solutions on this math competition PDF page. "
+        "For each solution, return its `question_number`, the full `solution` formatted cleanly with LaTeX/MathJax ($...$ / $$...$$), "
+        "a concise 1-sentence `hint` derived from the solution's key idea, and `true_answer` if stated (otherwise empty string). "
+        "If this page has no worked solutions (e.g., cover or problems-only page), return an empty `items` array."
+    )
+    if vision_instructions:
+        base_prompt += f"\nTest-specific context: {vision_instructions}"
+
+    schema = {
+        "type": "OBJECT",
+        "properties": {
+            "items": {
+                "type": "ARRAY",
+                "items": {
+                    "type": "OBJECT",
+                    "properties": {
+                        "question_number": {"type": "INTEGER"},
+                        "solution": {"type": "STRING"},
+                        "hint": {"type": "STRING"},
+                        "true_answer": {"type": "STRING"},
+                    },
+                    "required": ["question_number", "solution", "hint"],
+                },
+            }
+        },
+        "required": ["items"],
+    }
+
+    extracted: Dict[int, Dict[str, str]] = {}
+    for idx, page in enumerate(doc):
+        page_num = idx + 1
+        img_bytes = page.get_pixmap(dpi=detect_dpi).tobytes("png")
+        print(f"  [solutions] page {page_num}/{len(doc)}: calling {model}...")
+        res, _usage = detect_boxes.call_gemini_vision(api_key, model, img_bytes, base_prompt, schema, max_retries=max_retries)
+        for item in res.get("items", []):
+            qnum = int(item["question_number"])
+            sol_text = str(item.get("solution", "")).strip()
+            if not sol_text:
+                continue
+            # Append if a solution spans two pages
+            if qnum in extracted:
+                extracted[qnum]["solution"] += "\n\n" + sol_text
+            else:
+                extracted[qnum] = {
+                    "solution": sol_text,
+                    "hint": str(item.get("hint", "")).strip(),
+                    "true_answer": normalize_extracted_answer(item.get("true_answer", "")),
+                }
+
+    cache_path.write_text(json.dumps(extracted, indent=2), encoding="utf-8")
+    return extracted
+
+
+def generate_hints_for_problems(
+    problems: Dict[int, Dict[str, Any]],
+    answers: Dict[int, Dict[str, Any]],
+    texts: Dict[int, Dict[str, Any]],
+    api_key: str,
+    model: str,
+    cache_path: Path,
+    extracted_solutions: Optional[Dict[int, Dict[str, str]]] = None,
+) -> Dict[int, Dict[str, Any]]:
+    """Use extracted official solutions when available; generate AI hint/solution only for remaining problems."""
+    results: Dict[int, Dict[str, Any]] = {}
+    if cache_path.exists():
+        results = {int(k): v for k, v in json.loads(cache_path.read_text(encoding="utf-8")).items()}
+
+    extracted_solutions = extracted_solutions or {}
+
+    for q in sorted(problems):
+        if q in results:
+            continue
+        if q in extracted_solutions and extracted_solutions[q].get("solution"):
+            ext = extracted_solutions[q]
+            results[q] = {
+                "hint": ext.get("hint", ""),
+                "solution": ext["solution"],
+                "final_answer": ext.get("true_answer", ""),
+                "confidence": "high",
+                "answer_matches": None,
+                "source": "pdf",
+            }
+            cache_path.write_text(json.dumps(results, indent=2), encoding="utf-8")
+            continue
+
+        t_rec = texts.get(q, {})
+        ptext = (t_rec.get("problem_text") or "").strip()
+        fig_desc = (t_rec.get("figure_description") or "").strip()
+        true_ans = (answers.get(q, {}).get("true_answer") or "").strip()
+
+        user_msg = f"Problem #{q}:\n{ptext}"
+        if fig_desc and fig_desc.lower() != "none":
+            user_msg += f"\n\nFigure description: {fig_desc}"
+        if true_ans:
+            user_msg += f"\n\nOfficial answer (verify your solution reaches this): {true_ans}"
+
+        print(f"  [hint+sol] Q{q}...")
+        pred, _usage = generate_hints_solutions.call_gemini_text(
+            api_key, model, generate_hints_solutions.SYSTEM_PROMPT, user_msg
+        )
+        final_ans = str(pred.get("final_answer", "")).strip()
+        ans_match = generate_hints_solutions._answers_match(final_ans, true_ans) if true_ans else None
+
+        results[q] = {
+            "hint": pred.get("hint", ""),
+            "solution": pred.get("solution", ""),
+            "final_answer": final_ans,
+            "confidence": pred.get("confidence", "medium"),
+            "answer_matches": ans_match,
+        }
+        cache_path.write_text(json.dumps(results, indent=2), encoding="utf-8")
+
+    return results
+
+
+# ---------------------------------------------------------------------------
+# Review HTML & DB/S3 Commit
+# ---------------------------------------------------------------------------
+
+def write_review_html(
+    out_path: Path,
+    year: str,
+    level: str,
+    fmt: str,
+    problems: Dict[int, Dict[str, Any]],
+    answers: Dict[int, Dict[str, Any]],
+    texts: Dict[int, Dict[str, Any]],
+    topics: Dict[int, Dict[str, Any]],
+    hints: Dict[int, Dict[str, Any]],
+) -> None:
+    """Write a self-contained HTML summary with MathJax for visual spot-checking."""
+    cards = []
+    for q in sorted(set(problems) | set(answers)):
+        t = texts.get(q, {})
+        top = topics.get(q, {})
+        h = hints.get(q, {})
+        ans = (answers.get(q, {}).get("true_answer") or h.get("final_answer") or "").strip()
+        mismatch_badge = ""
+        if h.get("answer_matches") is False:
+            mismatch_badge = (
+                f"<span style='background:#fee2e2;color:#991b1b;padding:2px 6px;border-radius:4px;'>"
+                f"MISMATCH (AI={html.escape(str(h.get('final_answer','')))})</span>"
+            )
+        cards.append(f"""
+        <div style="border:1px solid #cbd5e1;border-radius:8px;padding:16px;margin-bottom:16px;background:#fff;">
+          <h3 style="margin-top:0;">Q{q} &mdash; Answer: <code>{html.escape(ans)}</code> {mismatch_badge}</h3>
+          <div style="display:flex;gap:16px;flex-wrap:wrap;">
+            <img src="crops/q_{q:04d}.png" style="max-width:420px;border:1px solid #e2e8f0;" />
+            <div style="flex:1;min-width:280px;">
+              <p><strong>Extracted Text:</strong><br>{html.escape(t.get('problem_text', ''))}</p>
+              <p><strong>Classification:</strong> {html.escape(str(top.get('classification', '')))}
+                 | <strong>Primary:</strong> {html.escape(str(top.get('primary_id', '')))}
+                 | <strong>Secondary:</strong> {html.escape(str(top.get('secondary_ids', [])))}</p>
+              <p><strong>Difficulty:</strong> {top.get('difficulty_1_to_10', '?')}/10
+                 (initial_hardness={top.get('initial_hardness', '?')})</p>
+              <p><strong>Hint:</strong> {html.escape(h.get('hint', ''))}</p>
+              <details><summary><strong>Solution</strong></summary><p>{html.escape(h.get('solution', ''))}</p></details>
+            </div>
+          </div>
+        </div>
+        """)
+
+    page = f"""<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Ingestion Review: {html.escape(year)} {html.escape(level)} {html.escape(fmt)}</title>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body style="font-family:system-ui,sans-serif;background:#f8fafc;padding:24px;max-width:1100px;margin:auto;">
+  <h1>Ingestion Review: {html.escape(year)} {html.escape(level)} {html.escape(fmt)}</h1>
+  <p>Problems: {len(problems)} | Answers: {len(answers)}</p>
+  {''.join(cards)}
+</body>
+</html>
+"""
+    out_path.write_text(page, encoding="utf-8")
+
+
+def commit_to_s3_and_db(
+    year: str,
+    level: str,
+    fmt: str,
+    problems: Dict[int, Dict[str, Any]],
+    answers: Dict[int, Dict[str, Any]],
+    texts: Dict[int, Dict[str, Any]],
+    topics: Dict[int, Dict[str, Any]],
+    hints: Dict[int, Dict[str, Any]],
+    model: str,
+    overwrite: bool,
+) -> None:
+    """Upload PNGs to S3 and write problems, problem_topics, problem_ai_metadata, problem_contributions."""
+    s3_client = boto3.client("s3")
+    engine = db_aws.sql_db
+    all_qnums = sorted(set(problems) | set(answers))
+
+    with engine.begin() as conn:
+        ensure_contribution_tables(conn)
+        apply_problem_text.ensure_ai_metadata_table(conn)
+        existing_rows = conn.execute(
+            sqlalchemy.text(
+                "SELECT id, question_number FROM problems WHERE year=:y AND level=:l AND format=:f"
+            ),
+            {"y": year, "l": level, "f": fmt},
+        ).fetchall()
+        existing_by_q = {int(r[1]): int(r[0]) for r in existing_rows}
+
+        for q in all_qnums:
+            if q in existing_by_q and not overwrite:
+                print(f"  [skip] Q{q} already in DB (id={existing_by_q[q]})")
+                continue
+
+            refs = publish_test.build_refs(year, level, fmt, q)
+            q_ref = None
+            a_ref = None
+            true_ans = None
+
+            if q in problems:
+                q_bytes = publish_test.crop_png_bytes(problems[q]["image_path"], problems[q]["box_px"])
+                s3_client.put_object(
+                    Bucket=publish_test.S3_BUCKET, Key=refs["q_s3_key"], Body=q_bytes, ContentType="image/png"
+                )
+                q_ref = refs["question_ref"]
+
+            if q in answers:
+                a_bytes = publish_test.crop_png_bytes(answers[q]["image_path"], answers[q]["box_px"])
+                s3_client.put_object(
+                    Bucket=publish_test.S3_BUCKET, Key=refs["a_s3_key"], Body=a_bytes, ContentType="image/png"
+                )
+                a_ref = refs["answer_ref"]
+                true_ans = answers[q].get("true_answer") or None
+
+            if not true_ans:
+                fallback_ans = (hints.get(q, {}).get("final_answer") or "").strip()
+                if fallback_ans:
+                    true_ans = fallback_ans
+
+            top = topics.get(q, {})
+            cls_val = top.get("classification")
+            subs_val = json.dumps(top.get("subtopics") or [])
+            init_h = top.get("initial_hardness")
+
+            if q in existing_by_q:
+                pid = existing_by_q[q]
+                conn.execute(
+                    sqlalchemy.text("""
+                        UPDATE problems
+                        SET question_ref = COALESCE(:q_ref, question_ref),
+                            answer_ref = COALESCE(:a_ref, answer_ref),
+                            true_answer = COALESCE(:true_ans, true_answer),
+                            classification = COALESCE(:cls, classification),
+                            subtopics = :subs,
+                            initial_hardness = COALESCE(:init_h, initial_hardness),
+                            hardness = COALESCE(:init_h, hardness)
+                        WHERE id = :pid
+                    """),
+                    {
+                        "q_ref": q_ref, "a_ref": a_ref, "true_ans": true_ans,
+                        "cls": cls_val, "subs": subs_val, "init_h": init_h, "pid": pid,
+                    },
+                )
+            else:
+                res = conn.execute(
+                    sqlalchemy.text("""
+                        INSERT INTO problems
+                            (year, level, format, question_number, question_ref, answer_ref, true_answer,
+                             classification, subtopics, initial_hardness, hardness)
+                        VALUES
+                            (:year, :level, :fmt, :qnum, :q_ref, :a_ref, :true_ans, :cls, :subs, :init_h, :init_h)
+                    """),
+                    {
+                        "year": year, "level": level, "fmt": fmt, "qnum": q,
+                        "q_ref": q_ref, "a_ref": a_ref, "true_ans": true_ans,
+                        "cls": cls_val, "subs": subs_val, "init_h": init_h,
+                    },
+                )
+                pid = int(res.lastrowid)
+
+            # problem_topics (primary + secondary)
+            subs = top.get("subtopics") or []
+            if subs:
+                conn.execute(sqlalchemy.text("DELETE FROM problem_topics WHERE problem_id = :pid"), {"pid": pid})
+                for idx, sid in enumerate(subs):
+                    conn.execute(
+                        sqlalchemy.text(
+                            "INSERT INTO problem_topics (problem_id, topic_id, is_primary) VALUES (:pid, :tid, :prim)"
+                        ),
+                        {"pid": pid, "tid": sid, "prim": (idx == 0)},
+                    )
+
+            # problem_ai_metadata
+            t_rec = texts.get(q, {})
+            if t_rec:
+                conn.execute(
+                    sqlalchemy.text("""
+                        INSERT INTO problem_ai_metadata
+                            (problem_id, problem_text, has_essential_figure, figure_description, confidence, model, notes)
+                        VALUES (:pid, :pt, :hef, :fd, :conf, :model, :notes)
+                        ON DUPLICATE KEY UPDATE
+                            problem_text = VALUES(problem_text),
+                            has_essential_figure = VALUES(has_essential_figure),
+                            figure_description = VALUES(figure_description),
+                            confidence = VALUES(confidence),
+                            model = VALUES(model),
+                            notes = VALUES(notes)
+                    """),
+                    {
+                        "pid": pid,
+                        "pt": t_rec.get("problem_text", ""),
+                        "hef": bool(t_rec.get("has_essential_figure", False)),
+                        "fd": t_rec.get("figure_description", ""),
+                        "conf": t_rec.get("confidence", "medium"),
+                        "model": model,
+                        "notes": t_rec.get("notes", ""),
+                    },
+                )
+
+            # problem_contributions (hint & solution)
+            h_rec = hints.get(q, {})
+            for ctype in ("hint", "solution"):
+                content = (h_rec.get(ctype) or "").strip()
+                if not content:
+                    continue
+                conn.execute(
+                    sqlalchemy.text(
+                        "DELETE FROM problem_contributions WHERE problem_id = :pid AND username = :u AND contribution_type = :t"
+                    ),
+                    {"pid": pid, "u": DEFAULT_AI_USERNAME, "t": ctype},
+                )
+                conn.execute(
+                    sqlalchemy.text(
+                        "INSERT INTO problem_contributions (problem_id, username, contribution_type, content, points_awarded) "
+                        "VALUES (:pid, :u, :t, :c, 0)"
+                    ),
+                    {"pid": pid, "u": DEFAULT_AI_USERNAME, "t": ctype, "c": content},
+                )
+
+        print(f"Committed {len(all_qnums)} problems for {year} {level} {fmt} to S3 & MySQL.")
+
+
+# ---------------------------------------------------------------------------
+# Main entrypoint
+# ---------------------------------------------------------------------------
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Unified PDF-to-MathArena test ingestion tool.")
+    parser.add_argument("pdf_path", help="Path to the test PDF (or an existing staging directory to resume/commit)")
+    parser.add_argument("--type", dest="test_type", help="Test type (mathcounts, aime, amc, vamo, mock, or custom)")
+    parser.add_argument("--answer-pdf", help="Optional separate answer key PDF")
+    parser.add_argument("--answers-in-same-pdf", action="store_true", help="Also scan this PDF for answers")
+    parser.add_argument("--solutions-pdf", help="Optional separate solutions PDF")
+    parser.add_argument("--solutions-in-same-pdf", action="store_true", help="Also scan this PDF for worked solutions")
+    parser.add_argument("--year", help="Test year (e.g. 2025)")
+    parser.add_argument("--level", help="Test level/division (e.g. state, amc10, aime)")
+    parser.add_argument("--format", help="Test format (e.g. sprint, amc, aime)")
+    parser.add_argument("--stage-dir", help="Override staging directory")
+    parser.add_argument("--lite-model", default=DEFAULT_LITE_MODEL, help="Gemini model for box detection, text OCR, and batched tagging")
+    parser.add_argument("--model", default=DEFAULT_MODEL, help="Gemini model for hint/solution generation")
+    parser.add_argument("--dpi", type=int, default=200, help="Render DPI for saved page/crop PNGs")
+    parser.add_argument("--detect-dpi", type=int, default=140, help="Lower DPI sent to Gemini Vision for box detection")
+    parser.add_argument("--batch-size", type=int, default=10, help="Problems per topic+difficulty batch call")
+    parser.add_argument("--pad-px", type=int, default=8)
+    parser.add_argument("--skip-review", action="store_true", help="Skip launching review_boxes.py browser UI")
+    parser.add_argument("--skip-hints", action="store_true", help="Skip hint/solution generation")
+    parser.add_argument("--overwrite", action="store_true", help="Overwrite existing DB/S3 records")
+    parser.add_argument("--commit", action="store_true", help="Upload to S3 and write to MySQL (default is dry-run)")
+    args = parser.parse_args()
+
+    input_path = Path(args.pdf_path).expanduser().resolve()
+    types = load_test_types()
+
+    if input_path.is_dir() and (input_path / "manifest.json").exists():
+        stage_dir = input_path
+        manifest_path = stage_dir / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        type_key = manifest.get("test_type", "mock")
+        profile = types.get(type_key, {"display_name": type_key, "difficulty_model": "ai_estimate"})
+        year = str(manifest["year"])
+        level = str(manifest.get("level", ""))
+        fmt = str(manifest["format"])
+        pdf_path = Path(manifest.get("problem_pdf") or "")
+        answer_pdf = Path(manifest["answer_pdf"]) if manifest.get("answer_pdf") else None
+        same_pdf_answers = bool(answer_pdf and str(answer_pdf) == str(pdf_path))
+        solutions_pdf = Path(args.solutions_pdf).expanduser().resolve() if args.solutions_pdf else None
+        same_pdf_solutions = bool(args.solutions_in_same_pdf) or (stage_dir / "extracted_solutions.json").exists()
+        pages_dir = stage_dir / "pages"
+        crops_dir = stage_dir / "crops"
+        pages_dir.mkdir(parents=True, exist_ok=True)
+        crops_dir.mkdir(parents=True, exist_ok=True)
+    else:
+        pdf_path = input_path
+        type_key, profile = select_or_create_test_type(args.test_type, types)
+        year, level, fmt, answer_pdf, same_pdf_answers, solutions_pdf, same_pdf_solutions = prompt_test_metadata(
+            args, pdf_path, type_key, profile
+        )
+
+        slug_parts = [p for p in (year, _slugify(level) if level else "", _slugify(fmt)) if p]
+        stage_dir = (
+            Path(args.stage_dir).resolve()
+            if args.stage_dir
+            else REPO_ROOT / "staging" / "_".join(slug_parts)
+        )
+        pages_dir = stage_dir / "pages"
+        crops_dir = stage_dir / "crops"
+        pages_dir.mkdir(parents=True, exist_ok=True)
+        crops_dir.mkdir(parents=True, exist_ok=True)
+        manifest_path = stage_dir / "manifest.json"
+        if not manifest_path.exists() and not pdf_path.exists():
+            raise SystemExit(f"PDF not found: {pdf_path}")
+
+    _cached_key: Optional[str] = None
+
+    def get_api_key() -> str:
+        nonlocal _cached_key
+        if _cached_key is None:
+            _cached_key = detect_boxes.load_gemini_api_key()
+        return _cached_key
+
+    vision_instructions = profile.get("vision_instructions", "")
+
+    # Step 1: Box & answer detection (resumes if manifest.json already exists)
+    if manifest_path.exists():
+        print(f"\n[1/5] Resuming existing manifest at {manifest_path}")
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    else:
+        print(f"\n[1/5] Detecting bounding boxes for {pdf_path.name} ({profile['display_name']})...")
+        all_pages, totals = detect_boxes_for_pdf(
+            pdf_path, "problem", fmt, vision_instructions, pages_dir, get_api_key(),
+            args.lite_model, args.dpi, args.pad_px, detect_dpi=args.detect_dpi
+        )
+        if answer_pdf:
+            ans_pages, _ = detect_boxes_for_pdf(
+                answer_pdf, "answer", fmt, vision_instructions, pages_dir, get_api_key(),
+                args.lite_model, args.dpi, args.pad_px, detect_dpi=args.detect_dpi
+            )
+            all_pages.extend(ans_pages)
+        elif same_pdf_answers:
+            ans_pages, _ = detect_boxes_for_pdf(
+                pdf_path, "answer", fmt, vision_instructions, pages_dir, get_api_key(),
+                args.lite_model, args.dpi, args.pad_px, detect_dpi=args.detect_dpi
+            )
+            all_pages.extend(ans_pages)
+
+        manifest = {
+            "test_type": type_key,
+            "year": year,
+            "level": level,
+            "format": fmt,
+            "dpi": args.dpi,
+            "pad_px": args.pad_px,
+            "model": args.model,
+            "problem_pdf": str(pdf_path),
+            "answer_pdf": str(answer_pdf) if answer_pdf else (str(pdf_path) if same_pdf_answers else None),
+            "pages": all_pages,
+            "usage": totals,
+        }
+        manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+
+    # Step 2: Optional browser review
+    if not args.skip_review:
+        print(f"\n[2/5] Launching box review UI for {stage_dir.name} (press Ctrl+C in terminal when done)...")
+        try:
+            subprocess.run([sys.executable, str(REPO_ROOT / "review_boxes.py"), str(stage_dir)], check=False)
+        except KeyboardInterrupt:
+            pass
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+    problems, answers, warnings = publish_test.collect_items(manifest, stage_dir)
+    print(f"\nCollected {len(problems)} problems and {len(answers)} answers.")
+    for w in warnings[:10]:
+        print(f"  [warn] {w}")
+
+    # Step 3: Problem text extraction
+    print("\n[3/5] Extracting problem text...")
+    text_cache = stage_dir / "problem_text.json"
+    if text_cache.exists() and len(json.loads(text_cache.read_text(encoding="utf-8"))) >= len(problems):
+        texts = {int(k): v for k, v in json.loads(text_cache.read_text(encoding="utf-8")).items()}
+    else:
+        texts = extract_texts_for_problems(
+            problems,
+            crops_dir,
+            vision_instructions,
+            bool(profile.get("is_multiple_choice", False)),
+            get_api_key(),
+            args.lite_model,
+            text_cache,
+        )
+
+    # Step 4: Tags, primary/secondary leaves, and difficulty rating (batched)
+    print("\n[4/5] Assigning tags, primary/secondary leaves, and difficulty...")
+    topics_cache = stage_dir / "topics_and_difficulty.json"
+    if topics_cache.exists() and len(json.loads(topics_cache.read_text(encoding="utf-8"))) >= len(problems):
+        topics = {int(k): v for k, v in json.loads(topics_cache.read_text(encoding="utf-8")).items()}
+    else:
+        topics = assign_topics_and_difficulty(
+            problems,
+            texts,
+            profile,
+            level,
+            fmt,
+            get_api_key(),
+            args.lite_model,
+            topics_cache,
+            batch_size=args.batch_size,
+        )
+
+    # Step 5: Hints & solutions (preferring extracted PDF solutions when available)
+    extracted_solutions: Dict[int, Dict[str, str]] = {}
+    sol_cache = stage_dir / "extracted_solutions.json"
+    sol_source_pdf = solutions_pdf or (pdf_path if same_pdf_solutions else None)
+    if sol_cache.exists():
+        extracted_solutions = {int(k): v for k, v in json.loads(sol_cache.read_text(encoding="utf-8")).items()}
+    elif sol_source_pdf is not None:
+        print(f"\n[5/5] Extracting solutions from {sol_source_pdf.name}...")
+        extracted_solutions = extract_solutions_from_pdf(
+            sol_source_pdf,
+            vision_instructions,
+            get_api_key(),
+            args.lite_model,
+            args.detect_dpi,
+            sol_cache,
+        )
+
+    hints: Dict[int, Dict[str, Any]] = {}
+    hints_cache = stage_dir / "hints_solutions.json"
+    if hints_cache.exists() and len(json.loads(hints_cache.read_text(encoding="utf-8"))) >= len(problems):
+        hints = {int(k): v for k, v in json.loads(hints_cache.read_text(encoding="utf-8")).items()}
+    elif not args.skip_hints or extracted_solutions:
+        print("\n[5/5] Preparing hints and step-by-step solutions...")
+        hints = generate_hints_for_problems(
+            problems,
+            answers,
+            texts,
+            get_api_key(),
+            args.model,
+            hints_cache,
+            extracted_solutions=extracted_solutions,
+        )
+
+    review_html = stage_dir / "review_summary.html"
+    write_review_html(review_html, year, level, fmt, problems, answers, texts, topics, hints)
+    print(f"\nWrote visual review summary to {review_html}")
+
+    if not args.commit:
+        rel_stage = stage_dir
+        try:
+            rel_stage = stage_dir.relative_to(REPO_ROOT)
+        except ValueError:
+            pass
+
+        print("\nDRY-RUN complete. Inspect review_summary.html, then run:")
+        print(f"\n  # 1) Commit locally:")
+        print(f"  .venv/bin/python ingest_test.py {rel_stage} --skip-review --commit")
+        print(f"\n  # 2) Copy staging to production:")
+        print(f"  scp -r {rel_stage} ec2:~/MathArena/staging/")
+        print(f"\n  # 3) SSH to production and commit there (no API key needed):")
+        print(f"  ssh ec2")
+        print(f"  cd MathArena")
+        print(f"  .venv/bin/python ingest_test.py {rel_stage} --skip-review --commit")
+        return
+
+    print("\nCommitting to S3 & MySQL...")
+    commit_to_s3_and_db(
+        year, level, fmt, problems, answers, texts, topics, hints, args.model, args.overwrite
+    )
+
+
+if __name__ == "__main__":
+    main()

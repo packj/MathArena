@@ -371,17 +371,21 @@ def fetch_problems_by_filter(sql_db, filter_criteria, room_id=None):
             query = '''
                 SELECT id FROM problems
                 WHERE year BETWEEN :start_year AND :end_year
-                AND format IN :formats
-                AND level IN :levels
             '''
             params = {
                 'start_year': filter_criteria['start_year'],
                 'end_year': filter_criteria['end_year'],
-                'formats': tuple(filter_criteria['formats']),
-                'levels': tuple(filter_criteria['levels']),
                 'start_question': filter_criteria['start_question'],
                 'end_question': filter_criteria['end_question'],
             }
+
+            if filter_criteria.get('formats'):
+                query += " AND format IN :formats"
+                params['formats'] = tuple(filter_criteria['formats'])
+
+            if filter_criteria.get('levels'):
+                query += " AND (level IN :levels OR level IS NULL OR level = '')"
+                params['levels'] = tuple(filter_criteria['levels'])
 
             if filter_criteria.get('classifications'):
                 query += " AND classification IN :classifications"
@@ -427,6 +431,30 @@ def fetch_problems_by_filter(sql_db, filter_criteria, room_id=None):
         print(f"Error fetching problems by filter: {e}")
         problem_ids = []
     return problem_ids
+
+
+def get_problem_filter_options(sql_db):
+    """Return distinct non-empty formats and levels from `problems` for filter/playlist UIs."""
+    default_formats = ['sprint', 'target', 'team']
+    default_levels = ['school', 'chapter', 'state', 'national']
+    try:
+        with sql_db.connect() as conn:
+            fmt_rows = conn.execute(sqlalchemy.text('''
+                SELECT DISTINCT format FROM problems
+                WHERE format IS NOT NULL AND TRIM(format) != ''
+                ORDER BY format ASC
+            ''')).fetchall()
+            lvl_rows = conn.execute(sqlalchemy.text('''
+                SELECT DISTINCT level FROM problems
+                WHERE level IS NOT NULL AND TRIM(level) != ''
+                ORDER BY level ASC
+            ''')).fetchall()
+        formats = [str(r[0]).strip() for r in fmt_rows] or default_formats
+        levels = [str(r[0]).strip() for r in lvl_rows] or default_levels
+        return formats, levels
+    except Exception as e:
+        print(f"Error fetching problem filter options: {e}")
+        return default_formats, default_levels
 
 
 def get_all_filters(sql_db):
