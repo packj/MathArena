@@ -8,4 +8,5 @@ Werkzeug==2.3.8
 pyyaml==6.0.2
 boto3==1.38.34
 bcrypt==5.0.0
+pillow==11.3.0
 
