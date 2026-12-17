@@ -585,7 +585,7 @@ def load_filter(username):
             result = conn.execute(sqlalchemy.text('''
                 SELECT start_year, end_year, formats, levels, classifications, tags, start_question, end_question, shuffle
                 FROM filters
-                WHERE username = :username
+                WHERE TRIM(username) = TRIM(:username)
                 ORDER BY id DESC LIMIT 1
             '''), {'username': username}).fetchone()
 
