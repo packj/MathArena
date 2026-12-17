@@ -169,6 +169,7 @@
                 </select>
                 <input type="number" id="f-q" placeholder="Q#" min="1" style="max-width:60px;">
                 <button onclick="searchProblems(1)" style="padding:6px 12px; background:#3498db; color:white; border:none; border-radius:4px; cursor:pointer;">Search</button>
+                <button type="button" id="add-all-search-btn" onclick="addAllSearchResults()" disabled style="padding:6px 12px; background:#27ae60; color:white; border:none; border-radius:4px; cursor:pointer;">Add All</button>
             </div>
             <div id="total-label"></div>
             <table id="problem-table">
@@ -306,8 +307,10 @@
     }
 
     // ── Problem Browser ───────────────────────────────────────────────────
-    function searchProblems(page) {
-        currentPage = page;
+    let currentSearchProblems = [];
+    let currentSearchTotal = 0;
+
+    function buildSearchUrl(page) {
         const year   = document.getElementById('f-year').value;
         const fmt    = document.getElementById('f-format').value;
         const level  = document.getElementById('f-level').value;
@@ -317,11 +320,20 @@
         if (fmt)   url += `&format=${encodeURIComponent(fmt)}`;
         if (level) url += `&level=${encodeURIComponent(level)}`;
         if (q)     url += `&q=${encodeURIComponent(q)}`;
+        return url;
+    }
+
+    function searchProblems(page) {
+        currentPage = page;
+        const url = buildSearchUrl(page);
 
         fetch(url)
             .then(r => r.json())
             .then(data => {
                 totalPages = Math.ceil(data.total / data.per_page) || 1;
+                currentSearchTotal = data.total || 0;
+                currentSearchProblems = data.problems || [];
+                document.getElementById('add-all-search-btn').disabled = (currentSearchTotal === 0);
                 document.getElementById('total-label').textContent =
                     `${data.total} problem${data.total !== 1 ? 's' : ''} found (page ${currentPage}/${totalPages})`;
                 document.getElementById('page-label').textContent = `${currentPage} / ${totalPages}`;
@@ -355,6 +367,30 @@
             .replace(/'/g, '&#39;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;');
+    }
+
+    async function addAllSearchResults() {
+        if (!currentSearchTotal) return;
+        if (currentSearchTotal > 200 && !confirm(`Add all ${currentSearchTotal} matching problems?`)) {
+            return;
+        }
+        const btn = document.getElementById('add-all-search-btn');
+        btn.disabled = true;
+        try {
+            if (totalPages <= 1) {
+                currentSearchProblems.forEach(p => addProblem(p.id, p.label));
+            } else {
+                for (let p = 1; p <= totalPages; p++) {
+                    const resp = await fetch(buildSearchUrl(p));
+                    const data = await resp.json();
+                    (data.problems || []).forEach(item => addProblem(item.id, item.label));
+                }
+            }
+        } catch (err) {
+            console.error('Add All failed', err);
+        } finally {
+            btn.disabled = (currentSearchTotal === 0);
+        }
     }
 
     function handleAddClick(button) {
