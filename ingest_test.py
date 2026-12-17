@@ -34,20 +34,11 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import boto3
-import fitz  # PyMuPDF
-import requests
 import sqlalchemy
-from PIL import Image
 
 import apply_problem_text
-import apply_topic_tags
-import categorize_problems_text
 import db_aws
-import detect_boxes
-import extract_problem_text
-import generate_hints_solutions
 import publish_test
-import ratings
 from utils import ensure_contribution_tables
 
 REPO_ROOT = Path(__file__).resolve().parent
@@ -307,6 +298,10 @@ def detect_boxes_for_pdf(
     detect_dpi: int = 140,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, int]]:
     """Render PDF pages at `dpi` for crisp crops, and send `detect_dpi` image to Gemini Vision."""
+    import fitz  # PyMuPDF
+    from PIL import Image
+    import detect_boxes
+
     doc = fitz.open(str(pdf_path))
     if kind == "problem":
         base_prompt = (
@@ -421,6 +416,8 @@ def extract_texts_for_problems(
     cache_path: Path,
 ) -> Dict[int, Dict[str, Any]]:
     """Extract problem_text and figure metadata from locally cropped PNGs (resumable)."""
+    import extract_problem_text
+
     results: Dict[int, Dict[str, Any]] = {}
     if cache_path.exists():
         results = {int(k): v for k, v in json.loads(cache_path.read_text(encoding="utf-8")).items()}
@@ -461,6 +458,9 @@ def _call_gemini_topics_and_diff_batch(
     max_retries: int = 4,
 ) -> Dict[int, Dict[str, Any]]:
     """Classify a batch of problems into topic_tree_v2 + rate difficulty 1-10 in one API call."""
+    import requests
+    import categorize_problems_text
+
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     joined = "\n\n---\n\n".join(msg for _, msg in batch_items)
     prompt = (
@@ -524,6 +524,7 @@ def difficulty_to_hardness(
 ) -> float:
     """Convert difficulty into MathArena's initial_hardness scale (centered ~50)."""
     if difficulty_model == "mathcounts_points":
+        import ratings
         return float(ratings.compute_initial_hardness(qnum, level, fmt))
     return round(15.0 + (diff_1_to_10 - 1) * 12.0, 2)
 
@@ -540,6 +541,8 @@ def assign_topics_and_difficulty(
     batch_size: int = 10,
 ) -> Dict[int, Dict[str, Any]]:
     """Assign classification, primary/secondary leaves from topic_tree_v2.json, and difficulty in batches."""
+    import categorize_problems_text
+
     results: Dict[int, Dict[str, Any]] = {}
     if cache_path.exists():
         results = {int(k): v for k, v in json.loads(cache_path.read_text(encoding="utf-8")).items()}
@@ -609,6 +612,10 @@ def extract_solutions_from_pdf(
     if cache_path.exists():
         return {int(k): v for k, v in json.loads(cache_path.read_text(encoding="utf-8")).items()}
 
+    import fitz  # PyMuPDF
+    from PIL import Image
+    import detect_boxes
+
     doc = fitz.open(str(pdf_path))
     base_prompt = (
         "Extract any worked solutions on this math competition PDF page. "
@@ -674,6 +681,8 @@ def generate_hints_for_problems(
     extracted_solutions: Optional[Dict[int, Dict[str, str]]] = None,
 ) -> Dict[int, Dict[str, Any]]:
     """Use extracted official solutions when available; generate AI hint/solution only for remaining problems."""
+    import generate_hints_solutions
+
     results: Dict[int, Dict[str, Any]] = {}
     if cache_path.exists():
         results = {int(k): v for k, v in json.loads(cache_path.read_text(encoding="utf-8")).items()}
@@ -1026,6 +1035,7 @@ def main() -> None:
     def get_api_key() -> str:
         nonlocal _cached_key
         if _cached_key is None:
+            import detect_boxes
             _cached_key = detect_boxes.load_gemini_api_key()
         return _cached_key
 
