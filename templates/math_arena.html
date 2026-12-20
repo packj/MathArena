@@ -47,10 +47,10 @@
     </style>
 </head>
 <body>
-    {% from '_nav_icons.html' import home_icon, logout_icon %}
+    {% from '_nav_icons.html' import home_icon, user_menu %}
     <div class="banner" style="display: flex; width: 100%; height: 50px; background-color: #333; color: white; align-items: center;">
         <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/main_landing'" title="Back to Home" aria-label="Back to Home">{{ home_icon() }}</div>
-        <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/logout'" title="Logout" aria-label="Logout">{{ logout_icon() }}</div>
+        {{ user_menu(session.get('username', '')) }}
     </div>
     <h1 style="text-align: center; margin-top: 40px; margin-bottom: 30px;">Math Arena Lobby</h1>
     {% if error_message %}

@@ -109,11 +109,10 @@
     </style>
 </head>
 <body>
-    {% from '_nav_icons.html' import home_icon, profile_icon, logout_icon %}
+    {% from '_nav_icons.html' import home_icon, user_menu %}
     <div class="banner">
         <div class="banner-section" onclick="window.location.href='/main_landing'" title="Home" aria-label="Home">{{ home_icon() }}</div>
-        <div class="banner-section" onclick="window.location.href='/profile/{{ session['username'] }}'" title="Profile" aria-label="Profile">{{ profile_icon() }}</div>
-        <div class="banner-section" onclick="window.location.href='/logout'" title="Logout" aria-label="Logout">{{ logout_icon() }}</div>
+        {{ user_menu(session.get('username', '')) }}
     </div>
 
     <div class="summary-card">

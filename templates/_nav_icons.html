@@ -19,3 +19,122 @@
     <line x1="21" y1="12" x2="9" y2="12"></line>
 </svg>
 {% endmacro %}
+
+{% macro user_menu(username, logout_url='/logout') %}
+<style>
+    .user-menu-wrapper {
+        flex: 1;
+        position: relative;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .user-menu-trigger {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        background: none;
+        border: none;
+        color: inherit;
+        font: inherit;
+        font-weight: bold;
+        cursor: pointer;
+        padding: 0 10px;
+        white-space: nowrap;
+    }
+    .user-menu-trigger:hover {
+        background-color: rgba(255, 255, 255, 0.12);
+        color: #ffd700;
+    }
+    .user-menu-dropdown {
+        display: none;
+        position: absolute;
+        top: 100%;
+        right: 8px;
+        min-width: 190px;
+        background-color: #ffffff;
+        color: #1e293b;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+        padding: 6px 0;
+        z-index: 9999;
+        text-align: left;
+    }
+    .user-menu-dropdown.open {
+        display: block;
+    }
+    .user-menu-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        color: #1e293b;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: normal;
+        white-space: nowrap;
+        transition: background-color 0.15s ease;
+    }
+    .user-menu-item:hover {
+        background-color: #f1f5f9;
+        color: #0f172a;
+    }
+    .user-menu-item.sign-out {
+        border-top: 1px solid #e2e8f0;
+        margin-top: 4px;
+        padding-top: 10px;
+        color: #b91c1c;
+    }
+    .user-menu-item.sign-out:hover {
+        background-color: #fef2f2;
+        color: #991b1b;
+    }
+</style>
+<div class="user-menu-wrapper">
+    <button type="button" class="banner-section user-menu-trigger" aria-haspopup="true" aria-expanded="false" onclick="toggleUserMenu(event, this)">
+        <span>{{ username }}</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+    </button>
+    <div class="user-menu-dropdown" role="menu">
+        <a href="{{ '/profile/' ~ username if username else '/profile' }}" class="user-menu-item" role="menuitem">🏆 Achievements</a>
+        <a href="/change_password" class="user-menu-item" role="menuitem">🔒 Change Password</a>
+        <a href="{{ logout_url }}" class="user-menu-item sign-out" role="menuitem">🚪 Sign Out</a>
+    </div>
+</div>
+<script>
+    if (!window.toggleUserMenu) {
+        window.toggleUserMenu = function(event, btn) {
+            event.stopPropagation();
+            var wrapper = btn.closest('.user-menu-wrapper');
+            var dropdown = wrapper.querySelector('.user-menu-dropdown');
+            var isOpen = dropdown.classList.toggle('open');
+            btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        };
+        document.addEventListener('click', function(event) {
+            document.querySelectorAll('.user-menu-dropdown.open').forEach(function(dropdown) {
+                if (!dropdown.closest('.user-menu-wrapper').contains(event.target)) {
+                    dropdown.classList.remove('open');
+                    var btn = dropdown.closest('.user-menu-wrapper').querySelector('.user-menu-trigger');
+                    if (btn) btn.setAttribute('aria-expanded', 'false');
+                }
+            });
+        });
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                document.querySelectorAll('.user-menu-dropdown.open').forEach(function(dropdown) {
+                    dropdown.classList.remove('open');
+                    var btn = dropdown.closest('.user-menu-wrapper').querySelector('.user-menu-trigger');
+                    if (btn) btn.setAttribute('aria-expanded', 'false');
+                });
+            }
+        });
+    }
+</script>
+{% endmacro %}
