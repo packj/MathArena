@@ -414,10 +414,10 @@
     </style>
 </head>
 <body>
-    {% from '_nav_icons.html' import home_icon, user_menu %}
+    {% from '_nav_icons.html' import home_icon, leaderboard_icon, user_menu %}
     <div class="banner">
         <div class="banner-section" onclick="window.location.href='/main_landing'" title="Home" aria-label="Home">{{ home_icon() }}</div>
-        <div class="banner-section" onclick="window.location.href='/leaderboard'">Leaderboard</div>
+        <div class="banner-section" onclick="window.location.href='/leaderboard'" title="Leaderboard" aria-label="Leaderboard">{{ leaderboard_icon() }}</div>
         {{ user_menu(session.get('username', '')) }}
     </div>
 
