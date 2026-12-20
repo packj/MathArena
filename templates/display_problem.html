@@ -1,6 +1,8 @@
 <!doctype html>
 <html>
 <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Problem</title>
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
     <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any">
@@ -98,6 +100,42 @@
         .square.green { background-color: #4CAF50; }
         .square.yellow { background-color: #FFC107; }
         .square.orange { background-color: #FF5722; }
+        #user-answer {
+            font-size: 16px;
+        }
+        @media (max-width: 768px) {
+            .top-buttons > span {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 4px 12px;
+            }
+            .top-buttons > span > span {
+                margin-right: 0 !important;
+            }
+            form[action="/submit_answer"] {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                align-items: center;
+                gap: 8px;
+                padding: 0 10px;
+            }
+            .nav-buttons {
+                gap: 16px;
+            }
+            .bottom-buttons button {
+                margin: 0;
+            }
+            .score-buttons, .bottom-buttons, .recommend-buttons {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            .video-section iframe {
+                max-width: 100%;
+                height: auto;
+                aspect-ratio: 16 / 9;
+            }
+        }
     </style>
 </head>
 <body>
@@ -260,14 +298,19 @@
     {% elif not show_answer %}
     <form method="post" action="/submit_answer">
         <label for="user-answer">Your Answer:</label>
-        <input type="text" id="user-answer" name="user_answer" placeholder="Enter your answer here" autofocus>
+        <input type="text" id="user-answer" name="user_answer" placeholder="Enter your answer here">
         <button type="submit" id="submit-answer" class="prominent-button" disabled>Submit</button>
     </form>
     <script>
         const userAnswerInput = document.getElementById('user-answer');
         const submitAnswerButton = document.getElementById('submit-answer');
         if (userAnswerInput) {
-            userAnswerInput.focus();
+            const isDesktopPointer = window.matchMedia
+                ? window.matchMedia('(hover: hover) and (pointer: fine)').matches
+                : true;
+            if (isDesktopPointer) {
+                userAnswerInput.focus();
+            }
             userAnswerInput.addEventListener('input', () => {
                 submitAnswerButton.disabled = userAnswerInput.value.trim() === '';
             });
