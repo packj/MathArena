@@ -411,6 +411,74 @@
             text-decoration: underline;
             color: #93c5fd;
         }
+        .mode-toggle-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid #283548;
+        }
+        .mode-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #64748b;
+            cursor: pointer;
+            user-select: none;
+            transition: color 0.2s ease;
+        }
+        .mode-label.active {
+            color: #f8fafc;
+        }
+        .mode-switch {
+            position: relative;
+            width: 48px;
+            height: 26px;
+            border-radius: 999px;
+            background: #334155;
+            border: 1px solid #475569;
+            cursor: pointer;
+            padding: 0;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .mode-switch.tree-active {
+            background: #2563eb;
+            border-color: #60a5fa;
+        }
+        .mode-knob {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #f8fafc;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+            transition: transform 0.2s ease;
+        }
+        .mode-switch.tree-active .mode-knob {
+            transform: translateX(22px);
+        }
+        .tree-node-group {
+            cursor: pointer;
+        }
+        .tree-node-group:hover rect {
+            filter: brightness(1.18);
+        }
+        .tree-node-group.descendant-highlight rect {
+            stroke: #ffffff !important;
+            stroke-width: 2.6;
+        }
+        .tree-node-label {
+            fill: #f8fafc;
+            font-size: 11px;
+            font-weight: 600;
+            text-anchor: middle;
+            dominant-baseline: central;
+            pointer-events: none;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+        }
     </style>
 </head>
 <body>
@@ -448,6 +516,13 @@
                     </div>
                 </div>
                 <svg id="mathTreeSvg" class="svg-stage" viewBox="0 0 760 480" preserveAspectRatio="xMidYMid meet"></svg>
+                <div class="mode-toggle-bar">
+                    <span class="mode-label active" id="labelCanopy" onclick="setViewMode('canopy')">Canopy Mode</span>
+                    <button type="button" id="modeSwitch" class="mode-switch" role="switch" aria-checked="false" aria-label="Toggle between Canopy Mode and Tree Mode" onclick="toggleViewMode()">
+                        <span class="mode-knob"></span>
+                    </button>
+                    <span class="mode-label" id="labelTree" onclick="setViewMode('tree')">Tree Mode</span>
+                </div>
             </div>
 
             <div class="side-panel">
@@ -509,6 +584,7 @@
 
         let navStack = []; // [] = Level 1, [l1] = Level 2, [l1, l2] = Level 3, etc.
         let selectedNodeId = null;
+        let viewMode = 'canopy'; // 'canopy' | 'tree'
 
         function polyAreaAndCentroid(pts) {
             if (!pts || pts.length < 3) return { area: 0, cx: 380, cy: 240 };
@@ -691,15 +767,20 @@
             document.getElementById('detailDesc').textContent = node.description || '';
             document.getElementById('statAttempts').textContent = node.attempts;
             document.getElementById('statWeighted').textContent =
-                node.weighted_score !== null ? `${Math.round(node.weighted_score * 100)}%` : '—';
+                node.weighted_score !== null && node.weighted_score !== undefined ? `${Math.round(node.weighted_score * 100)}%` : '—';
             document.getElementById('statAccuracy').textContent =
-                node.accuracy !== null ? `${Math.round(node.accuracy * 100)}%` : '—';
+                node.accuracy !== null && node.accuracy !== undefined ? `${Math.round(node.accuracy * 100)}%` : '—';
             document.getElementById('statHardness').textContent =
-                node.avg_hardness !== null ? node.avg_hardness : '—';
+                node.avg_hardness !== null && node.avg_hardness !== undefined ? node.avg_hardness : '—';
 
             actions.innerHTML = '';
 
-            if (node.level === 1 && node.children && node.children.length > 0) {
+            if (node.id === '__root__') {
+                loadLessonForNode(null);
+                return;
+            }
+
+            if (viewMode === 'canopy' && node.level === 1 && node.children && node.children.length > 0) {
                 const drillBtn = document.createElement('button');
                 drillBtn.className = 'btn-nav btn-block';
                 drillBtn.textContent = `🔍 Explore ${node.children.length} Subtopics`;
@@ -919,7 +1000,220 @@
             }
         }
 
+        function buildFullTreeStructure() {
+            const rootNode = {
+                id: '__root__',
+                name: 'All Topics',
+                description: 'Complete Math Tree across all categories and subtopics.',
+                level: 0,
+                attempts: TREE_DATA.total_attempts || 0,
+                weighted_score: null,
+                accuracy: null,
+                avg_hardness: null,
+                fill_color: (TREE_DATA.total_attempts || 0) > 0 ? '#1e3a5f' : '#111318',
+                border_color: (TREE_DATA.total_attempts || 0) > 0 ? '#60a5fa' : '#334155',
+                children: TREE_DATA.topics || [],
+                has_lesson: false,
+            };
+
+            let maxLevel = 0;
+            function annotate(node, depth) {
+                node._treeLevel = depth;
+                if (depth > maxLevel) maxLevel = depth;
+                const ch = node.children || [];
+                if (ch.length === 0) {
+                    node._leafCount = 1;
+                    node._isLeaf = true;
+                } else {
+                    let sum = 0;
+                    ch.forEach(c => {
+                        sum += annotate(c, depth + 1);
+                    });
+                    node._leafCount = sum;
+                    node._isLeaf = false;
+                }
+                return node._leafCount;
+            }
+            const totalLeaves = annotate(rootNode, 0);
+            return { rootNode, maxLevel, totalLeaves };
+        }
+
+        function collectDescendantIds(node, set) {
+            if (!node) return;
+            set.add(node.id);
+            (node.children || []).forEach(c => collectDescendantIds(c, set));
+        }
+
+        function findNodeInTree(node, id) {
+            if (!node) return null;
+            if (node.id === id) return node;
+            for (const c of (node.children || [])) {
+                const found = findNodeInTree(c, id);
+                if (found) return found;
+            }
+            return null;
+        }
+
+        function renderTreeMode() {
+            svg.innerHTML = '';
+            const { rootNode, maxLevel, totalLeaves } = buildFullTreeStructure();
+            if (totalLeaves === 0) return;
+
+            const W = 760, H = 480;
+            const padX = 20, padY = 24;
+            const fullWidth = W - 2 * padX;
+            const usableHeight = H - 2 * padY;
+            const rowStep = maxLevel > 0 ? usableHeight / (maxLevel + 1) : usableHeight;
+            const rectHeight = Math.min(48, Math.max(28, rowStep * 0.62));
+
+            function kForNode(node) {
+                if (node._isLeaf) return 1.0;
+                if (maxLevel === 0) return 1.0;
+                return 0.30 + 0.70 * (node._treeLevel / maxLevel);
+            }
+
+            const layoutNodes = [];
+            const edges = [];
+
+            function layout(node, x0) {
+                const slotWidth = node._leafCount * (fullWidth / totalLeaves);
+                const k = kForNode(node);
+                const rectWidth = k * node._leafCount * (fullWidth / totalLeaves);
+                const rectX = x0 + (slotWidth - rectWidth) / 2;
+                const rowY = padY + (maxLevel - node._treeLevel) * rowStep + (rowStep - rectHeight) / 2;
+
+                layoutNodes.push({ node, x: rectX, y: rowY, w: rectWidth, h: rectHeight });
+
+                let childX = x0;
+                (node.children || []).forEach(child => {
+                    const childSlotWidth = child._leafCount * (fullWidth / totalLeaves);
+                    const childK = kForNode(child);
+                    const childRectWidth = childK * child._leafCount * (fullWidth / totalLeaves);
+                    const childCenterX = childX + childSlotWidth / 2;
+                    const childBottomY = padY + (maxLevel - child._treeLevel) * rowStep + (rowStep - rectHeight) / 2 + rectHeight;
+                    const parentCenterX = rectX + rectWidth / 2;
+                    const parentTopY = rowY;
+                    edges.push({ x1: parentCenterX, y1: parentTopY, x2: childCenterX, y2: childBottomY, childId: child.id });
+                    layout(child, childX);
+                    childX += childSlotWidth;
+                });
+            }
+
+            layout(rootNode, padX);
+
+            const selectedNode = selectedNodeId ? findNodeInTree(rootNode, selectedNodeId) : null;
+            const highlightedIds = new Set();
+            if (selectedNode) {
+                collectDescendantIds(selectedNode, highlightedIds);
+            }
+
+            // Draw branch connectors behind rectangles
+            const edgeLayer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            edges.forEach(e => {
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', e.x1.toFixed(1));
+                line.setAttribute('y1', e.y1.toFixed(1));
+                line.setAttribute('x2', e.x2.toFixed(1));
+                line.setAttribute('y2', e.y2.toFixed(1));
+                const isHl = highlightedIds.has(e.childId);
+                line.setAttribute('stroke', isHl ? 'rgba(255,255,255,0.55)' : 'rgba(148,163,184,0.28)');
+                line.setAttribute('stroke-width', isHl ? '1.6' : '1');
+                edgeLayer.appendChild(line);
+            });
+            svg.appendChild(edgeLayer);
+
+            const normalGroups = [];
+            const highlightedGroups = [];
+
+            layoutNodes.forEach(({ node, x, y, w, h }) => {
+                const isHighlighted = highlightedIds.has(node.id);
+                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                g.setAttribute('class', 'tree-node-group' + (isHighlighted ? ' descendant-highlight' : ''));
+
+                const titleEl = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+                const scoreStr = (node.weighted_score !== null && node.weighted_score !== undefined)
+                    ? ` · ${Math.round(node.weighted_score * 100)}%`
+                    : '';
+                titleEl.textContent = `${node.name} (${node.attempts || 0} tried${scoreStr})`;
+                g.appendChild(titleEl);
+
+                const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                rect.setAttribute('x', x.toFixed(1));
+                rect.setAttribute('y', y.toFixed(1));
+                rect.setAttribute('width', Math.max(2, w).toFixed(1));
+                rect.setAttribute('height', h.toFixed(1));
+                rect.setAttribute('rx', w >= 12 ? '4' : '1.5');
+                rect.setAttribute('fill', node.fill_color || '#111318');
+                rect.setAttribute('stroke', node.border_color || '#334155');
+                rect.setAttribute('stroke-width', '1.4');
+                g.appendChild(rect);
+
+                if (w >= 48) {
+                    const maxChars = Math.max(4, Math.floor((w - 8) / 6.5));
+                    const rawName = node.is_foundational ? `* ${node.name}` : node.name;
+                    const labelText = rawName.length > maxChars
+                        ? rawName.slice(0, Math.max(2, maxChars - 1)).trimEnd() + '…'
+                        : rawName;
+                    const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    txt.setAttribute('x', (x + w / 2).toFixed(1));
+                    txt.setAttribute('y', (y + h / 2).toFixed(1));
+                    txt.setAttribute('class', 'tree-node-label');
+                    txt.textContent = labelText;
+                    g.appendChild(txt);
+                }
+
+                g.addEventListener('click', () => {
+                    updateDetailPanel(node);
+                    renderTreeMode();
+                });
+
+                if (isHighlighted) {
+                    highlightedGroups.push(g);
+                } else {
+                    normalGroups.push(g);
+                }
+            });
+
+            normalGroups.forEach(g => svg.appendChild(g));
+            highlightedGroups.forEach(g => svg.appendChild(g));
+        }
+
+        function setViewMode(mode) {
+            if (mode !== 'canopy' && mode !== 'tree') return;
+            viewMode = mode;
+            const sw = document.getElementById('modeSwitch');
+            const lblCanopy = document.getElementById('labelCanopy');
+            const lblTree = document.getElementById('labelTree');
+            if (mode === 'tree') {
+                sw.classList.add('tree-active');
+                sw.setAttribute('aria-checked', 'true');
+                lblCanopy.classList.remove('active');
+                lblTree.classList.add('active');
+                upBtn.disabled = true;
+                breadcrumbText.innerHTML = '<strong>Full Math Tree</strong> (All Levels)';
+                hintText.textContent = 'Click any node to select & highlight its descendancy';
+                renderTreeMode();
+            } else {
+                sw.classList.remove('tree-active');
+                sw.setAttribute('aria-checked', 'false');
+                lblCanopy.classList.add('active');
+                lblTree.classList.remove('active');
+                if (selectedNodeId === '__root__') {
+                    selectedNodeId = null;
+                }
+                renderCurrentLevel(selectedNodeId);
+            }
+        }
+
+        function toggleViewMode() {
+            setViewMode(viewMode === 'canopy' ? 'tree' : 'canopy');
+        }
+
         function renderCurrentLevel(initialSelectedId = null) {
+            if (viewMode === 'tree') {
+                renderTreeMode();
+                return;
+            }
             const nodes = navStack.length === 0
                 ? (TREE_DATA.topics || [])
                 : (navStack[navStack.length - 1].children || []);
