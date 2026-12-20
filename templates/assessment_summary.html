@@ -26,6 +26,10 @@
             text-align: center;
             cursor: pointer;
             font-weight: bold;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         .summary-card {
             max-width: 640px;
@@ -105,10 +109,11 @@
     </style>
 </head>
 <body>
+    {% from '_nav_icons.html' import home_icon, profile_icon, logout_icon %}
     <div class="banner">
-        <div class="banner-section" onclick="window.location.href='/main_landing'">Home</div>
-        <div class="banner-section" onclick="window.location.href='/profile/{{ session['username'] }}'">Profile</div>
-        <div class="banner-section" onclick="window.location.href='/logout'">Logout</div>
+        <div class="banner-section" onclick="window.location.href='/main_landing'" title="Home" aria-label="Home">{{ home_icon() }}</div>
+        <div class="banner-section" onclick="window.location.href='/profile/{{ session['username'] }}'" title="Profile" aria-label="Profile">{{ profile_icon() }}</div>
+        <div class="banner-section" onclick="window.location.href='/logout'" title="Logout" aria-label="Logout">{{ logout_icon() }}</div>
     </div>
 
     <div class="summary-card">

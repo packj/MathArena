@@ -72,10 +72,11 @@
 </head>
 
 <body>
+    {% from '_nav_icons.html' import home_icon, logout_icon %}
     <div class="banner" style="display: flex; width: 100%; height: 50px; background-color: #333; color: white; align-items: center;">
-        <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/main_landing'" title="Back to Home">Home</div>
+        <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/main_landing'" title="Back to Home" aria-label="Back to Home">{{ home_icon() }}</div>
         <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/arena/exit_room'" title="Exit Room">Exit Room</div>
-        <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/arena/leave_room_and_logout'">Logout</div>
+        <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/arena/leave_room_and_logout'" title="Logout" aria-label="Logout">{{ logout_icon() }}</div>
     </div>
 <div style="background-color: {{ room_color }}; padding: 20px; text-align: center;">
     <h1>{{ room_name }} Room Setup</h1>

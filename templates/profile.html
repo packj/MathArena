@@ -219,10 +219,11 @@
     </style>
 </head>
 <body>
+    {% from '_nav_icons.html' import home_icon, logout_icon %}
     <div class="banner">
-        <div class="banner-section" onclick="window.location.href='/main_landing'" title="Back to Home">Home</div>
+        <div class="banner-section" onclick="window.location.href='/main_landing'" title="Home" aria-label="Home">{{ home_icon() }}</div>
         <div class="banner-section" onclick="window.location.href='/leaderboard'">Leaderboard</div>
-        <div class="banner-section" onclick="window.location.href='/logout'">Logout</div>
+        <div class="banner-section" onclick="window.location.href='/logout'" title="Logout" aria-label="Logout">{{ logout_icon() }}</div>
     </div>
 
     <div class="profile-container">
@@ -264,6 +265,9 @@
                 <a href="/math_tree/{{ user }}" style="display: inline-block; background: #16a34a; color: white; padding: 8px 18px; border-radius: 6px; text-decoration: none; font-weight: bold;">🌳 Math Tree</a>
                 {% if user == session.get('username') and user_stats.get('rating_attempts', 0) == 0 and not user_stats.get('assessment_completed', False) %}
                 <a href="/assessment/start" style="display: inline-block; background: #1976d2; color: white; padding: 8px 18px; border-radius: 6px; text-decoration: none; font-weight: bold;">🎯 Take 10-Problem Initial Assessment</a>
+                {% endif %}
+                {% if user == session.get('username') %}
+                <a href="/change_password" style="display: inline-block; background: #475569; color: white; padding: 8px 18px; border-radius: 6px; text-decoration: none; font-weight: bold;">🔒 Change Password</a>
                 {% endif %}
             </div>
         </div>
