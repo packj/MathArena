@@ -146,22 +146,28 @@ class TestAnswerScoring(unittest.TestCase):
         self.assertTrue(check_answer_match("5·π", None, "5*pi"))
 
     def test_mixed_numbers(self):
-        self.assertEqual(normalize_math_answer("4 3/4"), "19/4")
-        self.assertEqual(normalize_math_answer("-2 1/3"), "-7/3")
-        self.assertEqual(normalize_math_answer("4 6/8"), "38/8")
-        self.assertTrue(check_answer_match("4 3/4", None, "19/4"))
-        self.assertTrue(check_answer_match("19/4", None, "4 3/4"))
+        # Preserve canonical "whole num/den" without converting to/from improper fractions (MathCounts rule)
+        self.assertEqual(normalize_math_answer("4 3/4"), "4 3/4")
+        self.assertEqual(normalize_math_answer("4  3 / 4"), "4 3/4")
+        self.assertEqual(normalize_math_answer("-2 1/3"), "-2 1/3")
         self.assertTrue(check_answer_match("4 3/4", None, "4 3/4"))
-        # Unreduced mixed number should not match reduced improper fraction
-        self.assertFalse(check_answer_match("4 6/8", None, "19/4"))
+        self.assertTrue(check_answer_match("4  3 / 4", None, "4 3/4"))
+        # Mixed numbers and improper fractions must NOT match each other unless listed in accepted_answers
+        self.assertFalse(check_answer_match("4 3/4", None, "19/4"))
+        self.assertFalse(check_answer_match("19/4", None, "4 3/4"))
+        self.assertFalse(check_answer_match("4 6/8", None, "4 3/4"))
+        self.assertTrue(check_answer_match("4 3/4", '["19/4", "4 3/4"]', "19/4"))
 
     def test_evaluate_submission_deduplicated(self):
         cands = collect_answer_candidates("19/4", '["19/4", "4 3/4", "", null]')
         self.assertEqual(cands, ["19/4", "4 3/4"])
-        res_ok = evaluate_submission("4 3/4", "19/4", '["4.75"]')
+        res_ok = evaluate_submission("4 3/4", "19/4", '["4 3/4"]')
         self.assertTrue(res_ok["matched"])
         self.assertTrue(res_ok["is_unambiguous"])
         self.assertTrue(res_ok["can_auto_grade"])
+        res_strict = evaluate_submission("4 3/4", "19/4", None)
+        self.assertFalse(res_strict["matched"])
+        self.assertTrue(res_strict["can_auto_grade"])
         res_bad = evaluate_submission("5", "3*sqrt(2)", None)
         self.assertFalse(res_bad["matched"])
         self.assertFalse(res_bad["is_unambiguous"])

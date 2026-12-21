@@ -202,38 +202,17 @@ import json
 import math
 import re
 
-def _convert_mixed_number(s: str) -> str:
-    """
-    Convert a mixed number like '4 3/4' or '-2 1/3' into an improper fraction
-    ('19/4', '-7/3') without auto-reducing the fraction so unreduced entries
-    like '4 6/8' do not match '19/4'.
-    """
-    m = re.fullmatch(r'(-?\d+)\s+(\d+)\s*/\s*(\d+)', s)
-    if not m:
-        return s
-    whole_str, num_str, den_str = m.groups()
-    whole = int(whole_str)
-    num = int(num_str)
-    den = int(den_str)
-    if den == 0:
-        return s
-    if whole_str.startswith('-'):
-        imp_num = -(abs(whole) * den + num)
-    else:
-        imp_num = whole * den + num
-    return f'{imp_num}/{den}'
-
-
 def normalize_math_answer(ans: str) -> str:
     """
     Normalizes a mathematical answer string for comparison:
     - Strips leading/trailing spaces and lowercases
     - Strips surrounding currency symbols ($) and percent (%)
     - Strips commas in numbers (e.g. 1,000 -> 1000)
-    - Converts mixed numbers (e.g. 4 3/4 -> 19/4)
+    - Preserves mixed-number separation as a single space (e.g. 4  3 / 4 -> 4 3/4)
+      without converting between mixed numbers and improper fractions (per MathCounts rules)
     - Normalizes a.m. / p.m. (e.g. 10:25 a.m. -> 10:25am)
     - Replaces LaTeX/Unicode commands: \pi/π -> pi, \sqrt/√ -> sqrt, \cdot/\times/·/× -> *
-    - Removes whitespace
+    - Removes other internal whitespace
     - Replaces implicit multiplication: 2pi -> 2*pi, 3sqrt(2) -> 3*sqrt(2)
     """
     if not ans:
@@ -246,8 +225,10 @@ def normalize_math_answer(ans: str) -> str:
     # Strip commas in thousands-separated numbers (e.g., 1,000 -> 1000) without breaking tuples like (1,1)
     s = re.sub(r'(?<=\d),(?=\d{3}(?!\d))', '', s)
 
-    # Convert mixed numbers BEFORE removing internal whitespace
-    s = _convert_mixed_number(s)
+    # Preserve mixed numbers in canonical "whole num/den" form without converting to improper fractions
+    mixed_m = re.fullmatch(r'(-?\d+)\s+(\d+)\s*/\s*(\d+)', s)
+    if mixed_m:
+        return f"{mixed_m.group(1)} {mixed_m.group(2)}/{mixed_m.group(3)}"
 
     # Normalize a.m. / p.m.
     s = re.sub(r'(?<![a-z])([ap])\.m\.?', r'\1m', s)
