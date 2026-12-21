@@ -17,7 +17,7 @@ from contributions import contrib_bp
 from playlists import playlists_bp  # Import the playlists Blueprint
 from utils import (
     login_required, fetch_problems_by_filter, get_all_filters, get_sorted_tag_set,
-    get_problem_filter_options, check_answer_match, is_unambiguous_math_answer, is_auto_gradable_answer,
+    get_problem_filter_options, check_answer_match, is_unambiguous_math_answer, is_auto_gradable_answer, evaluate_submission, get_user_daily_stats,
     calculate_regular_points, ensure_contribution_tables
 )  # Import from utils
 from badges import get_user_stats, evaluate_all_badges, ALL_BADGE_DEFINITIONS
@@ -468,9 +468,11 @@ def main_landing():
     star_notification = session.pop('star_notification', None)
 
     user_rating_info = {'rating': 50.0, 'rating_attempts': 0, 'assessment_completed': False}
+    daily_stats = {'solved_today': 0, 'current_day_streak': 0}
     try:
         with sql_db.connect() as conn:
             user_rating_info = get_user_rating_info(conn, username)
+            daily_stats = get_user_daily_stats(conn, username)
     except Exception as e:
         print(f"Error fetching user rating info for main_landing: {e}")
 
@@ -479,6 +481,7 @@ def main_landing():
         badge_notification=badge_notification,
         star_notification=star_notification,
         user_rating_info=user_rating_info,
+        daily_stats=daily_stats,
     )
 
 
@@ -1198,26 +1201,9 @@ def submit_answer():
                 if prob:
                     accepted_answers_json = prob[0]
                     true_answer = prob[1]
-                    if (accepted_answers_json or true_answer) and check_answer_match(user_answer, accepted_answers_json, true_answer):
-                        matched = True
-
-                    # Determine if the correct answer can be auto-graded on mismatch
-                    # Check true_answer or any accepted answer
-                    cand_answers = []
-                    if true_answer:
-                        cand_answers.append(true_answer)
-                    if accepted_answers_json:
-                        try:
-                            parsed = json.loads(accepted_answers_json)
-                            if isinstance(parsed, list):
-                                cand_answers.extend(parsed)
-                            elif isinstance(parsed, str):
-                                cand_answers.append(parsed)
-                        except Exception:
-                            cand_answers.append(accepted_answers_json)
-
-                    if cand_answers:
-                        can_auto_grade = any(is_auto_gradable_answer(c) for c in cand_answers)
+                    eval_result = evaluate_submission(user_answer, true_answer, accepted_answers_json)
+                    matched = eval_result['matched']
+                    can_auto_grade = eval_result['can_auto_grade']
         except Exception as e:
             print(f"Error checking answer match: {e}")
 

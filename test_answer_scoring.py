@@ -4,6 +4,9 @@ from utils import (
     check_answer_match,
     is_unambiguous_math_answer,
     is_auto_gradable_answer,
+    collect_answer_candidates,
+    evaluate_submission,
+    get_user_daily_stats,
     _parse_numeric_value,
 )
 
@@ -141,6 +144,61 @@ class TestAnswerScoring(unittest.TestCase):
         self.assertEqual(normalize_math_answer("5×π"), "5*pi")
         self.assertTrue(check_answer_match("3√2", None, "3*sqrt(2)"))
         self.assertTrue(check_answer_match("5·π", None, "5*pi"))
+
+    def test_mixed_numbers(self):
+        self.assertEqual(normalize_math_answer("4 3/4"), "19/4")
+        self.assertEqual(normalize_math_answer("-2 1/3"), "-7/3")
+        self.assertEqual(normalize_math_answer("4 6/8"), "38/8")
+        self.assertTrue(check_answer_match("4 3/4", None, "19/4"))
+        self.assertTrue(check_answer_match("19/4", None, "4 3/4"))
+        self.assertTrue(check_answer_match("4 3/4", None, "4 3/4"))
+        # Unreduced mixed number should not match reduced improper fraction
+        self.assertFalse(check_answer_match("4 6/8", None, "19/4"))
+
+    def test_evaluate_submission_deduplicated(self):
+        cands = collect_answer_candidates("19/4", '["19/4", "4 3/4", "", null]')
+        self.assertEqual(cands, ["19/4", "4 3/4"])
+        res_ok = evaluate_submission("4 3/4", "19/4", '["4.75"]')
+        self.assertTrue(res_ok["matched"])
+        self.assertTrue(res_ok["is_unambiguous"])
+        self.assertTrue(res_ok["can_auto_grade"])
+        res_bad = evaluate_submission("5", "3*sqrt(2)", None)
+        self.assertFalse(res_bad["matched"])
+        self.assertFalse(res_bad["is_unambiguous"])
+        self.assertTrue(res_bad["can_auto_grade"])
+        res_self = evaluate_submission("foo", "2x/(x^2+1)", None)
+        self.assertFalse(res_self["matched"])
+        self.assertFalse(res_self["can_auto_grade"])
+
+    def test_get_user_daily_stats(self):
+        import datetime, sqlalchemy
+        engine = sqlalchemy.create_engine("sqlite:///:memory:")
+        today = datetime.date(2026, 12, 21)
+        with engine.begin() as conn:
+            conn.execute(sqlalchemy.text(
+                "CREATE TABLE results_alice (id INTEGER PRIMARY KEY, problem_id INTEGER, result INTEGER, time TEXT)"
+            ))
+            rows = [
+                (1, 10, 2, "2026-12-21 10:00:00"),
+                (2, 11, 2, "2026-12-21 11:00:00"),
+                (3, 12, 0, "2026-12-21 12:00:00"),
+                (4, 13, 2, "2026-12-20 09:00:00"),
+                (5, 14, 0, "2026-12-19 08:00:00"),
+                (6, 15, 2, "2026-12-17 08:00:00"),  # gap on Dec 18
+            ]
+            for r in rows:
+                conn.execute(
+                    sqlalchemy.text("INSERT INTO results_alice VALUES (:id, :pid, :res, :t)"),
+                    {"id": r[0], "pid": r[1], "res": r[2], "t": r[3]},
+                )
+        with engine.connect() as conn:
+            stats = get_user_daily_stats(conn, "alice", today=today)
+            self.assertEqual(stats, {"solved_today": 2, "current_day_streak": 3})
+            # If checked a day later with no Dec 22 activity, streak is still 3
+            stats_next = get_user_daily_stats(conn, "alice", today=datetime.date(2026, 12, 22))
+            self.assertEqual(stats_next, {"solved_today": 0, "current_day_streak": 3})
+            # Missing table returns zeros
+            self.assertEqual(get_user_daily_stats(conn, "nobody", today=today), {"solved_today": 0, "current_day_streak": 0})
 
 
 if __name__ == "__main__":

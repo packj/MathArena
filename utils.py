@@ -121,6 +121,61 @@ def login_required(f):
     wrapper.__name__ = f.__name__
     return wrapper
 
+def get_user_daily_stats(conn, username: str, today=None) -> dict:
+    """
+    Compute a user's 'problems solved today' (result == 2) and 'current day streak'
+    (consecutive days with at least one logged attempt ending today or yesterday).
+    Works with both MySQL and SQLite.
+    """
+    import datetime as _dt
+
+    stats = {'solved_today': 0, 'current_day_streak': 0}
+    if not username:
+        return stats
+    today = today or _dt.date.today()
+    tbl_name = f"results_{username}"
+    try:
+        inspector = sqlalchemy.inspect(conn)
+        if not inspector.has_table(tbl_name):
+            return stats
+        rows = conn.execute(
+            sqlalchemy.text(f"SELECT result, time FROM `{tbl_name}` WHERE time IS NOT NULL")
+        ).fetchall()
+        active_dates = set()
+        solved_today = 0
+        for res, ts in rows:
+            d = None
+            if hasattr(ts, 'date'):
+                d = ts.date()
+            elif isinstance(ts, str) and len(ts) >= 10:
+                try:
+                    d = _dt.date.fromisoformat(ts[:10])
+                except ValueError:
+                    d = None
+            if d is None:
+                continue
+            active_dates.add(d)
+            if d == today and res == 2:
+                solved_today += 1
+        stats['solved_today'] = solved_today
+
+        # Streak counts consecutive active days ending today (or yesterday if not yet active today)
+        cursor = None
+        if today in active_dates:
+            cursor = today
+        elif (today - _dt.timedelta(days=1)) in active_dates:
+            cursor = today - _dt.timedelta(days=1)
+
+        streak = 0
+        while cursor is not None and cursor in active_dates:
+            streak += 1
+            cursor -= _dt.timedelta(days=1)
+        stats['current_day_streak'] = streak
+    except Exception as e:
+        print(f"Error computing daily stats for {username}: {e}")
+    return stats
+
+
 def award_contribution_points(sql_db, username, points):
     """Award contribution points to a user."""
     try:
@@ -147,14 +202,37 @@ import json
 import math
 import re
 
+def _convert_mixed_number(s: str) -> str:
+    """
+    Convert a mixed number like '4 3/4' or '-2 1/3' into an improper fraction
+    ('19/4', '-7/3') without auto-reducing the fraction so unreduced entries
+    like '4 6/8' do not match '19/4'.
+    """
+    m = re.fullmatch(r'(-?\d+)\s+(\d+)\s*/\s*(\d+)', s)
+    if not m:
+        return s
+    whole_str, num_str, den_str = m.groups()
+    whole = int(whole_str)
+    num = int(num_str)
+    den = int(den_str)
+    if den == 0:
+        return s
+    if whole_str.startswith('-'):
+        imp_num = -(abs(whole) * den + num)
+    else:
+        imp_num = whole * den + num
+    return f'{imp_num}/{den}'
+
+
 def normalize_math_answer(ans: str) -> str:
     """
     Normalizes a mathematical answer string for comparison:
     - Strips leading/trailing spaces and lowercases
     - Strips surrounding currency symbols ($) and percent (%)
     - Strips commas in numbers (e.g. 1,000 -> 1000)
+    - Converts mixed numbers (e.g. 4 3/4 -> 19/4)
     - Normalizes a.m. / p.m. (e.g. 10:25 a.m. -> 10:25am)
-    - Replaces LaTeX commands: \pi -> pi, \sqrt -> sqrt, \cdot/\times -> *
+    - Replaces LaTeX/Unicode commands: \pi/π -> pi, \sqrt/√ -> sqrt, \cdot/\times/·/× -> *
     - Removes whitespace
     - Replaces implicit multiplication: 2pi -> 2*pi, 3sqrt(2) -> 3*sqrt(2)
     """
@@ -163,10 +241,13 @@ def normalize_math_answer(ans: str) -> str:
     s = str(ans).strip().lower()
 
     # Strip surrounding currency/units/percent symbols
-    s = s.lstrip('$').rstrip('%')
+    s = s.lstrip('$').rstrip('%').strip()
 
     # Strip commas in thousands-separated numbers (e.g., 1,000 -> 1000) without breaking tuples like (1,1)
     s = re.sub(r'(?<=\d),(?=\d{3}(?!\d))', '', s)
+
+    # Convert mixed numbers BEFORE removing internal whitespace
+    s = _convert_mixed_number(s)
 
     # Normalize a.m. / p.m.
     s = re.sub(r'(?<![a-z])([ap])\.m\.?', r'\1m', s)
@@ -341,6 +422,57 @@ def _parse_numeric_value(s: str):
         return None
 
 
+def collect_answer_candidates(true_answer: str = None, accepted_answers_json: str = None) -> list:
+    """
+    Collect non-empty candidate answer strings from true_answer and accepted_answers_json.
+    """
+    candidates = []
+    seen = set()
+
+    def _add(val):
+        if val is None:
+            return
+        s = str(val).strip()
+        if s and s not in seen:
+            seen.add(s)
+            candidates.append(s)
+
+    _add(true_answer)
+    if accepted_answers_json and str(accepted_answers_json).strip():
+        try:
+            parsed = json.loads(accepted_answers_json)
+            if isinstance(parsed, list):
+                for item in parsed:
+                    _add(item)
+            elif isinstance(parsed, str):
+                _add(parsed)
+        except Exception:
+            _add(accepted_answers_json)
+
+    return candidates
+
+
+def evaluate_submission(user_answer: str, true_answer: str = None, accepted_answers_json: str = None) -> dict:
+    """
+    Evaluate a student's submission against true_answer and accepted_answers_json.
+    Returns a dict with:
+      - candidates: deduplicated list of accepted answer strings
+      - matched: True if user_answer matches any candidate
+      - is_unambiguous: True if any candidate is unambiguous (int/decimal/simple fraction)
+      - can_auto_grade: True if a mismatch can be auto-graded as incorrect
+    """
+    candidates = collect_answer_candidates(true_answer, accepted_answers_json)
+    matched = bool(candidates) and check_answer_match(user_answer, accepted_answers_json, true_answer)
+    is_unambiguous = any(is_unambiguous_math_answer(c) for c in candidates) if candidates else False
+    can_auto_grade = any(is_auto_gradable_answer(c) for c in candidates) if candidates else False
+    return {
+        'candidates': candidates,
+        'matched': matched,
+        'is_unambiguous': is_unambiguous,
+        'can_auto_grade': can_auto_grade,
+    }
+
+
 def check_answer_match(user_answer: str, accepted_answers_json: str, true_answer: str = None) -> bool:
     """
     Checks if user_answer matches any accepted answer for a problem.
@@ -354,19 +486,7 @@ def check_answer_match(user_answer: str, accepted_answers_json: str, true_answer
     if not norm_user:
         return False
 
-    candidates = []
-    if accepted_answers_json:
-        try:
-            parsed = json.loads(accepted_answers_json)
-            if isinstance(parsed, list):
-                candidates.extend(parsed)
-            elif isinstance(parsed, str):
-                candidates.append(parsed)
-        except Exception:
-            candidates.append(accepted_answers_json)
-
-    if true_answer and true_answer not in candidates:
-        candidates.append(true_answer)
+    candidates = collect_answer_candidates(true_answer, accepted_answers_json)
 
     user_val = None
     user_val_computed = False

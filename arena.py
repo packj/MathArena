@@ -4,7 +4,7 @@ import time
 import datetime
 from utils import (
     login_required, fetch_problems_by_filter, get_all_filters,
-    check_answer_match, calculate_regular_points, is_unambiguous_math_answer, is_auto_gradable_answer
+    check_answer_match, calculate_regular_points, is_unambiguous_math_answer, is_auto_gradable_answer, evaluate_submission
 )
 import json
 from db_aws import sql_db
@@ -54,24 +54,13 @@ def _evaluate_collaborative_answer(final_ans, self_grade_result, true_ans, accep
     if not final_ans:
         return False, False, 0
 
-    cand_answers = []
-    if true_ans and str(true_ans).strip():
-        cand_answers.append(str(true_ans).strip())
-    if accepted_ans and str(accepted_ans).strip():
-        try:
-            parsed = json.loads(accepted_ans)
-            if isinstance(parsed, list):
-                cand_answers.extend(str(x).strip() for x in parsed if x is not None and str(x).strip())
-            elif isinstance(parsed, str) and parsed.strip():
-                cand_answers.append(parsed.strip())
-        except Exception:
-            cand_answers.append(str(accepted_ans).strip())
-
-    can_auto_grade = any(is_auto_gradable_answer(c) for c in cand_answers) if cand_answers else False
+    eval_result = evaluate_submission(final_ans, true_ans, accepted_ans)
+    cand_answers = eval_result['candidates']
+    can_auto_grade = eval_result['can_auto_grade']
 
     is_correct = False
     needs_self_grade = False
-    if cand_answers and check_answer_match(final_ans, accepted_ans, true_ans):
+    if eval_result['matched']:
         is_correct = True
     elif cand_answers and can_auto_grade:
         is_correct = False

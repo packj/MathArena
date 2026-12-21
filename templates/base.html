@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Math Arena{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    {% block stylesheets %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='arena_setup.css') }}">
+    {% endblock %}
+    {% block head_extra %}{% endblock %}
+</head>
+<body{% block body_attrs %}{% endblock %}>
+    {% from '_nav_icons.html' import home_icon, user_menu, sound_toggle %}
+    {% block banner %}
+    <div class="banner" style="display: flex; width: 100%; height: 50px; background-color: #333; color: white; align-items: center;">
+        <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/main_landing'" title="Back to Home" aria-label="Back to Home">{{ home_icon() }}</div>
+        {{ sound_toggle() }}
+        {{ user_menu(session.get('username', '')) }}
+    </div>
+    {% endblock %}
+    {% block content %}{% endblock %}
+    {% block sounds_script %}<script src="{{ url_for('static', filename='sounds.js') }}"></script>{% endblock %}
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,16 +1,35 @@
-<!doctype html>
-<html>
-<head>
-    <title>Math Arena</title>
-    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
-    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any">
-    <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='arena_setup.css') }}">
+{% extends 'base.html' %}
+{% block title %}Math Arena{% endblock %}
+{% block head_extra %}
     <style>
         body {
             background-color: #dce6f1;
             font-family: Arial, sans-serif;
             margin: 0;
+        }
+        .daily-stats-bar {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin: 14px auto 4px;
+            padding: 0 20px;
+        }
+        .daily-stat-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 999px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+            font-size: 14px;
+            color: #1e293b;
+        }
+        .daily-stat-pill strong {
+            font-size: 16px;
+            color: #0f172a;
         }
         .parthenon {
             max-width: 960px;
@@ -129,18 +148,33 @@
             line-height: 1.4;
         }
     </style>
-</head>
-<body>
-    {% from '_nav_icons.html' import home_icon, leaderboard_icon, book_icon, user_menu, pi_menu %}
+{% endblock %}
+{% block banner %}
+    {% from '_nav_icons.html' import home_icon, leaderboard_icon, book_icon, user_menu, pi_menu, sound_toggle %}
     <div class="banner" style="display: flex; width: 100%; height: 50px; background-color: #333; color: white; align-items: center;">
         <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/main_landing'" title="Home" aria-label="Home">{{ home_icon() }}</div>
         <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/leaderboard'" title="Leaderboards" aria-label="Leaderboards">{{ leaderboard_icon() }}</div>
         <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/resources'" title="Resources" aria-label="Resources">{{ book_icon() }}</div>
+        {{ sound_toggle() }}
         {{ user_menu(session.get('username', '')) }}
         {{ pi_menu() }}
     </div>
-
+{% endblock %}
+{% block content %}
     <h1 style="text-align: center; margin-top: 32px;">Welcome to the Math Colosseum, {{ session['username'] }}!</h1>
+
+    {% if daily_stats %}
+    <div class="daily-stats-bar" aria-label="Daily progress">
+        <div class="daily-stat-pill">
+            <span aria-hidden="true">✅</span>
+            <span>Problems solved today: <strong>{{ daily_stats.solved_today }}</strong></span>
+        </div>
+        <div class="daily-stat-pill">
+            <span aria-hidden="true">🔥</span>
+            <span>Current day streak: <strong>{{ daily_stats.current_day_streak }}</strong> {{ 'day' if daily_stats.current_day_streak == 1 else 'days' }}</span>
+        </div>
+    </div>
+    {% endif %}
 
     {% if star_notification %}
     <div style="background: linear-gradient(135deg, #ffd700, #ff8c00); color: #222; padding: 12px 20px; text-align: center; font-size: 16px; font-weight: bold; border-radius: 8px; margin: 15px auto; max-width: 70%; box-shadow: 0 4px 10px rgba(0,0,0,0.15);">
@@ -202,7 +236,8 @@
     <div style="text-align: center; margin-top: 24px;">
         <button class="top-button" onclick="window.location.href='/contrib/suggestions'">Make a Suggestion</button>
     </div>
-    <script src="{{ url_for('static', filename='sounds.js') }}"></script>
+{% endblock %}
+{% block scripts %}
     <script>
         if (window.MathArenaSounds) {
             window.MathArenaSounds.playFeedback({
@@ -210,5 +245,4 @@
             });
         }
     </script>
-</body>
-</html>
+{% endblock %}
