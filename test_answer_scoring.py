@@ -3,6 +3,7 @@ from utils import (
     normalize_math_answer,
     check_answer_match,
     is_unambiguous_math_answer,
+    is_auto_gradable_answer,
     _parse_numeric_value,
 )
 
@@ -98,6 +99,48 @@ class TestAnswerScoring(unittest.TestCase):
         self.assertFalse(check_answer_match("11", None, "(1,1)"))
         self.assertFalse(check_answer_match("154", None, "(15, 4)"))
         self.assertTrue(check_answer_match("1000", None, "1,000"))
+
+    def test_is_auto_gradable_answer(self):
+        # Auto-gradable categories
+        for ans in [
+            "42",
+            "4/5",
+            "0.25",
+            "3*sqrt(2)",
+            "5*pi/3",
+            "32*pi*sqrt(3)",
+            "5^12",
+            "(1,1)",
+            "(-10, 21)",
+            "2:05",
+            "10:25 a.m.",
+            "4:16 p.m.",
+            "Tuesday",
+            "B",
+            "east",
+        ]:
+            self.assertTrue(is_auto_gradable_answer(ans), f"Expected auto-gradable: {ans!r}")
+
+        # Remaining self-graded categories
+        for ans in [
+            "2x/(x^2+1)",
+            "October 30",
+            "(4+sqrt(5))*a",
+            "x+1",
+            "36xy",
+            "-2,5",
+            "A, A, D, C",
+            "2, 4",
+            "1100_3",
+            "",
+        ]:
+            self.assertFalse(is_auto_gradable_answer(ans), f"Expected self-graded: {ans!r}")
+
+    def test_unicode_math_symbol_normalization(self):
+        self.assertEqual(normalize_math_answer("3√2"), "3*sqrt2")
+        self.assertEqual(normalize_math_answer("5×π"), "5*pi")
+        self.assertTrue(check_answer_match("3√2", None, "3*sqrt(2)"))
+        self.assertTrue(check_answer_match("5·π", None, "5*pi"))
 
 
 if __name__ == "__main__":

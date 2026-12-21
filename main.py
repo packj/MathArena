@@ -17,7 +17,7 @@ from contributions import contrib_bp
 from playlists import playlists_bp  # Import the playlists Blueprint
 from utils import (
     login_required, fetch_problems_by_filter, get_all_filters, get_sorted_tag_set,
-    get_problem_filter_options, check_answer_match, is_unambiguous_math_answer,
+    get_problem_filter_options, check_answer_match, is_unambiguous_math_answer, is_auto_gradable_answer,
     calculate_regular_points, ensure_contribution_tables
 )  # Import from utils
 from badges import get_user_stats, evaluate_all_badges, ALL_BADGE_DEFINITIONS
@@ -1186,7 +1186,7 @@ def submit_answer():
     problem_ids = session.get('problem_ids', [])
     problem_index = session.get('problem_index', 0)
     matched = False
-    is_unambiguous = False
+    can_auto_grade = False
 
     if problem_ids and problem_index < len(problem_ids):
         current_problem_id = problem_ids[problem_index]
@@ -1201,7 +1201,7 @@ def submit_answer():
                     if (accepted_answers_json or true_answer) and check_answer_match(user_answer, accepted_answers_json, true_answer):
                         matched = True
 
-                    # Determine if the correct answer is non-ambiguous
+                    # Determine if the correct answer can be auto-graded on mismatch
                     # Check true_answer or any accepted answer
                     cand_answers = []
                     if true_answer:
@@ -1217,7 +1217,7 @@ def submit_answer():
                             cand_answers.append(accepted_answers_json)
 
                     if cand_answers:
-                        is_unambiguous = any(is_unambiguous_math_answer(c) for c in cand_answers)
+                        can_auto_grade = any(is_auto_gradable_answer(c) for c in cand_answers)
         except Exception as e:
             print(f"Error checking answer match: {e}")
 
@@ -1240,16 +1240,16 @@ def submit_answer():
             return award_points(button_factor=1, advance=False)
         return award_points(button_factor=2, advance=False)
 
-    if is_unambiguous:
-        # Non-ambiguous answer and user did not match: definitely wrong!
-        # Do not allow self-grade/points cheating. Record as incorrect (0 points) on current problem.
+    if can_auto_grade:
+        # Auto-gradable answer and user did not match: mark as incorrect (0 points).
+        # Do not allow self-grade/points cheating. Record as incorrect on current problem.
         session['incorrect'] = True
         session['show_answer'] = True
         session['allow_self_grade'] = False
         return award_points(button_factor=0, advance=False)
 
-    # If ambiguous answer (e.g. 3*sqrt(2), 4+3i, 9pi) or answer not known in DB,
-    # show the answer and let the user select among the 3 options.
+    # If answer requires self-grading (e.g. algebraic expressions, dates, lists, base-n)
+    # or answer not known in DB, show the answer and let the user select among the 3 options.
     session['show_answer'] = True
     session['allow_self_grade'] = True
     url = next_question_url()

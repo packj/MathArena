@@ -171,11 +171,15 @@ def normalize_math_answer(ans: str) -> str:
     # Normalize a.m. / p.m.
     s = re.sub(r'(?<![a-z])([ap])\.m\.?', r'\1m', s)
 
-    # Canonicalize common LaTeX syntax
+    # Canonicalize common LaTeX and Unicode math symbols
     s = s.replace(r'\pi', 'pi')
+    s = s.replace('π', 'pi')
     s = s.replace(r'\sqrt', 'sqrt')
+    s = s.replace('√', 'sqrt')
     s = s.replace(r'\cdot', '*')
+    s = s.replace('·', '*')
     s = s.replace(r'\times', '*')
+    s = s.replace('×', '*')
 
     # Remove all internal whitespace
     s = re.sub(r'\s+', '', s)
@@ -207,6 +211,37 @@ def is_unambiguous_math_answer(ans: str) -> bool:
         return True
     # Simple fraction a/b
     if re.fullmatch(r'-?\d+/\d+', s):
+        return True
+    return False
+
+
+def is_auto_gradable_answer(ans: str) -> bool:
+    """
+    Returns True if a non-matching student submission can be confidently auto-scored
+    as incorrect without falling back to self-grading:
+    - Any unambiguous math answer (integers, decimals, simple fractions)
+    - Constant numeric expressions parseable by _parse_numeric_value (sqrt, pi, powers)
+    - Coordinate tuples / ordered pairs like (1, 1) or (-2, 3)
+    - Times like 2:05, 10:25 a.m., 4:16 p.m.
+    - Single words or letters like Tuesday, B, east
+
+    Leaves algebraic expressions, dates, comma-separated lists, and subscripted
+    base-n answers (e.g. 1100_3) for self-grading.
+    """
+    if not ans:
+        return False
+    if is_unambiguous_math_answer(ans):
+        return True
+    norm = normalize_math_answer(ans)
+    if not norm:
+        return False
+    if _parse_numeric_value(norm) is not None:
+        return True
+    if re.fullmatch(r'\([^()]+,[^()]+\)', norm):
+        return True
+    if re.fullmatch(r'\d{1,2}:\d{2}(am|pm)?', norm):
+        return True
+    if re.fullmatch(r'[a-z]+', norm):
         return True
     return False
 
@@ -275,7 +310,7 @@ def _parse_numeric_value(s: str):
     clean = s.lstrip('$').rstrip('%')
     clean = re.sub(r'(?<=\d),(?=\d{3}(?!\d))', '', clean)
     clean = re.sub(r'\s+', '', clean)
-    if not clean:
+    if not clean or '_' in clean:
         return None
 
     # Fast path for plain integers/decimals

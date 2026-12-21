@@ -4,7 +4,7 @@ import time
 import datetime
 from utils import (
     login_required, fetch_problems_by_filter, get_all_filters,
-    check_answer_match, calculate_regular_points, is_unambiguous_math_answer
+    check_answer_match, calculate_regular_points, is_unambiguous_math_answer, is_auto_gradable_answer
 )
 import json
 from db_aws import sql_db
@@ -67,16 +67,16 @@ def _evaluate_collaborative_answer(final_ans, self_grade_result, true_ans, accep
         except Exception:
             cand_answers.append(str(accepted_ans).strip())
 
-    is_unambiguous = any(is_unambiguous_math_answer(c) for c in cand_answers) if cand_answers else False
+    can_auto_grade = any(is_auto_gradable_answer(c) for c in cand_answers) if cand_answers else False
 
     is_correct = False
     needs_self_grade = False
     if cand_answers and check_answer_match(final_ans, accepted_ans, true_ans):
         is_correct = True
-    elif cand_answers and is_unambiguous:
+    elif cand_answers and can_auto_grade:
         is_correct = False
     else:
-        # No answer in DB or ambiguous answer: host self-scores using answer image
+        # No answer in DB or answer requires self-grading (algebraic, dates, lists, base-n)
         needs_self_grade = True
         if self_grade_result == 2:
             is_correct = True
