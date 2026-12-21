@@ -556,17 +556,59 @@ def waiting_room():
     if users and users[0] == username:
         is_first_user = True
 
+    playlist_info = None
     try:
         with sql_db.connect() as conn:
             room = conn.execute(sqlalchemy.text('''
-                SELECT room_state FROM rooms WHERE id = :room_id
+                SELECT room_state, filter_name, time_limit, live_scoreboard, mode
+                FROM rooms WHERE id = :room_id
             '''), {'room_id': room_id}).fetchone()
             room_state = room[0] if room else 'unknown'
+            filter_name_db = room[1] if room and len(room) > 1 else None
+            if time_limit is None and room and len(room) > 2 and room[2] is not None:
+                time_limit = room[2]
+            if show_live_score is None and room and len(room) > 3 and room[3] is not None:
+                show_live_score = bool(room[3])
+            if room and len(room) > 4 and room[4]:
+                mode = room[4]
+
+            pl_id = None
+            if filter_name_db and str(filter_name_db).startswith('playlist_'):
+                try:
+                    pl_id = int(str(filter_name_db).split('_')[1])
+                except (IndexError, ValueError):
+                    pl_id = None
+            elif not session.get('filter_criteria') and session.get('playlist_id'):
+                pl_id = session.get('playlist_id')
+
+            if pl_id is not None:
+                pl_row = conn.execute(sqlalchemy.text('''
+                    SELECT name, description, problem_ids FROM playlists WHERE id = :id
+                '''), {'id': pl_id}).fetchone()
+                if pl_row:
+                    p_ids = [p for p in (pl_row[2] or '').split(',') if p.strip().isdigit()]
+                    playlist_info = {
+                        'name': pl_row[0],
+                        'description': pl_row[1] or '',
+                        'problem_count': len(p_ids),
+                    }
     except Exception as e:
         print(f"Error fetching room state: {e}")
         room_state = 'unknown'
 
-    return render_template('waiting_room.html', time_limit=time_limit, mode=mode, show_live_score=show_live_score, users=users, room_color=room_color, room_name=room_name, room_id=room_id, room_state=room_state, is_first_user=is_first_user)
+    return render_template(
+        'waiting_room.html',
+        time_limit=time_limit,
+        mode=mode,
+        show_live_score=show_live_score,
+        users=users,
+        room_color=room_color,
+        room_name=room_name,
+        room_id=room_id,
+        room_state=room_state,
+        is_first_user=is_first_user,
+        playlist_info=playlist_info,
+    )
 
 @arena_bp.route('/get_users_in_room/<room_id>')
 @login_required
