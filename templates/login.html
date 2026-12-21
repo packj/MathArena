@@ -1,11 +1,7 @@
-<!doctype html>
-<head>
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+{% block head_extra %}
     <meta name="google-site-verification" content="qvAz-Ui9tXoDfSWopsEvuz9_IaPfI4gsFASNNv-rlQI" />
-    <title>Login</title>
-    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
-    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any">
-    <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='arena_setup.css') }}">
     <style>
         body {
             background-color: #1e293b;
@@ -16,50 +12,126 @@
             font-family: Arial, sans-serif;
             margin: 0;
         }
+        .login-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: calc(100vh - 50px);
+            min-height: calc(100dvh - 50px);
+            padding: 20px;
+            box-sizing: border-box;
+            text-align: center;
+        }
         .login-card {
-            background: rgba(255, 255, 255, 0.92);
+            background: rgba(255, 255, 255, 0.94);
             backdrop-filter: blur(6px);
             border-radius: 16px;
             padding: 34px 40px;
             box-shadow: 0 14px 38px rgba(0, 0, 0, 0.32);
             max-width: 400px;
-            width: calc(100% - 40px);
+            width: 100%;
             box-sizing: border-box;
         }
+        .login-form {
+            text-align: left;
+        }
+        .login-form label {
+            display: block;
+            font-weight: bold;
+            font-size: 14px;
+            color: #1e293b;
+            margin-bottom: 6px;
+        }
+        .login-form input[type="text"],
+        .login-form input[type="password"] {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px 12px;
+            font-size: 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+        .login-submit {
+            width: 100%;
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .login-register {
+            width: 100%;
+            background-color: #ffffff;
+            color: #008CBA;
+            padding: 11px 20px;
+            font-size: 16px;
+            border: 2px solid #008CBA;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .login-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 18px 0;
+            color: #475569;
+            font-size: 14px;
+        }
+        .login-divider::before,
+        .login-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background-color: #cbd5e1;
+        }
+        @media (max-width: 768px) {
+            body {
+                background-attachment: scroll;
+                background-position: center top;
+                background-image: linear-gradient(rgba(15, 23, 42, 0.48), rgba(15, 23, 42, 0.62)), url("{{ url_for('static', filename='colosseum_bg.jpg') }}");
+            }
+            .login-wrap {
+                padding: 16px;
+            }
+            .login-card {
+                max-width: 420px;
+                padding: 28px 24px;
+            }
+        }
     </style>
-</head>
-<body>
+{% endblock %}
+{% block banner %}
     {% from '_nav_icons.html' import home_icon, book_icon, pi_menu %}
     <div class="banner" style="display: flex; width: 100%; height: 50px; background-color: #333; color: white; align-items: center;">
         <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/'" title="Home" aria-label="Home">{{ home_icon() }}</div>
         <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/resources'" title="Resources" aria-label="Resources">{{ book_icon() }}</div>
         {{ pi_menu() }}
     </div>
-    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(100vh - 50px); margin-top: 0px; text-align: center; padding: 20px; box-sizing: border-box;">
+{% endblock %}
+{% block content %}
+    <div class="login-wrap">
         <div class="login-card">
-        <img src="{{ url_for('static', filename='favicon.svg') }}" alt="" width="64" height="64" style="display: block; margin: 0 auto 12px; filter: drop-shadow(0 4px 10px rgba(25, 118, 210, 0.28));">
-        <h2 style="margin-top: 0;">Math Colosseum</h2>
-        <form method="post">
-            <label for="username">Username:</label>
-            <input type="text" id="username" name="username" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username">
-            <br><br>
-            <label for="password">Password:</label>
-            <input type="password" id="password" name="password">
-            <br><br>
-            <div style="text-align: center;">
-                <input type="submit" value="Login" style="background-color: #4CAF50; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer;">
+            <img src="{{ url_for('static', filename='favicon.svg') }}" alt="" width="64" height="64" style="display: block; margin: 0 auto 12px; filter: drop-shadow(0 4px 10px rgba(25, 118, 210, 0.28));">
+            <h2 style="margin: 0 0 20px;">Math Colosseum</h2>
+            <form method="post" class="login-form">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" autocomplete="current-password">
+                <input type="submit" value="Login" class="login-submit">
+            </form>
+            <div style="margin-top: 14px;">
+                <a href="/forgot_password">Forgot password?</a>
             </div>
-            <br>
-            <a href="/forgot_password" style="margin-top: 5px !important;">Forgot password?</a>
-        </form>
-        <br>
-        <div style="display: inline-flex; flex-direction: row; justify-content: center; margin: 15px 0; width: 200px;">
-            <div style="width: 40%; height: 1px; background-color: black !important; vertical-align: top; margin-top: 8px;"></div>
-            <span style="padding: 0 10px; vertical-align: top;">or</span>
-            <div style="width: 40%; height: 1px; background-color: black !important; vertical-align: top; margin-top: 8px;"></div>
-        </div>
-        <br>
-        <button onclick="window.location.href='/register'" style="background-color: #ffffff; color: #008CBA; padding: 10px 20px; border: 2px solid #008CBA; border-radius: 5px; cursor: pointer;"><b>Register</b></button>
+            <div class="login-divider">or</div>
+            <button type="button" class="login-register" onclick="window.location.href='/register'"><b>Register</b></button>
         </div>
     </div>
-</body>
+{% endblock %}
+{% block sounds_script %}{% endblock %}
