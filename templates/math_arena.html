@@ -75,7 +75,7 @@
                 {% elif room_state == 'joinable' or room_state == 'init' %}
                     Join Room
                 {% elif room_state == 'setup' %}
-                    Initializing
+                    Join (Setting Up)
                 {% elif room_state == 'empty' %}
                     Create Room
                 {% endif %}
@@ -103,7 +103,7 @@
         const roomLabels = {
             empty: 'Create Room',
             init: 'Join Room',
-            setup: 'Initializing',
+            setup: 'Join (Setting Up)',
             joinable: 'Join Room',
             busy: 'Busy'
         };

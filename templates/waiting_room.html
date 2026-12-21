@@ -28,28 +28,35 @@
     <table>
         <tr>
             <td style="width: 50%;">
-                <p>Time Limit: {{ time_limit }} minutes</p>
-                <p>Mode: {{ mode.capitalize() if mode else 'Competitive' }}</p>
-                <p>Show Live Score: {{ 'Yes' if show_live_score else 'No' }}</p>
-
-                <h2>Filter Criteria:</h2>
-                {% if session['filter_criteria'] %}
-                    <ul>
-                        <li><strong>Year Range:</strong> {{ session['filter_criteria']['start_year'] }} - {{ session['filter_criteria']['end_year'] }}</li>
-                        <li><strong>Formats:</strong> {{ ', '.join(session['filter_criteria']['formats']) }}</li>
-                        <li><strong>Levels:</strong> {{ ', '.join(session['filter_criteria']['levels']) }}</li>
-                        <li><strong>Classifications:</strong> {{ ', '.join(session['filter_criteria']['classifications']) }}</li>
-                        <li><strong>Tags:</strong> {{ ', '.join(session['filter_criteria']['tags']) }}</li>
-                        <li><strong>Question Range:</strong> {{ session['filter_criteria']['start_question'] }} - {{ session['filter_criteria']['end_question'] }}</li>
-                        <li><strong>Shuffle:</strong> {{ 'Yes' if session['filter_criteria']['shuffle'] else 'No' }}</li>
-                    </ul>
+                {% if room_state == 'setup' %}
+                    <div id="setupPendingMsg" style="background: #fff8e1; border: 1px solid #f5c26b; color: #7c4a03; padding: 14px 16px; border-radius: 8px; margin-bottom: 12px;">
+                        <strong>⏳ Host is still setting up the room...</strong><br>
+                        Room settings will load automatically as soon as the host finishes!
+                    </div>
                 {% else %}
-                    <p>No filter criteria found.</p>
+                    <p>Time Limit: {{ time_limit }} minutes</p>
+                    <p>Mode: {{ mode.capitalize() if mode else 'Competitive' }}</p>
+                    <p>Show Live Score: {{ 'Yes' if show_live_score else 'No' }}</p>
+
+                    <h2>Filter Criteria:</h2>
+                    {% if session['filter_criteria'] %}
+                        <ul>
+                            <li><strong>Year Range:</strong> {{ session['filter_criteria']['start_year'] }} - {{ session['filter_criteria']['end_year'] }}</li>
+                            <li><strong>Formats:</strong> {{ ', '.join(session['filter_criteria']['formats']) }}</li>
+                            <li><strong>Levels:</strong> {{ ', '.join(session['filter_criteria']['levels']) }}</li>
+                            <li><strong>Classifications:</strong> {{ ', '.join(session['filter_criteria']['classifications']) }}</li>
+                            <li><strong>Tags:</strong> {{ ', '.join(session['filter_criteria']['tags']) }}</li>
+                            <li><strong>Question Range:</strong> {{ session['filter_criteria']['start_question'] }} - {{ session['filter_criteria']['end_question'] }}</li>
+                            <li><strong>Shuffle:</strong> {{ 'Yes' if session['filter_criteria']['shuffle'] else 'No' }}</li>
+                        </ul>
+                    {% else %}
+                        <p>No filter criteria found.</p>
+                    {% endif %}
                 {% endif %}
             </td>
             <td style="width: 50%;">
                 <h2>Waiting for other players to join...</h2>
-                <h3>Host: {{users[0]}}</h3>
+                <h3>Host: {{ users[0] if users else '—' }}</h3>
                 <h2>Users in this room:</h2>
                 <ul id="userList">
                     {% for user in users %}
@@ -59,8 +66,14 @@
                 <!-- Visibility is updated dynamically by updateUsers() below -->
                 <button id="startBtn"
                         onclick="window.location.href='{{ url_for('arena.start_contest', room_id=room_id) }}'"
-                        style="font-size: 18px; background-color: #4CAF50; color: white; padding: 12px 24px; border: none; cursor: pointer; border-radius: 5px; display: {% if is_first_user %}inline-block{% else %}none{% endif %};">Start Contest</button>
-                <h2 id="waitingMsg" style="display: {% if is_first_user %}none{% else %}block{% endif %};">Be ready... the host may start the contest anytime now!</h2>
+                        style="font-size: 18px; background-color: #4CAF50; color: white; padding: 12px 24px; border: none; cursor: pointer; border-radius: 5px; display: {% if is_first_user and room_state != 'setup' %}inline-block{% else %}none{% endif %};">Start Contest</button>
+                <h2 id="waitingMsg" style="display: {% if is_first_user and room_state != 'setup' %}none{% else %}block{% endif %};">
+                    {% if room_state == 'setup' %}
+                        Waiting for the host to finish setting up the room...
+                    {% else %}
+                        Be ready... the host may start the contest anytime now!
+                    {% endif %}
+                </h2>
             </td>
         </tr>
 
@@ -69,6 +82,7 @@
 
     <script>
         const myUsername = "{{ session['username'] }}";
+        let currentRoomState = "{{ room_state }}";
 
         function updateUsers() {
             fetch('/arena/get_users_in_room/{{ room_id }}')
@@ -81,7 +95,7 @@
                     document.querySelector('#userList').innerHTML = userListHTML;
 
                     // Promote the next-in-line user to host if the original host left
-                    const isHost = data.length > 0 && data[0] === myUsername;
+                    const isHost = data.length > 0 && data[0] === myUsername && currentRoomState !== 'setup';
                     document.getElementById('startBtn').style.display = isHost ? 'inline-block' : 'none';
                     document.getElementById('waitingMsg').style.display = isHost ? 'none' : 'block';
                 });
@@ -91,6 +105,13 @@
             fetch('{{ url_for("arena.get_room_state", room_id=room_id) }}')
                 .then(response => response.json())
                 .then(data => {
+                    const prevState = currentRoomState;
+                    currentRoomState = data.room_state;
+                    if (prevState === 'setup' && data.room_state === 'joinable') {
+                        // Load finalized room settings into this guest's session
+                        window.location.href = "{{ url_for('arena.arena_setup', room_id=room_id) | safe }}";
+                        return;
+                    }
                     if (data.room_state === "busy") {
                         window.location.href = "{{ url_for('arena.arena_problem', room_id=room_id, read_db='1') | safe }}";
                     }

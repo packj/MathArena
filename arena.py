@@ -390,13 +390,15 @@ def arena_setup():
                 _stamp_state_change(conn, room_id)
             elif room and room[0] == 'setup':
                 print("Room is being set up...")
-                # check if the user is already in the room
+                # Check if the user is already in the room (e.g. the host reloading setup)
                 existing_user = conn.execute(sqlalchemy.text(f'''
                     SELECT username FROM {room_table_name} WHERE username = :username
                 '''), {'username': username}).fetchone()
                 if not existing_user:
-                    # Add the username to the room
-                    return redirect(url_for('arena.math_arena', error_message="This room is being set up. Please wait a bit."))
+                    # Allow guests to enter the waiting room early while host finishes setup
+                    join_room(room_table_name, username, conn, room_id)
+                    update_in_lobby_flag(username, False)
+                    return redirect(url_for('arena.waiting_room', room_id=room_id))
             elif room and room[0] == 'joinable':
                 print("Room is joinable...")
                 # Add the username to the room
