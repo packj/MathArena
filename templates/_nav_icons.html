@@ -146,3 +146,18 @@
     }
 </script>
 {% endmacro %}
+
+{% macro problem_attribution(current_format, current_level='') %}
+{% set fmt = (current_format or '') | lower %}
+{% set lvl = (current_level or '') | lower %}
+<div style="margin: 28px auto 16px; text-align: center; font-size: 13px; color: #555;">
+    Problem source:
+    {% if 'mock' in fmt or 'mock' in lvl %}
+        Aaron Lalla and Kenton Pack
+    {% elif 'amc' in fmt or 'aime' in fmt or 'amc' in lvl or 'aime' in lvl %}
+        <a href="https://maa.org/student-programs/amc/" target="_blank" rel="noopener noreferrer" style="color: #1a5276; text-decoration: underline;">{{ 'AIME' if ('aime' in fmt or 'aime' in lvl) else 'AMC' }}</a>
+    {% else %}
+        <a href="https://www.mathcounts.org/" target="_blank" rel="noopener noreferrer" style="color: #1a5276; text-decoration: underline;">Mathcounts</a>
+    {% endif %}
+</div>
+{% endmacro %}
