@@ -213,7 +213,94 @@ def id_to_color_and_name(room_id):
     }
     return room_colors.get(room_id), room_names.get(room_id)    
 
+_ROOM_LAST_ACTIVE_ENSURED = set()
+ROOM_PRESENCE_TIMEOUT_MINUTES = 5
+
+
+def ensure_room_last_active_column(conn, room_id):
+    """Ensure room{room_id} has a last_active_time column for stale-presence cleanup."""
+    try:
+        room_num = int(room_id)
+    except (TypeError, ValueError):
+        return
+    if room_num in _ROOM_LAST_ACTIVE_ENSURED:
+        return
+    room_table = f"room{room_num}"
+    try:
+        inspector = sqlalchemy.inspect(conn)
+        if not inspector.has_table(room_table):
+            return
+        cols = {c['name'] for c in inspector.get_columns(room_table)}
+        if 'last_active_time' not in cols:
+            conn.execute(sqlalchemy.text(
+                f"ALTER TABLE {room_table} ADD COLUMN last_active_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
+            ))
+            conn.commit()
+        _ROOM_LAST_ACTIVE_ENSURED.add(room_num)
+    except Exception as e:
+        print(f"Error ensuring last_active_time on {room_table}: {e}")
+
+
+def touch_room_user(conn, room_id, username):
+    """Refresh last_active_time for username in room{room_id}."""
+    if not room_id or not username:
+        return
+    try:
+        room_num = int(room_id)
+    except (TypeError, ValueError):
+        return
+    ensure_room_last_active_column(conn, room_num)
+    try:
+        conn.execute(sqlalchemy.text(
+            f"UPDATE room{room_num} SET last_active_time = CURRENT_TIMESTAMP WHERE username = :username"
+        ), {'username': username})
+        conn.commit()
+    except Exception as e:
+        print(f"Error touching room {room_num} for {username}: {e}")
+
+
+def expire_stale_room_users(room_id, timeout_minutes=ROOM_PRESENCE_TIMEOUT_MINUTES):
+    """Remove inactive users from room{room_id} and reset room to 'empty' if no users remain."""
+    try:
+        room_num = int(room_id)
+    except (TypeError, ValueError):
+        return
+    room_table = f"room{room_num}"
+    try:
+        with sql_db.connect() as conn:
+            ensure_room_last_active_column(conn, room_num)
+            if room_num not in _ROOM_LAST_ACTIVE_ENSURED:
+                return
+            result = conn.execute(sqlalchemy.text(
+                f"DELETE FROM {room_table} "
+                f"WHERE last_active_time IS NOT NULL "
+                f"AND last_active_time < NOW() - INTERVAL {int(timeout_minutes)} MINUTE"
+            ))
+            deleted = result.rowcount or 0
+            conn.commit()
+
+            if deleted > 0:
+                remaining = conn.execute(sqlalchemy.text(
+                    f"SELECT username FROM {room_table}"
+                )).fetchall()
+                if not remaining:
+                    conn.execute(sqlalchemy.text(
+                        "UPDATE rooms SET room_state = 'empty' WHERE id = :room_id"
+                    ), {'room_id': room_num})
+                    conn.execute(sqlalchemy.text(
+                        "DELETE FROM room_demo_requests WHERE room_id = :room_id"
+                    ), {'room_id': room_num})
+                    conn.execute(sqlalchemy.text(
+                        "DELETE FROM room_problem_solvers WHERE room_id = :room_id"
+                    ), {'room_id': room_num})
+                    conn.commit()
+                    _stamp_state_change(conn, room_num)
+    except Exception as e:
+        print(f"Error expiring stale users in room {room_num}: {e}")
+
+
 def join_room(room_table_name, username, conn, room_id):
+    ensure_room_last_active_column(conn, room_id)
     # Check if the user is already in the room
     existing_user = conn.execute(sqlalchemy.text(f'''
         SELECT username FROM {room_table_name} WHERE username = :username
@@ -232,6 +319,8 @@ def join_room(room_table_name, username, conn, room_id):
                     DELETE FROM room{i} WHERE username = :username
                 '''), {'username': username})
                 conn.commit()
+    else:
+        touch_room_user(conn, room_id, username)
 
 
 @arena_bp.route('/arena_setup', methods=['GET'])
@@ -480,9 +569,31 @@ def waiting_room():
 @arena_bp.route('/get_users_in_room/<room_id>')
 @login_required
 def get_users_in_room_api(room_id):
+    username = session.get('username')
+    if username and str(session.get('room_id')) == str(room_id):
+        try:
+            with sql_db.connect() as conn:
+                touch_room_user(conn, room_id, username)
+        except Exception as e:
+            print(f"Error touching room user on poll: {e}")
+    expire_stale_room_users(room_id)
     from db_aws import get_users_in_room
     users = get_users_in_room(sql_db, room_id)
     return jsonify(users)
+
+@arena_bp.route('/room_heartbeat', methods=['POST'])
+@login_required
+def room_heartbeat():
+    """Lightweight endpoint called by room pages to keep user presence active."""
+    username = session.get('username')
+    room_id = session.get('room_id')
+    if username and room_id:
+        try:
+            with sql_db.connect() as conn:
+                touch_room_user(conn, room_id, username)
+        except Exception as e:
+            print(f"Error in room_heartbeat: {e}")
+    return '', 204
 
 @arena_bp.route('/get_room_scores/<room_id>')
 @login_required
@@ -490,6 +601,8 @@ def get_room_scores_api(room_id):
     try:
         current_user = session.get('username')
         with sql_db.connect() as conn:
+            if current_user and str(session.get('room_id')) == str(room_id):
+                touch_room_user(conn, room_id, current_user)
             room_table_name = f"room{room_id}"
             scores_result = conn.execute(sqlalchemy.text(f'''
                 SELECT username, score FROM {room_table_name} ORDER BY score DESC, username ASC
@@ -527,12 +640,23 @@ def lobby_state():
 
     users_in_rooms = {}
     for room_id in room_states.keys():
+        expire_stale_room_users(room_id)
         try:
             with sql_db.connect() as conn:
                 rows = conn.execute(sqlalchemy.text(f'SELECT username FROM room{room_id}')).fetchall()
                 users_in_rooms[room_id] = [r[0] for r in rows]
         except Exception as e:
             users_in_rooms[room_id] = []
+
+    # Re-fetch room states in case stale user expiration reset a room to 'empty'
+    try:
+        with sql_db.connect() as conn:
+            rooms = conn.execute(sqlalchemy.text(
+                'SELECT id, room_state FROM rooms'
+            )).fetchall()
+            room_states = {room[0]: room[1] for room in rooms}
+    except Exception as e:
+        pass
 
     try:
         with sql_db.connect() as conn:

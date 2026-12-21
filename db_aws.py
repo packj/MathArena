@@ -112,7 +112,8 @@ def create_all_tables(sql_db: sqlalchemy.engine.base.Engine):
                     id INT AUTO_INCREMENT PRIMARY KEY,
                     username VARCHAR(255) NOT NULL,
                     score FLOAT DEFAULT 0,
-                    claimed_problem_indices TEXT
+                    claimed_problem_indices TEXT,
+                    last_active_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 )
             '''))
             conn.commit()
@@ -121,7 +122,8 @@ def create_all_tables(sql_db: sqlalchemy.engine.base.Engine):
                     id INT AUTO_INCREMENT PRIMARY KEY,
                     username VARCHAR(255) NOT NULL,
                     score FLOAT DEFAULT 0,
-                    claimed_problem_indices TEXT
+                    claimed_problem_indices TEXT,
+                    last_active_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 )
             '''))
             conn.commit()
@@ -130,7 +132,8 @@ def create_all_tables(sql_db: sqlalchemy.engine.base.Engine):
                     id INT AUTO_INCREMENT PRIMARY KEY,
                     username VARCHAR(255) NOT NULL,
                     score FLOAT DEFAULT 0,
-                    claimed_problem_indices TEXT
+                    claimed_problem_indices TEXT,
+                    last_active_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 )
             '''))
             conn.commit()
@@ -139,7 +142,8 @@ def create_all_tables(sql_db: sqlalchemy.engine.base.Engine):
                     id INT AUTO_INCREMENT PRIMARY KEY,
                     username VARCHAR(255) NOT NULL,
                     score FLOAT DEFAULT 0,
-                    claimed_problem_indices TEXT
+                    claimed_problem_indices TEXT,
+                    last_active_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 )
             '''))
             conn.commit()
@@ -148,7 +152,8 @@ def create_all_tables(sql_db: sqlalchemy.engine.base.Engine):
                     id INT AUTO_INCREMENT PRIMARY KEY,
                     username VARCHAR(255) NOT NULL,
                     score FLOAT DEFAULT 0,
-                    claimed_problem_indices TEXT
+                    claimed_problem_indices TEXT,
+                    last_active_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 )
             '''))
             conn.commit()
