@@ -1633,10 +1633,27 @@ def leaderboard():
         <link rel="stylesheet" href="{{ url_for('static', filename='arena_setup.css') }}">
         <style>
             body {
-                background-color: #f5e6c8; /* Light brown */
+                background-color: #dce6f1;
+                background-image: linear-gradient(rgba(235, 240, 247, 0.85), rgba(226, 234, 244, 0.90)), url("{{ url_for('static', filename='colosseum_bg.jpg') }}");
+                background-size: cover;
+                background-position: center;
+                background-attachment: fixed;
                 font-family: Arial, sans-serif;
                 margin: 0;
                 text-align: center;
+            }
+            .leaderboard-card {
+                background: rgba(255, 255, 255, 0.93);
+                backdrop-filter: blur(5px);
+                border-radius: 14px;
+                padding: 24px 28px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+                max-width: 920px;
+                margin: 28px auto 40px;
+            }
+            .leaderboard-card table {
+                width: 100% !important;
+                background: #ffffff;
             }
             .user-link {
                 text-decoration: none;
@@ -1735,7 +1752,8 @@ def leaderboard():
             <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/main_landing'" title="Back to Home" aria-label="Back to Home">{{ home_icon() }}</div>
             {{ user_menu(session.get('username', '')) }}
         </div>
-        <h1>Practice Leaderboard</h1>
+        <div class="leaderboard-card">
+        <h1>🏛️ Colosseum Leaderboard</h1>
         <div style="margin: 15px 0;">
             <button class="tab-btn {{ 'active' if active_tab == 'weekly' else 'inactive' }}" onclick="switchTab('weekly')">📅 Weekly Leaderboard</button>
             <button class="tab-btn {{ 'active' if active_tab == 'all_time' else 'inactive' }}" onclick="switchTab('all_time')">🏆 All-Time Leaderboard</button>
@@ -1832,6 +1850,7 @@ def leaderboard():
                 buttons[1].className = 'tab-btn ' + (tabName === 'all_time' ? 'active' : 'inactive');
             }
         </script>
+        </div>
     ''',
     active_tab=active_tab,
     weekly_results=weekly_results,
@@ -2098,11 +2117,29 @@ def contributor_leaderboard():
     return render_template_string('''
         <!doctype html>
         <title>Contributor Leaderboard</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='arena_setup.css') }}">
         <style>
             body {
-                background-color: #e6d4f1; /* Light purple */
+                background-color: #dce6f1;
+                background-image: linear-gradient(rgba(235, 240, 247, 0.85), rgba(226, 234, 244, 0.90)), url("{{ url_for('static', filename='colosseum_bg.jpg') }}");
+                background-size: cover;
+                background-position: center;
+                background-attachment: fixed;
                 font-family: Arial, sans-serif;
                 margin: 0;
+            }
+            .leaderboard-card {
+                background: rgba(255, 255, 255, 0.93);
+                backdrop-filter: blur(5px);
+                border-radius: 14px;
+                padding: 24px 28px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+                max-width: 960px;
+                margin: 28px auto 40px;
+            }
+            .leaderboard-card table {
+                width: 100% !important;
+                background: #ffffff;
             }
             th, td {
                 padding: 8px 12px;
@@ -2114,8 +2151,9 @@ def contributor_leaderboard():
             <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/main_landing'" title="Back to Home" aria-label="Back to Home">{{ home_icon() }}</div>
             {{ user_menu(session.get('username', '')) }}
         </div>
+        <div class="leaderboard-card">
         <div style="text-align: center;">
-        <h1>Contributor Leaderboard</h1>
+        <h1>🏛️ Colosseum Builders Leaderboard</h1>
             <button style="background-color: #8e44ad !important; color: white !important; padding: 15px 30px !important; font-size: 18px !important; border: none !important; border-radius: 5px !important; cursor: pointer !important; text-decoration: none !important; display: inline-block !important;" onclick="window.location.href='/leaderboard'">View Leaderboard</button>
         </div>
         <p>Points are awarded as follows:</p>
@@ -2153,6 +2191,7 @@ def contributor_leaderboard():
                 {% endfor %}
             </tbody>
         </table>
+        </div>
         <br>
     ''', results=results)
 
