@@ -143,9 +143,10 @@
     </style>
 </head>
 <body>
-{% from '_nav_icons.html' import home_icon, user_menu, problem_attribution, answer_entry_tips %}
+{% from '_nav_icons.html' import home_icon, user_menu, problem_attribution, answer_entry_tips, sound_toggle %}
 <div class="banner" style="display: flex; width: 100%; height: 50px; background-color: #333; color: white; align-items: center;">
     <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/main_landing'" title="Back to Home" aria-label="Back to Home">{{ home_icon() }}</div>
+    {{ sound_toggle() }}
     {{ user_menu(session.get('username', '')) }}
 </div>
 {% if badge_notification %}
@@ -373,10 +374,18 @@
         <button onclick="window.location.href='/contrib/recommend_link/{{ my_id }}'">Recommend Video Link</button>
     </div>
     {{ problem_attribution(current_format, current_level) }}
+    <script src="{{ url_for('static', filename='sounds.js') }}"></script>
     <script>
         document.querySelectorAll('.contrib-content').forEach(function (el) {
             el.innerHTML = el.innerHTML.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
         });
+        if (window.MathArenaSounds) {
+            window.MathArenaSounds.playFeedback({
+                correct: {{ (true if (auto_correct_message is defined and auto_correct_message) else false) | tojson }},
+                wrong: {{ (true if (incorrect_message is defined and incorrect_message) else false) | tojson }},
+                badge: {{ (true if (badge_notification is defined and badge_notification) else false) | tojson }}
+            });
+        }
     </script>
 </body>
 </html>

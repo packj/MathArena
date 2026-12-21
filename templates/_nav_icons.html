@@ -222,6 +222,12 @@
 </div>
 {% endmacro %}
 
+{% macro sound_toggle() %}
+<button type="button" class="sound-toggle-btn" aria-pressed="false" aria-label="Mute sound effects" title="Mute sound effects" onclick="window.MathArenaSounds && window.MathArenaSounds.toggleMute()" style="flex: 0 0 auto; height: 100%; padding: 0 12px; background: none; border: none; color: inherit; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+    <span class="sound-toggle-icon" aria-hidden="true">🔊</span>
+</button>
+{% endmacro %}
+
 {% macro answer_entry_tips() %}
 <details class="entry-tips" style="max-width: 440px; margin: 8px auto 12px; text-align: left; font-size: 13px; color: #334155;">
     <summary style="cursor: pointer; color: #1a5276; text-align: center; user-select: none; list-style-position: inside; padding: 2px 0;">
