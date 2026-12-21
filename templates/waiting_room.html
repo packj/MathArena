@@ -99,11 +99,13 @@
             fetch('/arena/get_users_in_room/{{ room_id }}')
                 .then(response => response.json())
                 .then(data => {
-                    let userListHTML = '';
+                    const userList = document.querySelector('#userList');
+                    userList.textContent = '';
                     data.forEach(user => {
-                        userListHTML += `<li>${user}</li>`;
+                        const li = document.createElement('li');
+                        li.textContent = user;
+                        userList.appendChild(li);
                     });
-                    document.querySelector('#userList').innerHTML = userListHTML;
 
                     // Promote the next-in-line user to host if the original host left
                     const isHost = data.length > 0 && data[0] === myUsername && currentRoomState !== 'setup';

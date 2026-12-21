@@ -127,10 +127,15 @@
                             usersDiv.textContent = '';
                         }
                     }
-                    // Update lobby user list
+                    // Update lobby user list safely without innerHTML
                     const ul = document.getElementById('user-list');
                     if (ul && data.lobby_users) {
-                        ul.innerHTML = data.lobby_users.map(u => `<li>${u}</li>`).join('');
+                        ul.textContent = '';
+                        data.lobby_users.forEach(u => {
+                            const li = document.createElement('li');
+                            li.textContent = u;
+                            ul.appendChild(li);
+                        });
                     }
                 })
                 .catch(() => {}); // Silently ignore network errors

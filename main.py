@@ -45,6 +45,10 @@ from math_tree import (
 import weekly_manager
 
 app = Flask(__name__)
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+if os.environ.get('FLASK_SESSION_SECURE', '').lower() in ('1', 'true', 'yes'):
+    app.config['SESSION_COOKIE_SECURE'] = True
 
 # Load secret key from environment or .env file
 def _get_secret_key() -> str:
@@ -1329,6 +1333,10 @@ def increment_problem():
 @app.route('/award_points/<int:button_factor>')
 @login_required
 def award_points_route(button_factor):
+    if button_factor not in (0, 1, 2):
+        return "Invalid button factor.", 400
+    if not session.get('allow_self_grade', False):
+        return redirect(next_question_url() or url_for('display_problem'))
     session['allow_self_grade'] = False
     session['show_answer'] = False
     return award_points(button_factor=button_factor, advance=True)

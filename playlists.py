@@ -313,8 +313,7 @@ def api_problems_missed():
     try:
         with sql_db.connect() as conn:
             # Check if user results table exists
-            check_table = conn.execute(sqlalchemy.text(f"SHOW TABLES LIKE '{table_name}'")).fetchone()
-            if not check_table:
+            if not sqlalchemy.inspect(conn).has_table(table_name):
                 return jsonify({'problems': [], 'total': 0})
 
             query = sqlalchemy.text(f'''

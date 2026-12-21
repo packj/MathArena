@@ -563,8 +563,13 @@ def create_all_tables(sql_db: sqlalchemy.engine.base.Engine):
         raise # Re-raise the exception
 
 def get_users_in_room(sql_db, room_id):
-    room_number = room_id
-    room_table_name = f"room{room_number}"
+    try:
+        room_num = int(room_id)
+    except (TypeError, ValueError):
+        return []
+    if room_num not in (1, 2, 3, 4, 5):
+        return []
+    room_table_name = f"room{room_num}"
     with sql_db.connect() as conn:
         result = conn.execute(sqlalchemy.text(f'''
             SELECT username FROM {room_table_name}

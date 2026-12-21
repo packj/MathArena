@@ -610,9 +610,11 @@ def waiting_room():
         playlist_info=playlist_info,
     )
 
-@arena_bp.route('/get_users_in_room/<room_id>')
+@arena_bp.route('/get_users_in_room/<int:room_id>')
 @login_required
 def get_users_in_room_api(room_id):
+    if room_id not in (1, 2, 3, 4, 5):
+        return jsonify([]), 400
     username = session.get('username')
     if username and str(session.get('room_id')) == str(room_id):
         try:
@@ -639,9 +641,11 @@ def room_heartbeat():
             print(f"Error in room_heartbeat: {e}")
     return '', 204
 
-@arena_bp.route('/get_room_scores/<room_id>')
+@arena_bp.route('/get_room_scores/<int:room_id>')
 @login_required
 def get_room_scores_api(room_id):
+    if room_id not in (1, 2, 3, 4, 5):
+        return jsonify([]), 400
     try:
         current_user = session.get('username')
         with sql_db.connect() as conn:
@@ -1645,11 +1649,15 @@ def get_room_state(room_id):
         print(f"Error getting room state: {e}")
         return jsonify({'room_state': 'unknown'})
 
-@arena_bp.route('/update_room_state')
+@arena_bp.route('/update_room_state', methods=['POST'])
 @login_required
 def update_room_state():
-    room_id = request.args.get('room_id')
-    state = request.args.get('state')
+    if session.get('username') != 'admin':
+        return "Forbidden", 403
+    room_id = request.form.get('room_id', type=int)
+    state = (request.form.get('state') or '').strip()
+    if room_id not in (1, 2, 3, 4, 5) or state not in ('empty', 'init', 'setup', 'joinable', 'busy'):
+        return "Invalid room_id or state", 400
 
     try:
         with sql_db.connect() as conn:
