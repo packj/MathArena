@@ -436,6 +436,16 @@ def resources():
     """Display curated external math competition resources."""
     return render_template('resources.html')
 
+@app.route('/about')
+def about():
+    """Display the About Us page."""
+    return render_template('about.html')
+
+@app.route('/privacy')
+def privacy():
+    """Display the Privacy Policy page."""
+    return render_template('privacy.html')
+
 @app.route('/main_landing', methods=['GET', 'POST'])
 @login_required
 def main_landing():

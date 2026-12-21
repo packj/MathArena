@@ -131,12 +131,13 @@
     </style>
 </head>
 <body>
-    {% from '_nav_icons.html' import home_icon, leaderboard_icon, book_icon, user_menu %}
+    {% from '_nav_icons.html' import home_icon, leaderboard_icon, book_icon, user_menu, pi_menu %}
     <div class="banner" style="display: flex; width: 100%; height: 50px; background-color: #333; color: white; align-items: center;">
         <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/main_landing'" title="Home" aria-label="Home">{{ home_icon() }}</div>
         <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/leaderboard'" title="Leaderboards" aria-label="Leaderboards">{{ leaderboard_icon() }}</div>
         <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/resources'" title="Resources" aria-label="Resources">{{ book_icon() }}</div>
         {{ user_menu(session.get('username', '')) }}
+        {{ pi_menu() }}
     </div>
 
     <h1 style="text-align: center; margin-top: 32px;">Welcome to the Math Colosseum, {{ session['username'] }}!</h1>

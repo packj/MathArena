@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy — Math Colosseum</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='arena_setup.css') }}">
+    <style>
+        body {
+            background-color: #dce6f1;
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+        .info-container {
+            max-width: 760px;
+            margin: 36px auto 48px;
+            padding: 0 20px;
+        }
+        .info-card {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 32px 36px;
+            color: #1e293b;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        }
+        .info-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .info-header img {
+            display: block;
+            margin: 0 auto 12px;
+            filter: drop-shadow(0 4px 10px rgba(25, 118, 210, 0.25));
+        }
+        .info-header h1 {
+            margin: 0;
+            color: #1e293b;
+            font-size: 28px;
+        }
+        .info-card p {
+            font-size: 16px;
+            line-height: 1.65;
+            color: #334155;
+            margin: 0 0 16px;
+        }
+        .policy-list {
+            margin: 0 0 20px;
+            padding-left: 22px;
+        }
+        .policy-list li {
+            font-size: 16px;
+            line-height: 1.65;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+        .info-footer-link {
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 14px;
+            color: #475569;
+            text-align: center;
+        }
+        .info-footer-link a {
+            color: #1a5276;
+            font-weight: bold;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    {% from '_nav_icons.html' import home_icon, leaderboard_icon, book_icon, user_menu, pi_menu %}
+    <div class="banner" style="display: flex; width: 100%; height: 50px; background-color: #333; color: white; align-items: center;">
+        {% if session.get('username') %}
+        <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/main_landing'" title="Home" aria-label="Home">{{ home_icon() }}</div>
+        <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/leaderboard'" title="Leaderboards" aria-label="Leaderboards">{{ leaderboard_icon() }}</div>
+        <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/resources'" title="Resources" aria-label="Resources">{{ book_icon() }}</div>
+        {{ user_menu(session.get('username', '')) }}
+        {% else %}
+        <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/'" title="Home" aria-label="Home">{{ home_icon() }}</div>
+        <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/resources'" title="Resources" aria-label="Resources">{{ book_icon() }}</div>
+        <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer; font-weight: bold;" onclick="window.location.href='/login'">Sign In</div>
+        {% endif %}
+        {{ pi_menu() }}
+    </div>
+
+    <div class="info-container">
+        <div class="info-card">
+            <div class="info-header">
+                <img src="{{ url_for('static', filename='favicon.svg') }}" alt="" width="56" height="56">
+                <h1>Privacy Policy</h1>
+            </div>
+            <p>
+                Math Colosseum is a strictly not-for-profit site built to help students prepare for MATHCOUNTS. We keep our privacy practices simple and transparent:
+            </p>
+            <ul class="policy-list">
+                <li><strong>No tracking:</strong> This website uses no tracking technologies, analytics, or tracking cookies.</li>
+                <li><strong>No ads:</strong> There are no advertisements of any kind on this website.</li>
+                <li><strong>No third-party data sharing:</strong> We do not share any data with any third parties.</li>
+                <li><strong>Protecting younger students:</strong> We do not collect personal information on anyone 13 or younger.</li>
+                <li><strong>Minimal data collection:</strong> The only personal information collected is optional parent or 13+ email addresses, and those are used <strong>only for password reset</strong>.</li>
+            </ul>
+            <div class="info-footer-link">
+                Learn more about why this site was created on our <a href="/about">About Us</a> page.
+            </div>
+        </div>
+    </div>
+</body>
+</html>
