@@ -221,3 +221,18 @@
     {% endif %}
 </div>
 {% endmacro %}
+
+{% macro answer_entry_tips() %}
+<details class="entry-tips" style="max-width: 440px; margin: 8px auto 12px; text-align: left; font-size: 13px; color: #334155;">
+    <summary style="cursor: pointer; color: #1a5276; text-align: center; user-select: none; list-style-position: inside; padding: 2px 0;">
+        Entry tips
+    </summary>
+    <div style="margin-top: 6px; padding: 10px 14px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06); line-height: 1.6;">
+        <ul style="margin: 0; padding-left: 18px;">
+            <li><strong>Square roots:</strong> use <code style="background: #f1f5f9; padding: 1px 4px; border-radius: 3px;">sqrt()</code> &mdash; e.g., <code style="background: #f1f5f9; padding: 1px 4px; border-radius: 3px;">3*sqrt(2)</code></li>
+            <li><strong>Pi (&pi;):</strong> type <code style="background: #f1f5f9; padding: 1px 4px; border-radius: 3px;">pi</code> &mdash; e.g., <code style="background: #f1f5f9; padding: 1px 4px; border-radius: 3px;">5*pi</code></li>
+            <li><strong>Mixed numbers:</strong> put a space between the whole number and fraction &mdash; e.g., <code style="background: #f1f5f9; padding: 1px 4px; border-radius: 3px;">4 3/4</code></li>
+        </ul>
+    </div>
+</details>
+{% endmacro %}
