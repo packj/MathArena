@@ -1,0 +1,159 @@
+<!doctype html>
+<html>
+<head>
+    <title>Resources — Math Arena</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='arena_setup.css') }}">
+    <style>
+        body {
+            background-color: #dce6f1;
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+        .resources-container {
+            max-width: 960px;
+            margin: 32px auto 48px;
+            padding: 0 20px;
+        }
+        .resources-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        .resources-header h1 {
+            margin: 0 0 8px;
+            color: #1e293b;
+        }
+        .resources-header p {
+            margin: 0;
+            color: #475569;
+            font-size: 15px;
+        }
+        .resource-section {
+            margin-bottom: 28px;
+        }
+        .resource-section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1e293b;
+            margin: 0 0 14px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #cbd5e1;
+        }
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+        }
+        .resource-card {
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 18px 20px;
+            text-decoration: none;
+            color: #1e293b;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+        .resource-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+            border-color: #2563eb;
+        }
+        .resource-card-title {
+            font-size: 17px;
+            font-weight: bold;
+            color: #1a5276;
+            margin-bottom: 6px;
+        }
+        .resource-card-desc {
+            font-size: 13px;
+            color: #475569;
+            line-height: 1.45;
+            flex: 1;
+        }
+        .resource-card-link {
+            margin-top: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+    </style>
+</head>
+<body>
+    {% from '_nav_icons.html' import home_icon, leaderboard_icon, user_menu %}
+    <div class="banner" style="display: flex; width: 100%; height: 50px; background-color: #333; color: white; align-items: center;">
+        <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/main_landing'" title="Home" aria-label="Home">{{ home_icon() }}</div>
+        <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/leaderboard'" title="Leaderboards" aria-label="Leaderboards">{{ leaderboard_icon() }}</div>
+        {{ user_menu(session.get('username', '')) }}
+    </div>
+
+    <div class="resources-container">
+        <div class="resources-header">
+            <h1>📚 Math Competition Resources</h1>
+            <p>External websites, training tools, playbooks, and video channels for MATHCOUNTS and AMC preparation.</p>
+        </div>
+
+        <div class="resource-section">
+            <h2 class="resource-section-title">Official Contest Websites</h2>
+            <div class="resource-grid">
+                <a class="resource-card" href="https://www.mathcounts.org/" target="_blank" rel="noopener noreferrer">
+                    <div class="resource-card-title">MATHCOUNTS</div>
+                    <div class="resource-card-desc">Official MATHCOUNTS website with competition schedules, handbooks, and program resources.</div>
+                    <div class="resource-card-link">mathcounts.org &rarr;</div>
+                </a>
+                <a class="resource-card" href="https://maa.org/student-programs/amc/" target="_blank" rel="noopener noreferrer">
+                    <div class="resource-card-title">MAA AMC</div>
+                    <div class="resource-card-desc">Official Mathematical Association of America page for AMC 8, AMC 10/12, and AIME competitions.</div>
+                    <div class="resource-card-link">maa.org/student-programs/amc/ &rarr;</div>
+                </a>
+            </div>
+        </div>
+
+        <div class="resource-section">
+            <h2 class="resource-section-title">Art of Problem Solving (AoPS)</h2>
+            <div class="resource-grid">
+                <a class="resource-card" href="https://artofproblemsolving.com/ftw" target="_blank" rel="noopener noreferrer">
+                    <div class="resource-card-title">For The Win! (FTW)</div>
+                    <div class="resource-card-desc">Fast-paced live multiplayer math game to sharpen calculation speed and accuracy.</div>
+                    <div class="resource-card-link">artofproblemsolving.com/ftw &rarr;</div>
+                </a>
+                <a class="resource-card" href="https://artofproblemsolving.com/alcumus" target="_blank" rel="noopener noreferrer">
+                    <div class="resource-card-title">Alcumus</div>
+                    <div class="resource-card-desc">Adaptive online practice system covering prealgebra, algebra, geometry, number theory, and counting.</div>
+                    <div class="resource-card-link">artofproblemsolving.com/alcumus &rarr;</div>
+                </a>
+                <a class="resource-card" href="https://artofproblemsolving.com/mathcounts_trainer" target="_blank" rel="noopener noreferrer">
+                    <div class="resource-card-title">MATHCOUNTS Trainer</div>
+                    <div class="resource-card-desc">Targeted MATHCOUNTS practice problems organized by level and difficulty.</div>
+                    <div class="resource-card-link">artofproblemsolving.com/mathcounts_trainer &rarr;</div>
+                </a>
+                <a class="resource-card" href="https://artofproblemsolving.com/store/book/aops-vol1-ebook" target="_blank" rel="noopener noreferrer">
+                    <div class="resource-card-title">AoPS Volume 1: The Basics</div>
+                    <div class="resource-card-desc">Classic problem-solving textbook covering foundational techniques for MATHCOUNTS and AMC.</div>
+                    <div class="resource-card-link">artofproblemsolving.com/store/book/aops-vol1-ebook &rarr;</div>
+                </a>
+            </div>
+        </div>
+
+        <div class="resource-section">
+            <h2 class="resource-section-title">Playbooks &amp; Video Channels</h2>
+            <div class="resource-grid">
+                <a class="resource-card" href="https://monks.scranton.edu/files/courses/ProblemSolving/MathCountsPlaybookBW.pdf" target="_blank" rel="noopener noreferrer">
+                    <div class="resource-card-title">Coach Monk's MATHCOUNTS Playbook</div>
+                    <div class="resource-card-desc">Essential formulas, shortcuts, and core competition math facts compiled by Dr. Ken Monks.</div>
+                    <div class="resource-card-link">Open PDF &rarr;</div>
+                </a>
+                <a class="resource-card" href="https://www.youtube.com/@IroquoisMathCounts-ye3kb" target="_blank" rel="noopener noreferrer">
+                    <div class="resource-card-title">Iroquois MathCounts YouTube</div>
+                    <div class="resource-card-desc">Video walkthroughs, lessons, and problem-solving sessions for MATHCOUNTS preparation.</div>
+                    <div class="resource-card-link">youtube.com/@IroquoisMathCounts-ye3kb &rarr;</div>
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
