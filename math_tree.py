@@ -182,6 +182,82 @@ def render_lesson_markdown(md_text: str) -> str:
     return "\n".join(out)
 
 
+def ensure_lesson_ratings_table(conn) -> None:
+    """Ensure the lesson_understanding_ratings table exists."""
+    conn.execute(
+        sqlalchemy.text(
+            """
+            CREATE TABLE IF NOT EXISTS lesson_understanding_ratings (
+                username VARCHAR(255) NOT NULL,
+                topic_id VARCHAR(128) NOT NULL,
+                rating INT NOT NULL,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (username, topic_id)
+            )
+            """
+        )
+    )
+
+
+def get_user_lesson_ratings(conn, username: str) -> Dict[str, int]:
+    """Return a {topic_id: rating (1..5)} mapping for `username`."""
+    if not username:
+        return {}
+    inspector = sqlalchemy.inspect(conn)
+    if not inspector.has_table("lesson_understanding_ratings"):
+        return {}
+    rows = conn.execute(
+        sqlalchemy.text(
+            "SELECT topic_id, rating FROM lesson_understanding_ratings WHERE username = :u"
+        ),
+        {"u": username},
+    ).fetchall()
+    ratings: Dict[str, int] = {}
+    for tid, rating in rows:
+        try:
+            val = int(rating)
+        except (TypeError, ValueError):
+            continue
+        if 1 <= val <= 5:
+            ratings[str(tid)] = val
+    return ratings
+
+
+def set_user_lesson_rating(conn, username: str, topic_id: str, rating: int) -> int:
+    """Save or update a user's 1..5 understanding rating for a topic lesson."""
+    val = int(rating)
+    if not (1 <= val <= 5):
+        raise ValueError("Rating must be an integer between 1 and 5.")
+    ensure_lesson_ratings_table(conn)
+    if conn.dialect.name == "sqlite":
+        conn.execute(
+            sqlalchemy.text(
+                """
+                INSERT INTO lesson_understanding_ratings (username, topic_id, rating, updated_at)
+                VALUES (:u, :t, :r, CURRENT_TIMESTAMP)
+                ON CONFLICT(username, topic_id) DO UPDATE SET
+                    rating = excluded.rating,
+                    updated_at = CURRENT_TIMESTAMP
+                """
+            ),
+            {"u": username, "t": topic_id, "r": val},
+        )
+    else:
+        conn.execute(
+            sqlalchemy.text(
+                """
+                INSERT INTO lesson_understanding_ratings (username, topic_id, rating, updated_at)
+                VALUES (:u, :t, :r, CURRENT_TIMESTAMP)
+                ON DUPLICATE KEY UPDATE
+                    rating = VALUES(rating),
+                    updated_at = CURRENT_TIMESTAMP
+                """
+            ),
+            {"u": username, "t": topic_id, "r": val},
+        )
+    return val
+
+
 def load_topic_lesson(
     topic_id: str,
     tree_path: Path = DEFAULT_TREE_PATH,
@@ -520,6 +596,8 @@ def build_math_tree_data(
     if username and inspector.has_table("users"):
         user_rating = get_user_rating_info(conn, username)["rating"]
 
+    lesson_ratings = get_user_lesson_ratings(conn, username)
+
     def _build_node(node_meta: Dict[str, Any], level: int) -> Dict[str, Any]:
         nid = node_meta["id"]
         children_meta = node_meta.get("children") or []
@@ -547,6 +625,7 @@ def build_math_tree_data(
         node["problem_count"] = p_count
         node["has_lesson"] = has_topic_lesson(nid)
         node["is_foundational"] = nid in FOUNDATIONAL_TOPIC_IDS
+        node["understanding_rating"] = lesson_ratings.get(nid)
 
         if children_meta:
             child_nodes = [_build_node(ch, level + 1) for ch in children_meta]
@@ -570,6 +649,7 @@ def build_math_tree_data(
         "user_rating": round(float(user_rating), 1),
         "total_attempts": total_attempts,
         "volume_cap": VOLUME_SATURATION_CAP,
+        "rated_lessons_count": len(lesson_ratings),
         "topics": l1_nodes,
     }
 

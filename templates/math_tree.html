@@ -114,13 +114,57 @@
         .breadcrumb strong {
             color: #f8fafc;
         }
+        .svg-stage-wrap {
+            position: relative;
+            width: 100%;
+        }
         .svg-stage {
+            display: block;
             width: 100%;
             height: 480px;
             background: radial-gradient(circle at center, #172033 0%, #0b1120 100%);
             border-radius: 10px;
             border: 1px solid #283548;
             overflow: hidden;
+        }
+        .unrated-overlay {
+            position: absolute;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.58);
+            border-radius: 10px;
+            pointer-events: none;
+            z-index: 5;
+        }
+        .unrated-overlay.visible {
+            display: flex;
+        }
+        .unrated-overlay-card {
+            max-width: 440px;
+            background: rgba(30, 41, 59, 0.94);
+            border: 1px solid #64748b;
+            border-radius: 12px;
+            padding: 20px 24px;
+            text-align: center;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+        }
+        .unrated-overlay-card h3 {
+            margin: 0 0 8px 0;
+            color: #f8fafc;
+            font-size: 18px;
+        }
+        .unrated-overlay-card p {
+            margin: 8px 0 0 0;
+            color: #cbd5e1;
+            font-size: 13.5px;
+            line-height: 1.55;
+        }
+        .unrated-overlay-card .overlay-note {
+            color: #fde68a;
+            font-style: italic;
         }
         .hex-group {
             cursor: pointer;
@@ -413,12 +457,112 @@
         }
         .mode-toggle-bar {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: center;
-            gap: 12px;
+            gap: 10px 22px;
             margin-top: 12px;
             padding-top: 10px;
             border-top: 1px solid #283548;
+        }
+        .toggle-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .toggle-divider {
+            width: 1px;
+            height: 22px;
+            background: #334155;
+        }
+        @media (max-width: 640px) {
+            .toggle-divider {
+                display: none;
+            }
+        }
+        .mode-switch.understanding-active {
+            background: #0f766e;
+            border-color: #14b8a6;
+        }
+        .mode-switch.understanding-active .mode-knob {
+            transform: translateX(22px);
+        }
+        .rating-legend-bar {
+            height: 12px;
+            border-radius: 6px;
+            background: linear-gradient(90deg, #b91c1c 0%, #c2410c 25%, #a16207 50%, #4d7c0f 75%, #15803d 100%);
+            margin-bottom: 4px;
+        }
+        .unrated-swatch-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #cbd5e1;
+        }
+        .unrated-swatch {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            background: #374151;
+            border: 1px solid #6b7280;
+            flex-shrink: 0;
+        }
+        .lesson-rating-box {
+            margin-top: 26px;
+            padding-top: 18px;
+            border-top: 1px solid #334155;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .lesson-rating-prompt {
+            font-size: 14px;
+            color: #e2e8f0;
+        }
+        .lesson-rating-prompt small {
+            display: block;
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+        .star-rating-controls {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .star-btn {
+            background: transparent;
+            border: none;
+            color: #475569;
+            font-size: 28px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 6px;
+            transition: transform 0.12s ease, color 0.12s ease;
+        }
+        .star-btn:hover {
+            transform: scale(1.12);
+        }
+        .star-btn.filled {
+            color: #fbbf24;
+        }
+        .star-btn.preview {
+            color: #fde68a;
+        }
+        .star-btn:disabled {
+            cursor: default;
+            transform: none;
+        }
+        .lesson-rating-status {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-left: 8px;
+            min-width: 78px;
         }
         .mode-label {
             font-size: 13px;
@@ -516,13 +660,32 @@
                         Click a polygon to select · Click 🔍 to drill down
                     </div>
                 </div>
-                <svg id="mathTreeSvg" class="svg-stage" viewBox="0 0 760 480" preserveAspectRatio="xMidYMid meet"></svg>
+                <div class="svg-stage-wrap">
+                    <svg id="mathTreeSvg" class="svg-stage" viewBox="0 0 760 480" preserveAspectRatio="xMidYMid meet"></svg>
+                    <div id="unratedOverlay" class="unrated-overlay" role="status" aria-live="polite">
+                        <div class="unrated-overlay-card">
+                            <h3>No Lesson Ratings Yet</h3>
+                            <p>You have not yet rated any lessons. Open a topic with a lesson and click 1&ndash;5 stars at the bottom to track how well you understand it.</p>
+                            <p class="overlay-note">This is just a way to keep track of your own study progress, so be honest with yourself!</p>
+                        </div>
+                    </div>
+                </div>
                 <div class="mode-toggle-bar">
-                    <span class="mode-label active" id="labelCanopy" onclick="setViewMode('canopy')">Canopy Mode</span>
-                    <button type="button" id="modeSwitch" class="mode-switch" role="switch" aria-checked="false" aria-label="Toggle between Canopy Mode and Tree Mode" onclick="toggleViewMode()">
-                        <span class="mode-knob"></span>
-                    </button>
-                    <span class="mode-label" id="labelTree" onclick="setViewMode('tree')">Tree Mode</span>
+                    <div class="toggle-group">
+                        <span class="mode-label active" id="labelCanopy" onclick="setViewMode('canopy')">Canopy Mode</span>
+                        <button type="button" id="modeSwitch" class="mode-switch" role="switch" aria-checked="false" aria-label="Toggle between Canopy Mode and Tree Mode" onclick="toggleViewMode()">
+                            <span class="mode-knob"></span>
+                        </button>
+                        <span class="mode-label" id="labelTree" onclick="setViewMode('tree')">Tree Mode</span>
+                    </div>
+                    <div class="toggle-divider" aria-hidden="true"></div>
+                    <div class="toggle-group">
+                        <span class="mode-label active" id="labelPerfColor" onclick="setColorMode('performance')">Performance</span>
+                        <button type="button" id="colorModeSwitch" class="mode-switch" role="switch" aria-checked="false" aria-label="Toggle between Performance colors and Lesson Understanding rating colors" onclick="toggleColorMode()">
+                            <span class="mode-knob"></span>
+                        </button>
+                        <span class="mode-label" id="labelUnderstandColor" onclick="setColorMode('understanding')">Understanding</span>
+                    </div>
                 </div>
             </div>
 
@@ -554,17 +717,32 @@
                 </div>
 
                 <div class="legend-card">
-                    <div class="legend-title">Color &amp; Brightness Guide</div>
-                    <div class="hue-bar"></div>
-                    <div class="bar-labels">
-                        <span>Relative Weakness</span>
-                        <span>Balanced</span>
-                        <span>Relative Strength</span>
+                    <div id="perfLegend">
+                        <div class="legend-title">Color &amp; Brightness Guide</div>
+                        <div class="hue-bar"></div>
+                        <div class="bar-labels">
+                            <span>Relative Weakness</span>
+                            <span>Balanced</span>
+                            <span>Relative Strength</span>
+                        </div>
+                        <div class="vol-bar"></div>
+                        <div class="bar-labels">
+                            <span>0 solved (Black)</span>
+                            <span>{{ tree_data.volume_cap }}+ attempts (Vivid)</span>
+                        </div>
                     </div>
-                    <div class="vol-bar"></div>
-                    <div class="bar-labels">
-                        <span>0 solved (Black)</span>
-                        <span>{{ tree_data.volume_cap }}+ attempts (Vivid)</span>
+                    <div id="understandingLegend" style="display: none;">
+                        <div class="legend-title">Understanding Rating Guide</div>
+                        <div class="rating-legend-bar"></div>
+                        <div class="bar-labels">
+                            <span>1★ Red</span>
+                            <span>3★ Yellow</span>
+                            <span>5★ Green</span>
+                        </div>
+                        <div class="unrated-swatch-row">
+                            <span class="unrated-swatch" aria-hidden="true"></span>
+                            <span>Not yet rated (Dark Gray)</span>
+                        </div>
                     </div>
                     <div style="margin-top: 10px; font-size: 12px; color: #cbd5e1;">
                         <strong style="color: #fbbf24;">*</strong> Core Chapter Sprint (Q1&ndash;20) topic
@@ -578,14 +756,84 @@
 
     <script>
         const TREE_DATA = {{ tree_data | tojson }};
+        const IS_OWN_PROFILE = {{ is_own_profile | tojson }};
         const svg = document.getElementById('mathTreeSvg');
         const upBtn = document.getElementById('upBtn');
         const breadcrumbText = document.getElementById('breadcrumbText');
         const hintText = document.getElementById('hintText');
+        const unratedOverlay = document.getElementById('unratedOverlay');
 
         let navStack = []; // [] = Level 1, [l1] = Level 2, [l1, l2] = Level 3, etc.
         let selectedNodeId = null;
         let viewMode = 'canopy'; // 'canopy' | 'tree'
+        let colorMode = 'performance'; // 'performance' | 'understanding'
+
+        const UNDERSTANDING_COLORS = {
+            1: { fill: '#b91c1c', border: '#ef4444' }, // Red
+            2: { fill: '#c2410c', border: '#f97316' }, // Orange
+            3: { fill: '#a16207', border: '#eab308' }, // Yellow
+            4: { fill: '#4d7c0f', border: '#84cc16' }, // Yellow-Green
+            5: { fill: '#15803d', border: '#22c55e' }, // Green
+        };
+        const UNRATED_COLOR = { fill: '#374151', border: '#4b5563' }; // Dark Gray
+
+        function getNodeColors(node) {
+            if (colorMode === 'understanding') {
+                const r = node && node.understanding_rating;
+                if (r && UNDERSTANDING_COLORS[r]) {
+                    return UNDERSTANDING_COLORS[r];
+                }
+                return UNRATED_COLOR;
+            }
+            return {
+                fill: (node && node.fill_color) || '#111318',
+                border: (node && node.border_color) || '#334155',
+            };
+        }
+
+        function hasAnyUnderstandingRating(nodes) {
+            for (const n of (nodes || [])) {
+                if (n.understanding_rating >= 1 && n.understanding_rating <= 5) return true;
+                if (n.children && n.children.length > 0 && hasAnyUnderstandingRating(n.children)) return true;
+            }
+            return false;
+        }
+
+        function updateUnratedOverlay() {
+            if (!unratedOverlay) return;
+            const show = (colorMode === 'understanding') && !hasAnyUnderstandingRating(TREE_DATA.topics);
+            unratedOverlay.classList.toggle('visible', show);
+        }
+
+        function setColorMode(mode) {
+            if (mode !== 'performance' && mode !== 'understanding') return;
+            colorMode = mode;
+            const sw = document.getElementById('colorModeSwitch');
+            const lblPerf = document.getElementById('labelPerfColor');
+            const lblUnd = document.getElementById('labelUnderstandColor');
+            const perfLegend = document.getElementById('perfLegend');
+            const undLegend = document.getElementById('understandingLegend');
+            const isUnd = (mode === 'understanding');
+            sw.classList.toggle('understanding-active', isUnd);
+            sw.setAttribute('aria-checked', isUnd ? 'true' : 'false');
+            lblPerf.classList.toggle('active', !isUnd);
+            lblUnd.classList.toggle('active', isUnd);
+            if (perfLegend) perfLegend.style.display = isUnd ? 'none' : 'block';
+            if (undLegend) undLegend.style.display = isUnd ? 'block' : 'none';
+            updateUnratedOverlay();
+            if (viewMode === 'tree') {
+                renderTreeMode();
+            } else {
+                const nodes = navStack.length === 0
+                    ? (TREE_DATA.topics || [])
+                    : (navStack[navStack.length - 1].children || []);
+                renderNodes(nodes);
+            }
+        }
+
+        function toggleColorMode() {
+            setColorMode(colorMode === 'performance' ? 'understanding' : 'performance');
+        }
 
         function polyAreaAndCentroid(pts) {
             if (!pts || pts.length < 3) return { area: 0, cx: 380, cy: 240 };
@@ -917,9 +1165,10 @@
                 }
 
                 const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+                const nodeColors = getNodeColors(node);
                 poly.setAttribute('points', cell.points);
-                poly.setAttribute('fill', node.fill_color || '#111318');
-                poly.setAttribute('stroke', node.border_color || '#334155');
+                poly.setAttribute('fill', nodeColors.fill);
+                poly.setAttribute('stroke', nodeColors.border);
                 poly.setAttribute('stroke-width', '2.5');
                 poly.setAttribute('stroke-linejoin', 'round');
                 g.appendChild(poly);
@@ -1132,20 +1381,28 @@
                 g.setAttribute('class', 'tree-node-group' + (isHighlighted ? ' descendant-highlight' : ''));
 
                 const titleEl = document.createElementNS('http://www.w3.org/2000/svg', 'title');
-                const scoreStr = (node.weighted_score !== null && node.weighted_score !== undefined)
-                    ? ` · ${Math.round(node.weighted_score * 100)}%`
-                    : '';
-                titleEl.textContent = `${node.name} (${node.attempts || 0} tried${scoreStr})`;
+                if (colorMode === 'understanding') {
+                    const rStr = node.understanding_rating
+                        ? ` · Understanding: ${node.understanding_rating}/5★`
+                        : ' · Not yet rated';
+                    titleEl.textContent = `${node.name}${rStr}`;
+                } else {
+                    const scoreStr = (node.weighted_score !== null && node.weighted_score !== undefined)
+                        ? ` · ${Math.round(node.weighted_score * 100)}%`
+                        : '';
+                    titleEl.textContent = `${node.name} (${node.attempts || 0} tried${scoreStr})`;
+                }
                 g.appendChild(titleEl);
 
                 const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                const nodeColors = getNodeColors(node);
                 rect.setAttribute('x', x.toFixed(1));
                 rect.setAttribute('y', y.toFixed(1));
                 rect.setAttribute('width', Math.max(2, w).toFixed(1));
                 rect.setAttribute('height', h.toFixed(1));
                 rect.setAttribute('rx', w >= 12 ? '4' : '1.5');
-                rect.setAttribute('fill', node.fill_color || '#111318');
-                rect.setAttribute('stroke', node.border_color || '#334155');
+                rect.setAttribute('fill', nodeColors.fill);
+                rect.setAttribute('stroke', nodeColors.border);
                 rect.setAttribute('stroke-width', '1.4');
                 g.appendChild(rect);
 
@@ -1289,6 +1546,7 @@
                             levelList = match.children;
                         }
                         navStack = rebuiltStack;
+                        updateUnratedOverlay();
                         renderCurrentLevel();
                     })
                     .catch(() => {});
@@ -1322,9 +1580,97 @@
             }
         }
 
-        function renderLessonHtml(html) {
+        function buildLessonRatingWidget(node) {
+            const box = document.createElement('div');
+            box.className = 'lesson-rating-box';
+
+            const prompt = document.createElement('div');
+            prompt.className = 'lesson-rating-prompt';
+            prompt.innerHTML = IS_OWN_PROFILE
+                ? '<strong>How well do you understand this lesson?</strong><small>Just for tracking your own study progress &mdash; be honest!</small>'
+                : '<strong>Understanding rating</strong>';
+            box.appendChild(prompt);
+
+            const controls = document.createElement('div');
+            controls.className = 'star-rating-controls';
+
+            const status = document.createElement('span');
+            status.className = 'lesson-rating-status';
+
+            const buttons = [];
+            function paintStars(activeRating, previewRating = 0) {
+                buttons.forEach((btn, idx) => {
+                    const starNum = idx + 1;
+                    const isPreview = previewRating > 0 && starNum <= previewRating;
+                    const isFilled = previewRating === 0 && activeRating > 0 && starNum <= activeRating;
+                    btn.classList.toggle('filled', isFilled);
+                    btn.classList.toggle('preview', isPreview);
+                    btn.textContent = (isFilled || isPreview) ? '★' : '☆';
+                    btn.setAttribute('aria-pressed', activeRating === starNum ? 'true' : 'false');
+                });
+                status.textContent = activeRating ? `${activeRating} / 5 stars` : 'Not rated yet';
+            }
+
+            for (let s = 1; s <= 5; s++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'star-btn';
+                btn.setAttribute('aria-label', `Rate understanding ${s} out of 5 stars`);
+                btn.title = `${s} star${s === 1 ? '' : 's'}`;
+                if (!IS_OWN_PROFILE) {
+                    btn.disabled = true;
+                } else {
+                    btn.addEventListener('mouseenter', () => paintStars(node.understanding_rating || 0, s));
+                    btn.addEventListener('mouseleave', () => paintStars(node.understanding_rating || 0, 0));
+                    btn.addEventListener('click', () => {
+                        buttons.forEach(b => { b.disabled = true; });
+                        status.textContent = 'Saving...';
+                        fetch(`/api/math_tree/lesson/${encodeURIComponent(node.id)}/rating`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ rating: s }),
+                        })
+                            .then(r => r.ok ? r.json() : Promise.reject(new Error('save failed')))
+                            .then(data => {
+                                node.understanding_rating = data.rating;
+                                paintStars(data.rating, 0);
+                                status.textContent = `Saved: ${data.rating} / 5`;
+                                updateUnratedOverlay();
+                                if (colorMode === 'understanding') {
+                                    if (viewMode === 'tree') {
+                                        renderTreeMode();
+                                    } else {
+                                        const nodes = navStack.length === 0
+                                            ? (TREE_DATA.topics || [])
+                                            : (navStack[navStack.length - 1].children || []);
+                                        renderNodes(nodes);
+                                    }
+                                }
+                            })
+                            .catch(() => {
+                                status.textContent = 'Error saving';
+                            })
+                            .finally(() => {
+                                buttons.forEach(b => { b.disabled = false; });
+                            });
+                    });
+                }
+                buttons.push(btn);
+                controls.appendChild(btn);
+            }
+
+            paintStars(node.understanding_rating || 0, 0);
+            controls.appendChild(status);
+            box.appendChild(controls);
+            return box;
+        }
+
+        function renderLessonHtml(html, node) {
             if (!lessonContainer) return;
             lessonContainer.innerHTML = html;
+            if (node && node.has_lesson) {
+                lessonContainer.appendChild(buildLessonRatingWidget(node));
+            }
             lessonContainer.style.display = 'block';
             typesetLesson();
         }
@@ -1338,7 +1684,7 @@
             }
             const reqId = ++latestLessonReqId;
             if (lessonCache.has(node.id)) {
-                renderLessonHtml(lessonCache.get(node.id));
+                renderLessonHtml(lessonCache.get(node.id), node);
                 return;
             }
             lessonContainer.style.display = 'block';
@@ -1349,7 +1695,7 @@
                     if (reqId !== latestLessonReqId) return;
                     if (data && data.html) {
                         lessonCache.set(node.id, data.html);
-                        renderLessonHtml(data.html);
+                        renderLessonHtml(data.html, node);
                     } else {
                         lessonContainer.style.display = 'none';
                     }

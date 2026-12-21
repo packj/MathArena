@@ -12,7 +12,9 @@ from math_tree import (
     compute_user_adaptive_colors,
     fetch_problems_for_topic,
     fetch_problems_for_topic_customized,
+    get_user_lesson_ratings,
     render_lesson_markdown,
+    set_user_lesson_rating,
     slider_to_hardness_offset,
 )
 
@@ -335,6 +337,28 @@ class TestMathTree(unittest.TestCase):
             self.assertGreaterEqual(alg["weighted_score"], min_child)
             self.assertLessEqual(alg["weighted_score"], max_child)
             self.assertGreater(alg["weighted_score"], 0.65)
+
+    def test_lesson_understanding_ratings(self):
+        engine = sqlalchemy.create_engine("sqlite:///:memory:")
+        with engine.begin() as conn:
+            self.assertEqual(get_user_lesson_ratings(conn, "alice"), {})
+            self.assertEqual(set_user_lesson_rating(conn, "alice", "algebra", 2), 2)
+            self.assertEqual(set_user_lesson_rating(conn, "alice", "alg_single_linear", 5), 5)
+            self.assertEqual(set_user_lesson_rating(conn, "alice", "algebra", 4), 4)
+            with self.assertRaises(ValueError):
+                set_user_lesson_rating(conn, "alice", "algebra", 6)
+            with self.assertRaises(ValueError):
+                set_user_lesson_rating(conn, "alice", "algebra", 0)
+
+        with engine.connect() as conn:
+            ratings = get_user_lesson_ratings(conn, "alice")
+            self.assertEqual(ratings, {"algebra": 4, "alg_single_linear": 5})
+            tree = build_math_tree_data(conn, "alice")
+            self.assertEqual(tree["rated_lessons_count"], 2)
+            alg = next(t for t in tree["topics"] if t["id"] == "algebra")
+            self.assertEqual(alg["understanding_rating"], 4)
+            geom = next(t for t in tree["topics"] if t["id"] == "geometry")
+            self.assertIsNone(geom["understanding_rating"])
 
 
 if __name__ == "__main__":

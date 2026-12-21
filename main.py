@@ -33,7 +33,15 @@ from ratings import (
     select_next_problem_by_target,
     update_rating_and_hardness,
 )
-from math_tree import build_foundational_tree, build_math_tree_data, fetch_problems_for_topic, fetch_problems_for_topic_customized, load_topic_lesson
+from math_tree import (
+    build_foundational_tree,
+    build_math_tree_data,
+    fetch_problems_for_topic,
+    fetch_problems_for_topic_customized,
+    has_topic_lesson,
+    load_topic_lesson,
+    set_user_lesson_rating,
+)
 import weekly_manager
 
 app = Flask(__name__)
@@ -1985,6 +1993,26 @@ def api_topic_lesson(topic_id):
     if not lesson:
         return jsonify({'error': 'Lesson not found'}), 404
     return jsonify(lesson)
+
+
+@app.route('/api/math_tree/lesson/<topic_id>/rating', methods=['POST'])
+@login_required
+def api_rate_topic_lesson(topic_id):
+    """Save the logged-in user's 1-5 star understanding rating for a topic lesson."""
+    if not has_topic_lesson(topic_id):
+        return jsonify({'error': 'Lesson not found'}), 404
+    data = request.get_json(silent=True) or {}
+    raw_rating = data.get('rating')
+    try:
+        rating = int(raw_rating)
+    except (TypeError, ValueError):
+        return jsonify({'error': 'Rating must be an integer between 1 and 5.'}), 400
+    if not (1 <= rating <= 5):
+        return jsonify({'error': 'Rating must be an integer between 1 and 5.'}), 400
+    username = session.get('username')
+    with sql_db.begin() as conn:
+        saved = set_user_lesson_rating(conn, username, topic_id, rating)
+    return jsonify({'ok': True, 'topic_id': topic_id, 'rating': saved})
 
 
 @app.route('/math_tree/lesson/<topic_id>')
