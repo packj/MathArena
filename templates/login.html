@@ -5,15 +5,22 @@
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
     <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any">
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='arena_setup.css') }}">
     <style>
         body {
             background-color: #dce6f1; /* Light greyish blue */
             font-family: Arial, sans-serif;
+            margin: 0;
         }
     </style>
 </head>
 <body>
-    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin-top: 0px; text-align: center;">
+    {% from '_nav_icons.html' import home_icon, book_icon %}
+    <div class="banner" style="display: flex; width: 100%; height: 50px; background-color: #333; color: white; align-items: center;">
+        <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/'" title="Home" aria-label="Home">{{ home_icon() }}</div>
+        <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/resources'" title="Resources" aria-label="Resources">{{ book_icon() }}</div>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(100vh - 50px); margin-top: 0px; text-align: center;">
         <h1>Iroquois Math Trainer</h1>
         <h2>Welcome! Please login or register to begin:</h3>
         <form method="post">

@@ -432,7 +432,6 @@ def refresh_count():
     return jsonify({'count': session['question_count']})
 
 @app.route('/resources')
-@login_required
 def resources():
     """Display curated external math competition resources."""
     return render_template('resources.html')

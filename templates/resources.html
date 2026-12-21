@@ -86,9 +86,14 @@
 <body>
     {% from '_nav_icons.html' import home_icon, leaderboard_icon, user_menu %}
     <div class="banner" style="display: flex; width: 100%; height: 50px; background-color: #333; color: white; align-items: center;">
+        {% if session.get('username') %}
         <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/main_landing'" title="Home" aria-label="Home">{{ home_icon() }}</div>
         <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/leaderboard'" title="Leaderboards" aria-label="Leaderboards">{{ leaderboard_icon() }}</div>
         {{ user_menu(session.get('username', '')) }}
+        {% else %}
+        <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/'" title="Home" aria-label="Home">{{ home_icon() }}</div>
+        <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer; font-weight: bold;" onclick="window.location.href='/login'">Sign In</div>
+        {% endif %}
     </div>
 
     <div class="resources-container">
@@ -140,12 +145,17 @@
         </div>
 
         <div class="resource-section">
-            <h2 class="resource-section-title">Playbooks &amp; Video Channels</h2>
+            <h2 class="resource-section-title">Coach Sites, Playbooks &amp; Video Channels</h2>
             <div class="resource-grid">
                 <a class="resource-card" href="https://monks.scranton.edu/files/courses/ProblemSolving/MathCountsPlaybookBW.pdf" target="_blank" rel="noopener noreferrer">
                     <div class="resource-card-title">Coach Monk's MATHCOUNTS Playbook</div>
                     <div class="resource-card-desc">Essential formulas, shortcuts, and core competition math facts compiled by Dr. Ken Monks.</div>
                     <div class="resource-card-link">Open PDF &rarr;</div>
+                </a>
+                <a class="resource-card" href="https://mathteamnyc.weebly.com/mathcounts.html" target="_blank" rel="noopener noreferrer">
+                    <div class="resource-card-title">Ms. Lin's MATHCOUNTS Site</div>
+                    <div class="resource-card-desc">Curated MATHCOUNTS practice materials, handouts, and problem sets by Ms. Lin.</div>
+                    <div class="resource-card-link">mathteamnyc.weebly.com &rarr;</div>
                 </a>
                 <a class="resource-card" href="https://www.youtube.com/@IroquoisMathCounts-ye3kb" target="_blank" rel="noopener noreferrer">
                     <div class="resource-card-title">Iroquois MathCounts YouTube</div>
