@@ -87,7 +87,8 @@
                 <label for="shuffle">Shuffle</label><br><br>
             </div>
             <div class="filter-column">
-                <button type="button" class="prominent-button" onclick="toggleTags()">Toggle Tags</button><br><br>
+                <button type="button" class="prominent-button" onclick="toggleTags()">Toggle Tags</button>
+                <button type="button" class="prominent-button" onclick="clearAllTags()">Clear All Tags</button><br><br>
                 <div id="tags-section" style="display: {% if session['show_tags'] %}block{% else %}none{% endif %};">
                     <label>Tags:</label><br>
                     {% for tag in tags %}
@@ -117,6 +118,12 @@
             const isVisible = tagsSection.style.display === 'block';
             tagsSection.style.display = isVisible ? 'none' : 'block';
             fetch('/toggle_tags_visibility', { method: 'POST' });
+        }
+        function clearAllTags() {
+            document.querySelectorAll('input[name="tags"]').forEach(cb => {
+                cb.checked = false;
+            });
+            refreshCount();
         }
     </script>
     <div style="text-align: center; margin-top: 30px;">
