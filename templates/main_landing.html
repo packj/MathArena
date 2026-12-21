@@ -79,7 +79,7 @@
         {{ user_menu(session.get('username', '')) }}
     </div>
 
-    <h1 style="text-align: center; margin-top: 32px;">Welcome, {{ session['username'] }}, to Math Arena!</h1>
+    <h1 style="text-align: center; margin-top: 32px;">Welcome to the Mathlete Colosseum, {{ session['username'] }}!</h1>
 
     {% if star_notification %}
     <div style="background: linear-gradient(135deg, #ffd700, #ff8c00); color: #222; padding: 12px 20px; text-align: center; font-size: 16px; font-weight: bold; border-radius: 8px; margin: 15px auto; max-width: 70%; box-shadow: 0 4px 10px rgba(0,0,0,0.15);">

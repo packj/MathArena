@@ -8,9 +8,23 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='arena_setup.css') }}">
     <style>
         body {
-            background-color: #dce6f1; /* Light greyish blue */
+            background-color: #1e293b;
+            background-image: linear-gradient(rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.45)), url("{{ url_for('static', filename='colosseum_bg.jpg') }}");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
             font-family: Arial, sans-serif;
             margin: 0;
+        }
+        .login-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(6px);
+            border-radius: 16px;
+            padding: 34px 40px;
+            box-shadow: 0 14px 38px rgba(0, 0, 0, 0.32);
+            max-width: 400px;
+            width: calc(100% - 40px);
+            box-sizing: border-box;
         }
     </style>
 </head>
@@ -20,9 +34,10 @@
         <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/'" title="Home" aria-label="Home">{{ home_icon() }}</div>
         <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/resources'" title="Resources" aria-label="Resources">{{ book_icon() }}</div>
     </div>
-    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(100vh - 50px); margin-top: 0px; text-align: center;">
-        <h1>Iroquois Math Trainer</h1>
-        <h2>Welcome! Please login or register to begin:</h3>
+    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(100vh - 50px); margin-top: 0px; text-align: center; padding: 20px; box-sizing: border-box;">
+        <div class="login-card">
+        <h1 style="margin-top: 0;">Iroquois Math Trainer</h1>
+        <h2>Welcome to the Mathlete Colosseum!</h2>
         <form method="post">
             <label for="username">Username:</label>
             <input type="text" id="username" name="username" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username">
@@ -43,6 +58,7 @@
             <div style="width: 40%; height: 1px; background-color: black !important; vertical-align: top; margin-top: 8px;"></div>
         </div>
         <br>
-        <button onclick="window.location.href='/register'" style="background-color: #dce6f1; color: #008CBA; padding: 10px 20px; border: 2px solid #008CBA; border-radius: 5px; cursor: pointer;"><b>Register</b></button>
+        <button onclick="window.location.href='/register'" style="background-color: #ffffff; color: #008CBA; padding: 10px 20px; border: 2px solid #008CBA; border-radius: 5px; cursor: pointer;"><b>Register</b></button>
+        </div>
     </div>
 </body>

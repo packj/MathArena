@@ -19,15 +19,15 @@ import sqlalchemy
 
 # ── Category 1: Points Milestones ───────────────────────────────────────────
 POINT_BADGES = [
-    {'id': 'pts_500', 'name': 'Number Novice', 'category': 'Points', 'tier': 'bronze', 'target': 500, 'desc': 'Earn 500 cumulative points.'},
-    {'id': 'pts_1500', 'name': 'Problem Solver', 'category': 'Points', 'tier': 'bronze', 'target': 1500, 'desc': 'Earn 1,500 cumulative points.'},
-    {'id': 'pts_4000', 'name': 'Equation Duelist', 'category': 'Points', 'tier': 'bronze', 'target': 4000, 'desc': 'Earn 4,000 cumulative points.'},
-    {'id': 'pts_8000', 'name': 'Logic Tactician', 'category': 'Points', 'tier': 'silver', 'target': 8000, 'desc': 'Earn 8,000 cumulative points.'},
-    {'id': 'pts_15000', 'name': 'Calculation Captain', 'category': 'Points', 'tier': 'silver', 'target': 15000, 'desc': 'Earn 15,000 cumulative points.'},
+    {'id': 'pts_500', 'name': 'Colosseum Initiate', 'category': 'Points', 'tier': 'bronze', 'target': 500, 'desc': 'Earn 500 cumulative points.'},
+    {'id': 'pts_1500', 'name': 'Arena Apprentice', 'category': 'Points', 'tier': 'bronze', 'target': 1500, 'desc': 'Earn 1,500 cumulative points.'},
+    {'id': 'pts_4000', 'name': 'Equation Gladiator', 'category': 'Points', 'tier': 'bronze', 'target': 4000, 'desc': 'Earn 4,000 cumulative points.'},
+    {'id': 'pts_8000', 'name': 'Logic Strategos', 'category': 'Points', 'tier': 'silver', 'target': 8000, 'desc': 'Earn 8,000 cumulative points.'},
+    {'id': 'pts_15000', 'name': 'Calculation Centurion', 'category': 'Points', 'tier': 'silver', 'target': 15000, 'desc': 'Earn 15,000 cumulative points.'},
     {'id': 'pts_25000', 'name': 'Theorem Champion', 'category': 'Points', 'tier': 'silver', 'target': 25000, 'desc': 'Earn 25,000 cumulative points.'},
-    {'id': 'pts_40000', 'name': 'Olympiad Contender', 'category': 'Points', 'tier': 'gold', 'target': 40000, 'desc': 'Earn 40,000 cumulative points.'},
-    {'id': 'pts_80000', 'name': 'Arena Grandmaster', 'category': 'Points', 'tier': 'gold', 'target': 80000, 'desc': 'Earn 80,000 cumulative points.'},
-    {'id': 'pts_120000', 'name': 'Math Legend', 'category': 'Points', 'tier': 'gold', 'target': 120000, 'desc': 'Earn 120,000 cumulative points.'},
+    {'id': 'pts_40000', 'name': 'Olympian Contender', 'category': 'Points', 'tier': 'gold', 'target': 40000, 'desc': 'Earn 40,000 cumulative points.'},
+    {'id': 'pts_80000', 'name': 'Colosseum Grandmaster', 'category': 'Points', 'tier': 'gold', 'target': 80000, 'desc': 'Earn 80,000 cumulative points.'},
+    {'id': 'pts_120000', 'name': 'Archimedean Legend', 'category': 'Points', 'tier': 'gold', 'target': 120000, 'desc': 'Earn 120,000 cumulative points.'},
 ]
 
 # ── Category 2: Accuracy & Hot Streaks ──────────────────────────────────────
@@ -41,42 +41,42 @@ STREAK_BADGES = [
 # Thresholds: 15 / 40 / 100 on endgame sprint problems
 # School (22-30), Chapter (18-30), State (15-30), National (11-30)
 DIFFICULTY_BADGES = [
-    {'id': 'diff_15', 'name': 'Gauntlet Runner', 'category': 'Difficult Problems', 'tier': 'bronze', 'target': 15, 'desc': 'Solve 15 endgame Sprint problems correctly.'},
-    {'id': 'diff_40', 'name': 'Deep End Champion', 'category': 'Difficult Problems', 'tier': 'silver', 'target': 40, 'desc': 'Solve 40 endgame Sprint problems correctly.'},
-    {'id': 'diff_100', 'name': 'Boss Slayer', 'category': 'Difficult Problems', 'tier': 'gold', 'target': 100, 'desc': 'Solve 100 endgame Sprint problems correctly.'},
+    {'id': 'diff_15', 'name': 'Gauntlet Challenger', 'category': 'Difficult Problems', 'tier': 'bronze', 'target': 15, 'desc': 'Solve 15 endgame Sprint problems correctly.'},
+    {'id': 'diff_40', 'name': 'Colosseum Veteran', 'category': 'Difficult Problems', 'tier': 'silver', 'target': 40, 'desc': 'Solve 40 endgame Sprint problems correctly.'},
+    {'id': 'diff_100', 'name': 'Titan Slayer', 'category': 'Difficult Problems', 'tier': 'gold', 'target': 100, 'desc': 'Solve 100 endgame Sprint problems correctly.'},
 ]
 
 # ── Category 4: Subject Mastery ─────────────────────────────────────────────
 # Core categories: Algebra, Geometry, Number Theory, Probability and Counting, Arithmetic, Statistics
 SUBJECT_BADGES = [
-    {'id': 'subj_scholar', 'name': 'Subject Scholar', 'category': 'Subject Mastery', 'tier': 'bronze', 'target': 25, 'desc': 'Solve at least 25 problems correctly in any single subject.'},
-    {'id': 'subj_polymath', 'name': 'Polymath', 'category': 'Subject Mastery', 'tier': 'silver', 'target': 3, 'desc': 'Solve at least 25 problems correctly across 3 different subjects.'},
-    {'id': 'subj_renaissance', 'name': 'Renaissance Master', 'category': 'Subject Mastery', 'tier': 'gold', 'target': 5, 'desc': 'Solve at least 25 problems correctly across 5 different subjects.'},
+    {'id': 'subj_scholar', 'name': 'Lyceum Scholar', 'category': 'Subject Mastery', 'tier': 'bronze', 'target': 25, 'desc': 'Solve at least 25 problems correctly in any single subject.'},
+    {'id': 'subj_polymath', 'name': 'Athenian Polymath', 'category': 'Subject Mastery', 'tier': 'silver', 'target': 3, 'desc': 'Solve at least 25 problems correctly across 3 different subjects.'},
+    {'id': 'subj_renaissance', 'name': 'Philosopher King', 'category': 'Subject Mastery', 'tier': 'gold', 'target': 5, 'desc': 'Solve at least 25 problems correctly across 5 different subjects.'},
 ]
 
 # ── Category 5: Consistent Practice ─────────────────────────────────────────
 CONSISTENCY_BADGES = [
-    {'id': 'consist_7d', 'name': 'Daily Dedication', 'category': 'Consistency', 'tier': 'bronze', 'target': 7, 'desc': 'Practice math at least 7 consecutive days.'},
-    {'id': 'consist_4w', 'name': 'Weekly Habit', 'category': 'Consistency', 'tier': 'silver', 'target': 4, 'desc': 'Practice every week for 4 consecutive weeks.'},
+    {'id': 'consist_7d', 'name': 'Spartan Dedication', 'category': 'Consistency', 'tier': 'bronze', 'target': 7, 'desc': 'Practice math at least 7 consecutive days.'},
+    {'id': 'consist_4w', 'name': 'Phalanx Habit', 'category': 'Consistency', 'tier': 'silver', 'target': 4, 'desc': 'Practice every week for 4 consecutive weeks.'},
     {'id': 'consist_12w', 'name': 'Iron Discipline', 'category': 'Consistency', 'tier': 'gold', 'target': 12, 'desc': 'Practice every week for 12 consecutive weeks.'},
 ]
 
 # ── Category 6: Community Contributor ───────────────────────────────────────
 # Based on contribution points earned by recommending tags, classifications, links, videos, suggestions
 CONTRIBUTION_BADGES = [
-    {'id': 'contrib_bronze', 'name': 'Community Contributor', 'category': 'Contributions', 'tier': 'bronze', 'target': 5, 'desc': 'Earn 5 contribution points helping improve Math Arena.'},
-    {'id': 'contrib_silver', 'name': 'Content Curator', 'category': 'Contributions', 'tier': 'silver', 'target': 25, 'desc': 'Earn 25 contribution points helping improve Math Arena.'},
-    {'id': 'contrib_gold', 'name': 'Arena Pillar', 'category': 'Contributions', 'tier': 'gold', 'target': 100, 'desc': 'Earn 100 contribution points helping improve Math Arena.'},
+    {'id': 'contrib_bronze', 'name': 'Colosseum Builder', 'category': 'Contributions', 'tier': 'bronze', 'target': 5, 'desc': 'Earn 5 contribution points helping improve Math Arena.'},
+    {'id': 'contrib_silver', 'name': 'Scroll Curator', 'category': 'Contributions', 'tier': 'silver', 'target': 25, 'desc': 'Earn 25 contribution points helping improve Math Arena.'},
+    {'id': 'contrib_gold', 'name': 'Colosseum Pillar', 'category': 'Contributions', 'tier': 'gold', 'target': 100, 'desc': 'Earn 100 contribution points helping improve Math Arena.'},
 ]
 
 # ── Category 7: Rating Mastery ──────────────────────────────────────────────
 RATING_MIN_ATTEMPTS = 50
 RATING_BADGES = [
     {'id': 'rating_20', 'name': 'Rating: Contender', 'category': 'Rating Mastery', 'tier': 'bronze', 'target': 20, 'desc': 'Reach a rating of 20+ with at least 50 rated attempts.'},
-    {'id': 'rating_70', 'name': 'Rating: Tactician', 'category': 'Rating Mastery', 'tier': 'bronze', 'target': 70, 'desc': 'Reach a rating of 70+ with at least 50 rated attempts.'},
-    {'id': 'rating_120', 'name': 'Rating: Strategist', 'category': 'Rating Mastery', 'tier': 'silver', 'target': 120, 'desc': 'Reach a rating of 120+ with at least 50 rated attempts.'},
-    {'id': 'rating_170', 'name': 'Rating: Master', 'category': 'Rating Mastery', 'tier': 'gold', 'target': 170, 'desc': 'Reach a rating of 170+ with at least 50 rated attempts.'},
-    {'id': 'rating_220', 'name': 'Rating: Grandmaster', 'category': 'Rating Mastery', 'tier': 'gold', 'target': 220, 'desc': 'Reach a rating of 220+ with at least 50 rated attempts.'},
+    {'id': 'rating_70', 'name': 'Rating: Hoplite', 'category': 'Rating Mastery', 'tier': 'bronze', 'target': 70, 'desc': 'Reach a rating of 70+ with at least 50 rated attempts.'},
+    {'id': 'rating_120', 'name': 'Rating: Strategos', 'category': 'Rating Mastery', 'tier': 'silver', 'target': 120, 'desc': 'Reach a rating of 120+ with at least 50 rated attempts.'},
+    {'id': 'rating_170', 'name': 'Rating: Archimedean', 'category': 'Rating Mastery', 'tier': 'gold', 'target': 170, 'desc': 'Reach a rating of 170+ with at least 50 rated attempts.'},
+    {'id': 'rating_220', 'name': 'Rating: Olympian', 'category': 'Rating Mastery', 'tier': 'gold', 'target': 220, 'desc': 'Reach a rating of 220+ with at least 50 rated attempts.'},
 ]
 
 ALL_BADGE_DEFINITIONS = (
