@@ -305,8 +305,8 @@
             <h1>Foundational Mathcounts Material</h1>
 
             <div class="view-tabs" role="tablist" aria-label="View mode">
-                <a href="{{ url_for('view_foundational_math') }}" class="view-tab {{ 'active' if view_mode != 'frequency' else '' }}" role="tab" aria-selected="{{ 'true' if view_mode != 'frequency' else 'false' }}">Topic Outline</a>
-                <a href="{{ url_for('view_foundational_math', view='frequency') }}" class="view-tab {{ 'active' if view_mode == 'frequency' else '' }}" role="tab" aria-selected="{{ 'true' if view_mode == 'frequency' else 'false' }}">Sorted by Frequency (2010+ Chapter Sprint Q1&ndash;20)</a>
+                <a href="{{ url_for('view_foundational_math') }}" class="view-tab {{ 'active' if view_mode == 'frequency' else '' }}" role="tab" aria-selected="{{ 'true' if view_mode == 'frequency' else 'false' }}">Sorted by Frequency (2010+ Chapter Sprint Q1&ndash;20)</a>
+                <a href="{{ url_for('view_foundational_math', view='outline') }}" class="view-tab {{ 'active' if view_mode != 'frequency' else '' }}" role="tab" aria-selected="{{ 'true' if view_mode != 'frequency' else 'false' }}">Topic Outline</a>
             </div>
 
             {% if view_mode == 'frequency' and prevalence %}

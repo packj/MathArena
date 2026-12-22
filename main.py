@@ -1973,9 +1973,9 @@ def api_math_tree(username=None):
 @login_required
 def view_foundational_math():
     """Display the pruned Foundational Mathcounts Material outline or frequency-sorted list."""
-    view_mode = request.args.get('view', 'outline').strip().lower()
+    view_mode = request.args.get('view', 'frequency').strip().lower()
     if view_mode not in ('outline', 'frequency'):
-        view_mode = 'outline'
+        view_mode = 'frequency'
 
     prevalence = None
     topics = None
