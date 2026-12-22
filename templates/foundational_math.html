@@ -286,6 +286,152 @@
             text-decoration: none;
             transform: translateY(-1px);
         }
+        .rec-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, #0f2a3d 0%, #132c33 100%);
+            border: 1px solid #14b8a6;
+            border-radius: 10px;
+            padding: 18px 22px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+        }
+        .rec-info {
+            flex: 1 1 320px;
+            min-width: 240px;
+        }
+        .rec-eyebrow {
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #5eead4;
+            margin-bottom: 6px;
+        }
+        .rec-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 0 0 4px 0;
+            color: #f8fafc;
+        }
+        .rec-title a {
+            color: #f8fafc;
+            text-decoration: none;
+        }
+        .rec-title a:hover {
+            color: #93c5fd;
+            text-decoration: underline;
+        }
+        .rec-path {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 8px;
+        }
+        .rec-reason {
+            font-size: 13px;
+            color: #cbd5e1;
+            margin: 0 0 10px 0;
+        }
+        .rec-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 12px;
+        }
+        .rec-pill {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid #334155;
+            border-radius: 999px;
+            padding: 3px 10px;
+            color: #e2e8f0;
+        }
+        .rec-controls {
+            flex: 0 1 290px;
+            width: 100%;
+            max-width: 310px;
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 12px 14px;
+        }
+        .slider-readout {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-size: 12px;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+        }
+        .slider-readout strong {
+            color: #60a5fa;
+            font-size: 14px;
+        }
+        .hardness-slider {
+            width: 100%;
+            accent-color: #14b8a6;
+            cursor: pointer;
+            margin: 4px 0;
+        }
+        .slider-labels {
+            position: relative;
+            height: 20px;
+            font-size: 10px;
+            color: #94a3b8;
+            margin-bottom: 10px;
+        }
+        .slider-labels span {
+            position: absolute;
+            top: 2px;
+            white-space: nowrap;
+        }
+        .slider-labels .lbl-low {
+            left: 0;
+            color: #4ade80;
+        }
+        .slider-labels .lbl-learn {
+            left: 50%;
+            transform: translateX(-50%);
+            color: #60a5fa;
+            font-weight: bold;
+        }
+        .slider-labels .lbl-top {
+            right: 0;
+            color: #f87171;
+        }
+        .btn-rec-train {
+            display: block;
+            width: 100%;
+            background: #0f766e;
+            color: #f8fafc;
+            border: 1px solid #14b8a6;
+            border-radius: 6px;
+            padding: 9px 14px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            transition: background 0.15s ease;
+        }
+        .btn-rec-train:hover:not(:disabled) {
+            background: #0d9488;
+        }
+        .btn-rec-train:disabled {
+            opacity: 0.7;
+            cursor: wait;
+        }
+        .rec-error {
+            display: none;
+            margin-top: 8px;
+            font-size: 12px;
+            color: #fca5a5;
+            background: rgba(127, 29, 29, 0.35);
+            border: 1px solid #b91c1c;
+            border-radius: 5px;
+            padding: 6px 8px;
+        }
     </style>
 </head>
 <body>
@@ -310,6 +456,123 @@
             </div>
 
             {% if view_mode == 'frequency' and prevalence %}
+                {% if prevalence.recommended_topic %}
+                {% set rec = prevalence.recommended_topic %}
+                <section class="rec-box" aria-label="Recommended topic">
+                    <div class="rec-info">
+                        <div class="rec-eyebrow">Recommended Topic</div>
+                        <h2 class="rec-title">
+                            {% if rec.has_lesson %}
+                                <a href="/math_tree/lesson/{{ rec.id }}">{{ rec.name }}</a>
+                            {% else %}
+                                {{ rec.name }}
+                            {% endif %}
+                            {% if rec.is_foundational %}<span class="star-badge" title="Core Chapter Sprint (Q1–20) topic"> *</span>{% endif %}
+                        </h2>
+                        {% if rec.path %}
+                            <div class="rec-path">{{ rec.path }}</div>
+                        {% endif %}
+                        <p class="rec-reason">{{ rec.reason }}</p>
+                        <div class="rec-stats">
+                            <span class="rec-pill">Rank #{{ rec.rank }}</span>
+                            <span class="rec-pill">{{ '%.1f'|format(rec.pct_of_problems) }}% of Q1&ndash;20</span>
+                            <span class="rec-pill">
+                                Understanding:
+                                {% if rec.understanding_rating %}
+                                    <span class="rating-stars">{{ '★' * rec.understanding_rating }}</span>
+                                {% else %}
+                                    Not rated
+                                {% endif %}
+                            </span>
+                            <span class="rec-pill">
+                                Score:
+                                {% if rec.weighted_score is not none and rec.attempts > 0 %}
+                                    {{ (rec.weighted_score * 100) | round | int }}% ({{ rec.attempts }})
+                                {% else %}
+                                    Not tried
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="rec-controls">
+                        <div class="slider-readout" id="recSliderReadout"></div>
+                        <input type="range" min="0" max="100" step="1" value="50" id="recDifficultySlider" class="hardness-slider" aria-label="Difficulty level">
+                        <div class="slider-labels" aria-hidden="true">
+                            <span class="lbl-low">Feel Good</span>
+                            <span class="lbl-learn">Learn</span>
+                            <span class="lbl-top">Rage Quit</span>
+                        </div>
+                        <button type="button" class="btn-rec-train" id="recTrainBtn">Train this topic &rarr;</button>
+                        <div class="rec-error" id="recTrainErr" role="alert"></div>
+                    </div>
+                </section>
+
+                <script>
+                    (function () {
+                        const slider = document.getElementById('recDifficultySlider');
+                        const readout = document.getElementById('recSliderReadout');
+                        const btn = document.getElementById('recTrainBtn');
+                        const errBox = document.getElementById('recTrainErr');
+                        if (!slider || !readout || !btn) return;
+
+                        const effRating = {{ (rec.topic_rating if rec.topic_rating is not none else prevalence.user_rating) | tojson }};
+                        const topicId = {{ rec.id | tojson }};
+
+                        function sliderToOffset(s) {
+                            const clamped = Math.max(0, Math.min(100, s));
+                            const p = 0.95 - 0.0075 * clamped;
+                            return 50 * Math.log10((1 - p) / p);
+                        }
+
+                        function expectedProbPct(rating, hardness) {
+                            const exp = Math.max(-50, Math.min(50, (hardness - rating) / 50));
+                            return Math.round(100 / (1 + Math.pow(10, exp)));
+                        }
+
+                        function syncReadout() {
+                            const sVal = Number(slider.value);
+                            const targetH = Math.max(1, Math.round(effRating + sliderToOffset(sVal)));
+                            const prob = expectedProbPct(effRating, targetH);
+                            readout.innerHTML =
+                                '<span>Mid hardness: <strong>' + targetH + '</strong></span>' +
+                                '<span>Est. solve: ~' + prob + '%</span>';
+                            if (errBox) {
+                                errBox.style.display = 'none';
+                                errBox.textContent = '';
+                            }
+                        }
+
+                        syncReadout();
+                        slider.addEventListener('input', syncReadout);
+
+                        btn.addEventListener('click', function () {
+                            const sVal = Number(slider.value);
+                            const practiceUrl = '/math_tree/practice/' + encodeURIComponent(topicId) + '?mode=custom&slider=' + encodeURIComponent(sVal);
+                            btn.disabled = true;
+                            btn.textContent = 'Checking problems...';
+                            fetch(practiceUrl + '&check=1')
+                                .then(function (r) { return r.json(); })
+                                .then(function (data) {
+                                    if (data.ok) {
+                                        window.location.href = practiceUrl;
+                                    } else {
+                                        if (errBox) {
+                                            errBox.textContent = data.message || 'No problems available at this difficulty.';
+                                            errBox.style.display = 'block';
+                                        }
+                                        btn.disabled = false;
+                                        btn.innerHTML = 'Train this topic &rarr;';
+                                    }
+                                })
+                                .catch(function () {
+                                    window.location.href = practiceUrl;
+                                });
+                        });
+                    })();
+                </script>
+                {% endif %}
+
                 <p class="intro">
                     All leaf topics sorted from most common to least common across <strong>{{ prevalence.problem_count }} Chapter Sprint problems</strong> ({{ prevalence.min_year }}&ndash;present, Q1&ndash;{{ prevalence.max_question_number if prevalence.max_question_number else 30 }}), combining <strong>{{ prevalence.primary_tags }} primary</strong> and <strong>{{ prevalence.secondary_tags }} secondary</strong> topic tags.
                 </p>

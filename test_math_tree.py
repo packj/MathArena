@@ -365,6 +365,11 @@ class TestMathTree(unittest.TestCase):
         self.assertEqual(by_id["alg_single_linear"]["attempts"], 2)
         self.assertIsNotNone(by_id["alg_single_linear"]["weighted_score"])
         self.assertIsNone(by_id["arith_frac_ops"]["understanding_rating"])
+        # Both alg_single_linear and arith_simple_ratios have total_count=2;
+        # alg_single_linear has lower weighted score (~0.24 vs 0.50), so it is recommended.
+        self.assertIsNotNone(result["recommended_topic"])
+        self.assertEqual(result["recommended_topic"]["id"], "alg_single_linear")
+        self.assertIn("reason", result["recommended_topic"])
         self.assertEqual(result["topics"][2]["id"], "arith_frac_ops")
         self.assertEqual(result["topics"][2]["total_count"], 1)
         self.assertEqual(result["topics"][2]["primary_count"], 1)

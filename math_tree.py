@@ -720,6 +720,7 @@ def get_chapter_sprint_topic_prevalence(
                 "understanding_rating": None,
                 "weighted_score": None,
                 "attempts": 0,
+                "topic_rating": INITIAL_USER_RATING,
                 "fill_color": None,
                 "border_color": None,
             }
@@ -731,8 +732,10 @@ def get_chapter_sprint_topic_prevalence(
     for top in raw_tree["topics"]:
         _collect_leaves(top, [])
 
+    user_rating = INITIAL_USER_RATING
     if username:
         tree_data = build_math_tree_data(conn, username, tree_path=tree_path)
+        user_rating = float(tree_data.get("user_rating") or INITIAL_USER_RATING)
 
         def _attach_user_stats(nodes: List[Dict[str, Any]]) -> None:
             for node in nodes:
@@ -745,6 +748,11 @@ def get_chapter_sprint_topic_prevalence(
                         meta["understanding_rating"] = node.get("understanding_rating")
                         meta["weighted_score"] = node.get("weighted_score")
                         meta["attempts"] = int(node.get("attempts") or 0)
+                        meta["topic_rating"] = (
+                            float(node["topic_rating"])
+                            if node.get("topic_rating") is not None
+                            else user_rating
+                        )
                         meta["fill_color"] = node.get("fill_color")
                         meta["border_color"] = node.get("border_color")
 
@@ -805,6 +813,8 @@ def get_chapter_sprint_topic_prevalence(
             (100.0 * topic["total_count"] / max_total) if max_total > 0 else 0.0
         )
 
+    recommended_topic = pick_recommended_topic(sorted_topics)
+
     return {
         "min_year": min_year,
         "max_question_number": max_question_number,
@@ -812,8 +822,73 @@ def get_chapter_sprint_topic_prevalence(
         "total_tags": primary_tags + secondary_tags,
         "primary_tags": primary_tags,
         "secondary_tags": secondary_tags,
+        "user_rating": round(user_rating, 1),
+        "recommended_topic": recommended_topic,
         "topics": sorted_topics,
     }
+
+
+def pick_recommended_topic(topics: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """
+    Pick the single leaf topic where a student can most easily improve their expected
+    Chapter Sprint Q1-20 performance, maximizing `frequency * improvement_gap`.
+    """
+    candidates = [t for t in topics if t.get("total_count", 0) > 0]
+    if not candidates:
+        return None
+    core_candidates = [t for t in candidates if t.get("is_foundational")]
+    if core_candidates:
+        candidates = core_candidates
+
+    best_topic: Optional[Dict[str, Any]] = None
+    best_key: Optional[Tuple[float, int, int, str]] = None
+
+    for t in candidates:
+        attempts = int(t.get("attempts") or 0)
+        ws = t.get("weighted_score")
+        ur = t.get("understanding_rating")
+        freq = float(t.get("total_count") or 0)
+
+        if attempts > 0 and ws is not None:
+            gap = max(0.05, 1.0 - float(ws))
+            if ur is not None:
+                # Lightly nudge down/up using self-reported understanding
+                ur_gap = max(0.0, (5.0 - float(ur)) / 4.0)
+                gap = 0.85 * gap + 0.15 * ur_gap
+        elif ur is not None:
+            est_mastery = 0.15 + 0.15 * float(ur)  # 1->0.30, 5->0.90
+            gap = max(0.05, 1.0 - est_mastery)
+        else:
+            # Unattempted and unrated: high opportunity, slightly below a proven very weak spot
+            gap = 0.65
+
+        expected_gain = freq * gap
+        key = (expected_gain, int(t.get("total_count") or 0), int(t.get("primary_count") or 0), t.get("name", ""))
+        if best_key is None or key > best_key:
+            best_key = key
+            best_topic = t
+
+    if best_topic is None:
+        return None
+
+    pct = best_topic.get("pct_of_problems", 0.0)
+    attempts = int(best_topic.get("attempts") or 0)
+    ws = best_topic.get("weighted_score")
+    ur = best_topic.get("understanding_rating")
+    if attempts > 0 and ws is not None:
+        score_pct = int(round(float(ws) * 100))
+        if score_pct < 60:
+            reason = f"Appears on {pct:.1f}% of Q1–20 problems and your weighted score is {score_pct}% ({attempts} attempt{'s' if attempts != 1 else ''}) — big room to gain points."
+        else:
+            reason = f"Appears on {pct:.1f}% of Q1–20 problems — sharpening from {score_pct}% ({attempts} attempt{'s' if attempts != 1 else ''}) gives strong score impact."
+    elif ur is not None:
+        reason = f"Appears on {pct:.1f}% of Q1–20 problems — rated {ur}/5 understanding with no practice attempts yet."
+    else:
+        reason = f"Appears on {pct:.1f}% of Q1–20 problems and you haven't practiced or rated it yet — great place to start."
+
+    rec = dict(best_topic)
+    rec["reason"] = reason
+    return rec
 
 
 def slider_to_hardness_offset(slider_val: float) -> float:
