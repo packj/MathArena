@@ -38,6 +38,7 @@ from math_tree import (
     build_math_tree_data,
     fetch_problems_for_topic,
     fetch_problems_for_topic_customized,
+    get_chapter_sprint_topic_prevalence,
     has_topic_lesson,
     load_topic_lesson,
     set_user_lesson_rating,
@@ -1971,10 +1972,29 @@ def api_math_tree(username=None):
 @app.route('/math_tree/fundamentals')
 @login_required
 def view_foundational_math():
-    """Display the pruned Foundational Mathcounts Material outline."""
+    """Display the pruned Foundational Mathcounts Material outline or frequency-sorted list."""
+    view_mode = request.args.get('view', 'outline').strip().lower()
+    if view_mode not in ('outline', 'frequency'):
+        view_mode = 'outline'
+
+    prevalence = None
+    topics = None
+    if view_mode == 'frequency':
+        with sql_db.connect() as conn:
+            prevalence = get_chapter_sprint_topic_prevalence(
+                conn,
+                min_year=2010,
+                max_question_number=20,
+                username=session.get('username'),
+            )
+    else:
+        topics = build_foundational_tree()
+
     return render_template(
         'foundational_math.html',
-        topics=build_foundational_tree(),
+        view_mode=view_mode,
+        topics=topics,
+        prevalence=prevalence,
         username=session.get('username'),
     )
 

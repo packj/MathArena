@@ -685,6 +685,137 @@ def build_foundational_tree(tree_path: Path = DEFAULT_TREE_PATH) -> List[Dict[st
     return result
 
 
+def get_chapter_sprint_topic_prevalence(
+    conn,
+    min_year: int = 2010,
+    max_question_number: Optional[int] = 20,
+    username: Optional[str] = None,
+    tree_path: Path = DEFAULT_TREE_PATH,
+) -> Dict[str, Any]:
+    """
+    Compute leaf topic prevalence across Chapter Sprint problems from `min_year` onward
+    (optionally restricted to Q1-`max_question_number`), counting both primary and
+    secondary topic tags from `problem_topics`. If `username` is provided, also attach
+    that user's lesson `understanding_rating` and recency-weighted `weighted_score`.
+    """
+    cfg = load_topic_tree_config(tree_path)
+    raw_tree = cfg["raw"]
+
+    leaf_meta: Dict[str, Dict[str, Any]] = {}
+
+    def _collect_leaves(node: Dict[str, Any], ancestors: List[str]) -> None:
+        name = node.get("display_name") or node.get("name") or node["id"]
+        children = node.get("children") or []
+        if not children:
+            leaf_meta[node["id"]] = {
+                "id": node["id"],
+                "name": name,
+                "category": ancestors[0] if ancestors else "",
+                "path": " > ".join(ancestors),
+                "is_foundational": node["id"] in FOUNDATIONAL_TOPIC_IDS,
+                "has_lesson": has_topic_lesson(node["id"]),
+                "primary_count": 0,
+                "secondary_count": 0,
+                "total_count": 0,
+                "understanding_rating": None,
+                "weighted_score": None,
+                "attempts": 0,
+                "fill_color": None,
+                "border_color": None,
+            }
+        else:
+            next_ancestors = ancestors + [name]
+            for ch in children:
+                _collect_leaves(ch, next_ancestors)
+
+    for top in raw_tree["topics"]:
+        _collect_leaves(top, [])
+
+    if username:
+        tree_data = build_math_tree_data(conn, username, tree_path=tree_path)
+
+        def _attach_user_stats(nodes: List[Dict[str, Any]]) -> None:
+            for node in nodes:
+                children = node.get("children") or []
+                if children:
+                    _attach_user_stats(children)
+                else:
+                    meta = leaf_meta.get(node["id"])
+                    if meta is not None:
+                        meta["understanding_rating"] = node.get("understanding_rating")
+                        meta["weighted_score"] = node.get("weighted_score")
+                        meta["attempts"] = int(node.get("attempts") or 0)
+                        meta["fill_color"] = node.get("fill_color")
+                        meta["border_color"] = node.get("border_color")
+
+        _attach_user_stats(tree_data.get("topics") or [])
+
+    problem_ids = set()
+    primary_tags = 0
+    secondary_tags = 0
+
+    inspector = sqlalchemy.inspect(conn)
+    if inspector.has_table("problems") and inspector.has_table("problem_topics"):
+        rows = conn.execute(
+            sqlalchemy.text(
+                "SELECT p.id, p.year, p.question_number, pt.topic_id, pt.is_primary "
+                "FROM problems p "
+                "LEFT JOIN problem_topics pt ON pt.problem_id = p.id "
+                "WHERE LOWER(p.format) = 'sprint' AND LOWER(p.level) = 'chapter'"
+            )
+        ).fetchall()
+        for pid, year_val, qnum_val, tid, is_primary in rows:
+            try:
+                year_int = int(str(year_val).strip())
+            except (TypeError, ValueError):
+                continue
+            if year_int < min_year:
+                continue
+            if max_question_number is not None:
+                try:
+                    qnum_int = int(str(qnum_val).strip())
+                except (TypeError, ValueError):
+                    continue
+                if qnum_int < 1 or qnum_int > max_question_number:
+                    continue
+            problem_ids.add(int(pid))
+            if tid in leaf_meta:
+                meta = leaf_meta[tid]
+                if bool(is_primary):
+                    meta["primary_count"] += 1
+                    primary_tags += 1
+                else:
+                    meta["secondary_count"] += 1
+                    secondary_tags += 1
+                meta["total_count"] += 1
+
+    problem_count = len(problem_ids)
+    sorted_topics = sorted(
+        leaf_meta.values(),
+        key=lambda t: (-t["total_count"], -t["primary_count"], t["name"].lower()),
+    )
+    max_total = sorted_topics[0]["total_count"] if sorted_topics else 0
+
+    for idx, topic in enumerate(sorted_topics, start=1):
+        topic["rank"] = idx
+        topic["pct_of_problems"] = (
+            (100.0 * topic["total_count"] / problem_count) if problem_count > 0 else 0.0
+        )
+        topic["bar_pct"] = (
+            (100.0 * topic["total_count"] / max_total) if max_total > 0 else 0.0
+        )
+
+    return {
+        "min_year": min_year,
+        "max_question_number": max_question_number,
+        "problem_count": problem_count,
+        "total_tags": primary_tags + secondary_tags,
+        "primary_tags": primary_tags,
+        "secondary_tags": secondary_tags,
+        "topics": sorted_topics,
+    }
+
+
 def slider_to_hardness_offset(slider_val: float) -> float:
     """
     Map customized-hardness slider value in [0, 100] to hardness offset relative to

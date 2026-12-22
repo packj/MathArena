@@ -6,6 +6,7 @@ import sqlalchemy
 from math_tree import (
     FOUNDATIONAL_TOPIC_IDS,
     build_foundational_tree,
+    get_chapter_sprint_topic_prevalence,
     build_math_tree_data,
     compute_recency_weighted_stats,
     compute_topic_effective_rating,
@@ -275,6 +276,101 @@ class TestMathTree(unittest.TestCase):
         self.assertEqual(found_ids, set(FOUNDATIONAL_TOPIC_IDS))
         self.assertEqual(len(found_ids), 27)
         self.assertEqual(non_found_leaves, set())
+
+    def test_get_chapter_sprint_topic_prevalence(self):
+        engine = sqlalchemy.create_engine("sqlite:///:memory:")
+        with engine.begin() as conn:
+            conn.execute(
+                sqlalchemy.text(
+                    "CREATE TABLE problems ("
+                    "id INTEGER PRIMARY KEY, year TEXT, question_number INTEGER, format TEXT, level TEXT, "
+                    "classification TEXT, initial_hardness REAL, hardness REAL)"
+                )
+            )
+            conn.execute(
+                sqlalchemy.text(
+                    "CREATE TABLE problem_topics ("
+                    "problem_id INTEGER, topic_id TEXT, is_primary BOOLEAN)"
+                )
+            )
+            conn.execute(
+                sqlalchemy.text(
+                    "CREATE TABLE results_alice ("
+                    "id INTEGER PRIMARY KEY, problem_id INTEGER, result INTEGER)"
+                )
+            )
+            conn.execute(
+                sqlalchemy.text(
+                    "CREATE TABLE lesson_understanding_ratings ("
+                    "username TEXT, topic_id TEXT, rating INTEGER)"
+                )
+            )
+            # Included: 2010+ chapter sprint Q1-20 (ids 1, 2, 3)
+            # Excluded: 2009 chapter sprint (id 4), 2020 state sprint (id 5),
+            #           2020 chapter target (id 6), 2024 chapter sprint Q21 (id 7)
+            conn.execute(
+                sqlalchemy.text(
+                    "INSERT INTO problems VALUES "
+                    "(1, '2010', 1, 'sprint', 'chapter', 'Algebra', 50.0, 50.0), "
+                    "(2, '2015', 15, 'Sprint', 'Chapter', 'Arithmetic', 50.0, 50.0), "
+                    "(3, '2024', 20, 'sprint', 'chapter', 'Arithmetic', 50.0, 50.0), "
+                    "(4, '2009', 5, 'sprint', 'chapter', 'Algebra', 50.0, 50.0), "
+                    "(5, '2020', 5, 'sprint', 'state', 'Algebra', 50.0, 50.0), "
+                    "(6, '2020', 5, 'target', 'chapter', 'Algebra', 50.0, 50.0), "
+                    "(7, '2024', 21, 'sprint', 'chapter', 'Algebra', 50.0, 50.0)"
+                )
+            )
+            conn.execute(
+                sqlalchemy.text(
+                    "INSERT INTO problem_topics VALUES "
+                    "(1, 'alg_single_linear', 1), "
+                    "(1, 'arith_simple_ratios', 0), "
+                    "(2, 'alg_single_linear', 0), "
+                    "(2, 'arith_frac_ops', 1), "
+                    "(3, 'arith_simple_ratios', 1), "
+                    "(4, 'alg_single_linear', 1), "
+                    "(5, 'alg_single_linear', 1), "
+                    "(6, 'alg_single_linear', 1), "
+                    "(7, 'alg_single_linear', 1)"
+                )
+            )
+            conn.execute(
+                sqlalchemy.text(
+                    "INSERT INTO results_alice VALUES (1, 1, 1), (2, 2, 0)"
+                )
+            )
+            conn.execute(
+                sqlalchemy.text(
+                    "INSERT INTO lesson_understanding_ratings VALUES ('alice', 'alg_single_linear', 4)"
+                )
+            )
+            result = get_chapter_sprint_topic_prevalence(
+                conn, min_year=2010, max_question_number=20, username="alice"
+            )
+
+        self.assertEqual(result["problem_count"], 3)
+        self.assertEqual(result["primary_tags"], 3)
+        self.assertEqual(result["secondary_tags"], 2)
+        self.assertEqual(result["total_tags"], 5)
+
+        by_id = {t["id"]: t for t in result["topics"]}
+        # Tie on total_count=2 broken by primary_count (arith_simple_ratios has 1 prim vs alg_single_linear 1 prim -> alphabetical)
+        top_two = [t["id"] for t in result["topics"][:2]]
+        self.assertEqual(set(top_two), {"alg_single_linear", "arith_simple_ratios"})
+        self.assertEqual(by_id["alg_single_linear"]["total_count"], 2)
+        self.assertEqual(by_id["alg_single_linear"]["primary_count"], 1)
+        self.assertEqual(by_id["alg_single_linear"]["secondary_count"], 1)
+        self.assertAlmostEqual(by_id["alg_single_linear"]["pct_of_problems"], 200.0 / 3.0)
+        self.assertEqual(by_id["alg_single_linear"]["understanding_rating"], 4)
+        self.assertEqual(by_id["alg_single_linear"]["attempts"], 2)
+        self.assertIsNotNone(by_id["alg_single_linear"]["weighted_score"])
+        self.assertIsNone(by_id["arith_frac_ops"]["understanding_rating"])
+        self.assertEqual(result["topics"][2]["id"], "arith_frac_ops")
+        self.assertEqual(result["topics"][2]["total_count"], 1)
+        self.assertEqual(result["topics"][2]["primary_count"], 1)
+        self.assertEqual(result["topics"][2]["secondary_count"], 0)
+        # Zero-count leaves are still included at the end
+        self.assertEqual(result["topics"][-1]["total_count"], 0)
 
     def test_parent_weighted_score_bounded_by_children(self):
         engine = sqlalchemy.create_engine("sqlite:///:memory:")

@@ -37,7 +37,7 @@
             background-color: #334155;
         }
         .wrap {
-            max-width: 900px;
+            max-width: 1080px;
             margin: 24px auto 48px auto;
             padding: 0 20px;
         }
@@ -122,6 +122,146 @@
             color: #94a3b8;
             font-size: 13px;
         }
+        .view-tabs {
+            display: inline-flex;
+            gap: 6px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 4px;
+            margin-bottom: 18px;
+        }
+        .view-tab {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            padding: 7px 14px;
+            border-radius: 6px;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .view-tab:hover {
+            background: #1e293b;
+            color: #f8fafc;
+        }
+        .view-tab.active {
+            background: #0f766e;
+            color: #f8fafc;
+        }
+        .freq-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+            font-size: 13px;
+            color: #cbd5e1;
+        }
+        .freq-controls label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+        .freq-table-wrap {
+            overflow-x: auto;
+        }
+        .freq-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        .freq-table th,
+        .freq-table td {
+            padding: 9px 10px;
+            border-bottom: 1px solid #334155;
+            text-align: left;
+            vertical-align: middle;
+        }
+        .freq-table th {
+            color: #94a3b8;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            background: #0f172a;
+        }
+        .freq-table tr:hover td {
+            background: rgba(51, 65, 85, 0.35);
+        }
+        .freq-num {
+            text-align: right !important;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        .freq-rank {
+            color: #94a3b8;
+            width: 38px;
+        }
+        .freq-topic-link {
+            color: #60a5fa;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .freq-topic-link:hover {
+            text-decoration: underline;
+            color: #93c5fd;
+        }
+        .freq-path {
+            display: block;
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 2px;
+        }
+        .freq-bar-cell {
+            min-width: 110px;
+        }
+        .freq-bar-row {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+        .freq-bar-track {
+            width: 68px;
+            height: 8px;
+            background: #0f172a;
+            border-radius: 999px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .freq-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #14b8a6, #38bdf8);
+            border-radius: 999px;
+        }
+        .rating-stars {
+            color: #fbbf24;
+            letter-spacing: 1px;
+            font-size: 13px;
+        }
+        .rating-stars-empty {
+            color: #475569;
+        }
+        .score-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: bold;
+            color: #f8fafc;
+        }
+        .score-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            flex-shrink: 0;
+        }
+        .freq-muted {
+            color: #64748b;
+            font-size: 12px;
+        }
     </style>
 </head>
 <body>
@@ -139,31 +279,136 @@
 
         <div class="card">
             <h1>Foundational Mathcounts Material</h1>
-            <p class="intro">
-                This pruned outline highlights the <strong>27 core topics</strong> (<span class="star-badge">*</span>) that appear most frequently on questions 1&ndash;20 of Chapter Sprint rounds (2010&ndash;present), covering roughly 74% of those problems. Click any topic or category below to read its lesson.
-            </p>
 
-            {% macro render_branch(nodes, is_top=False) %}
-            <ul class="{{ 'outline-list' if is_top else '' }}">
-                {% for node in nodes %}
-                <li class="{{ 'outline-l1' if is_top else '' }}">
-                    {% if node.has_lesson %}
-                        <a href="/math_tree/lesson/{{ node.id }}">{{ node.name }}</a>{% if node.is_foundational %} <span class="star-badge" title="Core Chapter Sprint (Q1–20) topic">*</span>{% endif %}
-                    {% else %}
-                        <strong>{{ node.name }}</strong>{% if node.is_foundational %} <span class="star-badge">*</span>{% endif %}
-                    {% endif %}
-                    {% if node.description %}
-                        <span class="node-desc">&mdash; {{ node.description }}</span>
-                    {% endif %}
-                    {% if node.children %}
-                        {{ render_branch(node.children, False) }}
-                    {% endif %}
-                </li>
-                {% endfor %}
-            </ul>
-            {% endmacro %}
+            <div class="view-tabs" role="tablist" aria-label="View mode">
+                <a href="{{ url_for('view_foundational_math') }}" class="view-tab {{ 'active' if view_mode != 'frequency' else '' }}" role="tab" aria-selected="{{ 'true' if view_mode != 'frequency' else 'false' }}">Topic Outline</a>
+                <a href="{{ url_for('view_foundational_math', view='frequency') }}" class="view-tab {{ 'active' if view_mode == 'frequency' else '' }}" role="tab" aria-selected="{{ 'true' if view_mode == 'frequency' else 'false' }}">Sorted by Frequency (2010+ Chapter Sprint Q1&ndash;20)</a>
+            </div>
 
-            {{ render_branch(topics, True) }}
+            {% if view_mode == 'frequency' and prevalence %}
+                <p class="intro">
+                    All leaf topics sorted from most common to least common across <strong>{{ prevalence.problem_count }} Chapter Sprint problems</strong> ({{ prevalence.min_year }}&ndash;present, Q1&ndash;{{ prevalence.max_question_number if prevalence.max_question_number else 30 }}), combining <strong>{{ prevalence.primary_tags }} primary</strong> and <strong>{{ prevalence.secondary_tags }} secondary</strong> topic tags.
+                </p>
+
+                <div class="freq-controls">
+                    <label>
+                        <input type="checkbox" id="coreOnlyToggle">
+                        Show core 27 topics (<span class="star-badge">*</span>) only
+                    </label>
+                    <span id="freqVisibleCount">{{ prevalence.topics | length }} leaf topics</span>
+                </div>
+
+                <div class="freq-table-wrap">
+                    <table class="freq-table">
+                        <thead>
+                            <tr>
+                                <th class="freq-num freq-rank">#</th>
+                                <th>Leaf Topic</th>
+                                <th class="freq-num freq-bar-cell">Total</th>
+                                <th class="freq-num">Primary</th>
+                                <th class="freq-num">Secondary</th>
+                                <th class="freq-num">% of Problems</th>
+                                <th class="freq-num">Understanding</th>
+                                <th class="freq-num">Weighted Score</th>
+                            </tr>
+                        </thead>
+                        <tbody id="freqTableBody">
+                            {% for topic in prevalence.topics %}
+                            <tr data-core="{{ '1' if topic.is_foundational else '0' }}">
+                                <td class="freq-num freq-rank">{{ topic.rank }}</td>
+                                <td>
+                                    {% if topic.has_lesson %}
+                                        <a href="/math_tree/lesson/{{ topic.id }}" class="freq-topic-link">{{ topic.name }}</a>
+                                    {% else %}
+                                        <strong>{{ topic.name }}</strong>
+                                    {% endif %}
+                                    {% if topic.is_foundational %}<span class="star-badge" title="Core Chapter Sprint (Q1–20) topic"> *</span>{% endif %}
+                                    {% if topic.path %}
+                                        <span class="freq-path">{{ topic.path }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="freq-num freq-bar-cell">
+                                    <div class="freq-bar-row">
+                                        <div class="freq-bar-track" aria-hidden="true">
+                                            <div class="freq-bar-fill" style="width: {{ '%.1f'|format(topic.bar_pct) }}%;"></div>
+                                        </div>
+                                        <strong>{{ topic.total_count }}</strong>
+                                    </div>
+                                </td>
+                                <td class="freq-num">{{ topic.primary_count }}</td>
+                                <td class="freq-num">{{ topic.secondary_count }}</td>
+                                <td class="freq-num">{{ '%.1f'|format(topic.pct_of_problems) }}%</td>
+                                <td class="freq-num">
+                                    {% if topic.understanding_rating %}
+                                        <span class="rating-stars" title="{{ topic.understanding_rating }}/5 understanding" aria-label="{{ topic.understanding_rating }} out of 5 stars">{{ '★' * topic.understanding_rating }}<span class="rating-stars-empty">{{ '☆' * (5 - topic.understanding_rating) }}</span></span>
+                                    {% else %}
+                                        <span class="freq-muted">&mdash;</span>
+                                    {% endif %}
+                                </td>
+                                <td class="freq-num">
+                                    {% if topic.weighted_score is not none and topic.attempts > 0 %}
+                                        <span class="score-pill" title="{{ topic.attempts }} attempt{{ '' if topic.attempts == 1 else 's' }}">
+                                            {% if topic.fill_color %}
+                                                <span class="score-dot" style="background: {{ topic.fill_color }};{% if topic.border_color %} border-color: {{ topic.border_color }};{% endif %}" aria-hidden="true"></span>
+                                            {% endif %}
+                                            <span>{{ (topic.weighted_score * 100) | round | int }}%</span>
+                                            <span class="freq-muted">({{ topic.attempts }})</span>
+                                        </span>
+                                    {% else %}
+                                        <span class="freq-muted">&mdash;</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <script>
+                    (function () {
+                        const toggle = document.getElementById('coreOnlyToggle');
+                        const countEl = document.getElementById('freqVisibleCount');
+                        const rows = Array.from(document.querySelectorAll('#freqTableBody tr'));
+                        if (!toggle || !countEl) return;
+                        toggle.addEventListener('change', function () {
+                            const coreOnly = toggle.checked;
+                            let visible = 0;
+                            rows.forEach(function (row) {
+                                const show = !coreOnly || row.dataset.core === '1';
+                                row.style.display = show ? '' : 'none';
+                                if (show) visible += 1;
+                            });
+                            countEl.textContent = visible + ' leaf topic' + (visible === 1 ? '' : 's');
+                        });
+                    })();
+                </script>
+            {% else %}
+                <p class="intro">
+                    This pruned outline highlights the <strong>27 core topics</strong> (<span class="star-badge">*</span>) that appear most frequently on questions 1&ndash;20 of Chapter Sprint rounds (2010&ndash;present), covering roughly 74% of those problems. Click any topic or category below to read its lesson.
+                </p>
+
+                {% macro render_branch(nodes, is_top=False) %}
+                <ul class="{{ 'outline-list' if is_top else '' }}">
+                    {% for node in nodes %}
+                    <li class="{{ 'outline-l1' if is_top else '' }}">
+                        {% if node.has_lesson %}
+                            <a href="/math_tree/lesson/{{ node.id }}">{{ node.name }}</a>{% if node.is_foundational %} <span class="star-badge" title="Core Chapter Sprint (Q1–20) topic">*</span>{% endif %}
+                        {% else %}
+                            <strong>{{ node.name }}</strong>{% if node.is_foundational %} <span class="star-badge">*</span>{% endif %}
+                        {% endif %}
+                        {% if node.description %}
+                            <span class="node-desc">&mdash; {{ node.description }}</span>
+                        {% endif %}
+                        {% if node.children %}
+                            {{ render_branch(node.children, False) }}
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endmacro %}
+
+                {{ render_branch(topics, True) }}
+            {% endif %}
         </div>
     </div>
 </body>
