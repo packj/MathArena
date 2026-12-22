@@ -223,8 +223,8 @@
 {% endmacro %}
 
 {% macro sound_toggle() %}
-<button type="button" class="sound-toggle-btn" aria-pressed="false" aria-label="Mute sound effects" title="Mute sound effects" onclick="window.MathArenaSounds && window.MathArenaSounds.toggleMute()" style="flex: 0 0 auto; height: 100%; padding: 0 12px; background: none; border: none; color: inherit; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
-    <span class="sound-toggle-icon" aria-hidden="true">🔊</span>
+<button type="button" class="sound-toggle-btn" aria-pressed="true" aria-label="Unmute sound effects" title="Unmute sound effects" onclick="window.MathArenaSounds && window.MathArenaSounds.toggleMute()" style="flex: 0 0 auto; height: 100%; padding: 0 12px; background: none; border: none; color: inherit; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+    <span class="sound-toggle-icon" aria-hidden="true">🔇</span>
 </button>
 {% endmacro %}
 

@@ -4,9 +4,9 @@
 
     function isMuted() {
         try {
-            return localStorage.getItem(STORAGE_KEY) === '1';
+            return localStorage.getItem(STORAGE_KEY) !== '0';
         } catch (e) {
-            return false;
+            return true;
         }
     }
 
