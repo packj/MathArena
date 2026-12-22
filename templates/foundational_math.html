@@ -316,10 +316,10 @@
 
                 <div class="freq-controls">
                     <label>
-                        <input type="checkbox" id="coreOnlyToggle">
+                        <input type="checkbox" id="coreOnlyToggle" checked>
                         Show core 27 topics (<span class="star-badge">*</span>) only
                     </label>
-                    <span id="freqVisibleCount">{{ prevalence.topics | length }} leaf topics</span>
+                    <span id="freqVisibleCount">{{ prevalence.topics | selectattr('is_foundational') | list | length }} leaf topics</span>
                 </div>
 
                 <div class="freq-table-wrap">
@@ -338,7 +338,7 @@
                         </thead>
                         <tbody id="freqTableBody">
                             {% for topic in prevalence.topics %}
-                            <tr data-core="{{ '1' if topic.is_foundational else '0' }}">
+                            <tr data-core="{{ '1' if topic.is_foundational else '0' }}"{% if not topic.is_foundational %} style="display: none;"{% endif %}>
                                 <td class="freq-num freq-rank">{{ topic.rank }}</td>
                                 <td>
                                     {% if topic.has_lesson %}
