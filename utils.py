@@ -8,6 +8,155 @@ import zlib
 
 CONTRIBUTION_SCALING_FACTOR = 0.25
 
+MATHCOUNTS_FORMATS = ('sprint', 'target', 'team')
+VALID_USER_TYPES = ('public', 'my_student', 'coach')
+DEFAULT_MAX_PUBLIC_ACCOUNTS = 200
+
+
+def ensure_user_type_schema(conn):
+    """Ensure users.user_type, users.requested_student, and app_settings table exist."""
+    col_ut = conn.execute(sqlalchemy.text("SHOW COLUMNS FROM users LIKE 'user_type'")).fetchone()
+    if not col_ut:
+        conn.execute(sqlalchemy.text(
+            "ALTER TABLE users ADD COLUMN user_type VARCHAR(32) NOT NULL DEFAULT 'public'"
+        ))
+    col_req = conn.execute(sqlalchemy.text("SHOW COLUMNS FROM users LIKE 'requested_student'")).fetchone()
+    if not col_req:
+        conn.execute(sqlalchemy.text(
+            "ALTER TABLE users ADD COLUMN requested_student TINYINT(1) NOT NULL DEFAULT 0"
+        ))
+    conn.execute(sqlalchemy.text('''
+        CREATE TABLE IF NOT EXISTS app_settings (
+            setting_key VARCHAR(64) PRIMARY KEY,
+            setting_value TEXT NOT NULL
+        )
+    '''))
+    conn.execute(sqlalchemy.text('''
+        INSERT IGNORE INTO app_settings (setting_key, setting_value)
+        VALUES ('max_public_accounts', :val)
+    '''), {'val': str(DEFAULT_MAX_PUBLIC_ACCOUNTS)})
+
+
+def get_max_public_accounts(conn):
+    """Return configured max number of public accounts (default 200)."""
+    ensure_user_type_schema(conn)
+    row = conn.execute(sqlalchemy.text(
+        "SELECT setting_value FROM app_settings WHERE setting_key = 'max_public_accounts'"
+    )).fetchone()
+    try:
+        return max(0, int(row[0])) if row else DEFAULT_MAX_PUBLIC_ACCOUNTS
+    except (TypeError, ValueError):
+        return DEFAULT_MAX_PUBLIC_ACCOUNTS
+
+
+def set_max_public_accounts(conn, limit):
+    """Persist max public accounts limit."""
+    ensure_user_type_schema(conn)
+    val = max(0, int(limit))
+    conn.execute(sqlalchemy.text('''
+        INSERT INTO app_settings (setting_key, setting_value)
+        VALUES ('max_public_accounts', :val)
+        ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)
+    '''), {'val': str(val)})
+
+
+def count_public_accounts(conn):
+    """Count current accounts with user_type='public' (excluding admin)."""
+    ensure_user_type_schema(conn)
+    row = conn.execute(sqlalchemy.text(
+        "SELECT COUNT(*) FROM users WHERE user_type = 'public' AND username != 'admin'"
+    )).fetchone()
+    return int(row[0]) if row else 0
+
+
+def get_user_type(conn_or_engine, username):
+    """Return user_type ('admin', 'coach', 'my_student', or 'public') for username."""
+    if not username:
+        return 'public'
+    if username == 'admin':
+        return 'admin'
+    query = sqlalchemy.text("SELECT user_type FROM users WHERE username = :u")
+    try:
+        if hasattr(conn_or_engine, 'connect'):
+            with conn_or_engine.connect() as conn:
+                ensure_user_type_schema(conn)
+                row = conn.execute(query, {'u': username}).fetchone()
+        else:
+            ensure_user_type_schema(conn_or_engine)
+            row = conn_or_engine.execute(query, {'u': username}).fetchone()
+        val = (row[0] or 'public').strip().lower() if row else 'public'
+        return val if val in VALID_USER_TYPES else 'public'
+    except Exception as e:
+        print(f"Error fetching user_type for {username}: {e}")
+        return 'public'
+
+
+def is_public_user(sql_db=None, username=None):
+    """Return True if the active/specified user has type 'public'."""
+    uname = username if username is not None else session.get('username')
+    if not uname:
+        return True
+    if uname == 'admin':
+        return False
+    if sql_db is not None:
+        ut = get_user_type(sql_db, uname)
+        if username is None:
+            session['user_type'] = ut
+        return ut == 'public'
+    return (session.get('user_type') or 'public') == 'public'
+
+
+def is_coach_or_admin(sql_db=None, username=None):
+    """Return True if the active/specified user is 'coach' or 'admin'."""
+    uname = username if username is not None else session.get('username')
+    if not uname:
+        return False
+    if uname == 'admin':
+        return True
+    if sql_db is not None:
+        ut = get_user_type(sql_db, uname)
+        if username is None:
+            session['user_type'] = ut
+        return ut in ('coach', 'admin')
+    return (session.get('user_type') or 'public') in ('coach', 'admin')
+
+
+def non_mathcounts_sql(alias=''):
+    """SQL predicate excluding MATHCOUNTS formats (sprint, target, team)."""
+    prefix = f"{alias}." if alias else ""
+    return f"LOWER(COALESCE({prefix}format, '')) NOT IN ('sprint', 'target', 'team')"
+
+
+def filter_has_mathcounts(filter_criteria):
+    """Return True if a filter dict could match MATHCOUNTS problems."""
+    if not filter_criteria:
+        return False
+    fmts = [str(f).strip().lower() for f in (filter_criteria.get('formats') or []) if str(f).strip()]
+    if not fmts:
+        return True
+    return any(f in MATHCOUNTS_FORMATS for f in fmts)
+
+
+def problem_ids_have_mathcounts(conn, problem_ids):
+    """Return True if any ID in problem_ids is a MATHCOUNTS problem (sprint, target, team)."""
+    clean_ids = [int(i) for i in (problem_ids or []) if str(i).strip().isdigit()]
+    if not clean_ids:
+        return False
+    placeholders = ', '.join(f":p_{i}" for i in range(len(clean_ids)))
+    params = {f"p_{i}": pid for i, pid in enumerate(clean_ids)}
+    row = conn.execute(sqlalchemy.text(
+        f"SELECT 1 FROM problems WHERE id IN ({placeholders}) "
+        f"AND LOWER(COALESCE(format, '')) IN ('sprint', 'target', 'team') LIMIT 1"
+    ), params).fetchone()
+    return row is not None
+
+
+def is_problem_mathcounts(conn, problem_id):
+    """Return True if a single problem_id is a MATHCOUNTS problem."""
+    if not problem_id:
+        return False
+    return problem_ids_have_mathcounts(conn, [problem_id])
+
 
 def calculate_regular_points(question_number, level, problem_format, button_factor=2):
     """Calculate regular points for a problem given its metadata and button_factor."""
@@ -38,10 +187,18 @@ def ensure_contribution_tables(conn):
             contribution_type VARCHAR(20) NOT NULL,
             content TEXT NOT NULL,
             points_awarded INT NOT NULL DEFAULT 0,
+            coach_reviewed TINYINT(1) NOT NULL DEFAULT 0,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             INDEX idx_prob_type (problem_id, contribution_type)
         )
     '''))
+    col_rev = conn.execute(sqlalchemy.text(
+        "SHOW COLUMNS FROM problem_contributions LIKE 'coach_reviewed'"
+    )).fetchone()
+    if not col_rev:
+        conn.execute(sqlalchemy.text(
+            "ALTER TABLE problem_contributions ADD COLUMN coach_reviewed TINYINT(1) NOT NULL DEFAULT 0"
+        ))
     conn.execute(sqlalchemy.text('''
         CREATE TABLE IF NOT EXISTS contribution_ratings (
             id INT AUTO_INCREMENT PRIMARY KEY,
@@ -490,7 +647,7 @@ def check_answer_match(user_answer: str, accepted_answers_json: str, true_answer
 
 
 
-def fetch_problems_by_filter(sql_db, filter_criteria, room_id=None):
+def fetch_problems_by_filter(sql_db, filter_criteria, room_id=None, exclude_mathcounts=False):
     """
     Fetch problem IDs from the database based on the given filter criteria.
 
@@ -498,6 +655,7 @@ def fetch_problems_by_filter(sql_db, filter_criteria, room_id=None):
         sql_db: Connection to the database.
         filter_criteria (dict): The filter criteria to apply.
         room_id (int, optional): The ID of the room, used as a seed for shuffling. Defaults to None.
+        exclude_mathcounts (bool, optional): If True, always exclude sprint/target/team problems.
 
     Returns:
         problem_ids (list): A list of problem IDs that match the filter criteria.
@@ -514,6 +672,9 @@ def fetch_problems_by_filter(sql_db, filter_criteria, room_id=None):
                 'start_question': filter_criteria['start_question'],
                 'end_question': filter_criteria['end_question'],
             }
+
+            if exclude_mathcounts:
+                query += f" AND {non_mathcounts_sql()}"
 
             if filter_criteria.get('formats'):
                 query += " AND format IN :formats"
@@ -569,20 +730,21 @@ def fetch_problems_by_filter(sql_db, filter_criteria, room_id=None):
     return problem_ids
 
 
-def get_problem_filter_options(sql_db):
+def get_problem_filter_options(sql_db, exclude_mathcounts=False):
     """Return distinct non-empty formats and levels from `problems` for filter/playlist UIs."""
-    default_formats = ['sprint', 'target', 'team']
+    default_formats = [] if exclude_mathcounts else ['sprint', 'target', 'team']
     default_levels = ['school', 'chapter', 'state', 'national']
+    mc_clause = f" AND {non_mathcounts_sql()}" if exclude_mathcounts else ""
     try:
         with sql_db.connect() as conn:
-            fmt_rows = conn.execute(sqlalchemy.text('''
+            fmt_rows = conn.execute(sqlalchemy.text(f'''
                 SELECT DISTINCT format FROM problems
-                WHERE format IS NOT NULL AND TRIM(format) != ''
+                WHERE format IS NOT NULL AND TRIM(format) != ''{mc_clause}
                 ORDER BY format ASC
             ''')).fetchall()
-            lvl_rows = conn.execute(sqlalchemy.text('''
+            lvl_rows = conn.execute(sqlalchemy.text(f'''
                 SELECT DISTINCT level FROM problems
-                WHERE level IS NOT NULL AND TRIM(level) != ''
+                WHERE level IS NOT NULL AND TRIM(level) != ''{mc_clause}
                 ORDER BY level ASC
             ''')).fetchall()
         formats = [str(r[0]).strip() for r in fmt_rows] or default_formats

@@ -78,6 +78,14 @@ def collect_items(manifest: dict, stage_dir: Path) -> tuple[dict, dict, list[str
             target = problems if page["kind"] == "problem" else answers
             if qnum in target:
                 warnings.append(f"Duplicate {page['kind']} for question_number={qnum}")
+                if page["kind"] == "problem":
+                    existing = target[qnum]
+                    existing.setdefault("parts", [(existing["image_path"], existing["box_px"])])
+                    existing["parts"].append((img_path, it["box_px"]))
+                    if entry["true_answer"] and not existing["true_answer"]:
+                        existing["true_answer"] = entry["true_answer"]
+                    continue
+            entry["parts"] = [(img_path, it["box_px"])]
             target[qnum] = entry
 
     return problems, answers, warnings
@@ -89,6 +97,34 @@ def crop_png_bytes(image_path: Path, box_px: list[int]) -> bytes:
         buf = BytesIO()
         cropped.save(buf, format="PNG")
         return buf.getvalue()
+
+
+def stitch_crops_horizontal(parts: list[tuple[Path, list[int]]], gap_px: int = 24) -> bytes:
+    """Stitch multiple (image_path, box_px) crops left-to-right, bottom-aligned, on a white canvas."""
+    crops = []
+    for img_path, box_px in parts:
+        with Image.open(img_path) as im:
+            crops.append(im.crop(tuple(box_px)).convert("RGB"))
+    if not crops:
+        raise ValueError("No crops provided to stitch_crops_horizontal.")
+    total_w = sum(c.width for c in crops) + gap_px * (len(crops) - 1)
+    max_h = max(c.height for c in crops)
+    canvas = Image.new("RGB", (total_w, max_h), (255, 255, 255))
+    x = 0
+    for c in crops:
+        canvas.paste(c, (x, max_h - c.height))
+        x += c.width + gap_px
+    buf = BytesIO()
+    canvas.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def render_item_png_bytes(entry: dict) -> bytes:
+    """Render a single or multi-page problem/answer entry to PNG bytes."""
+    parts = entry.get("parts") or [(entry["image_path"], entry["box_px"])]
+    if len(parts) > 1:
+        return stitch_crops_horizontal(parts)
+    return crop_png_bytes(parts[0][0], parts[0][1])
 
 
 def main() -> None:

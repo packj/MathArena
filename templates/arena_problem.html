@@ -78,8 +78,12 @@
         <img id="Qimage" src="{{ Q_url }}" alt="QImage" style="max-height: 100%; max-width: 100%; margin-bottom: 10px;">
         {% if show_answer %}
         <p style="text-align: center; font-weight: bold;">Correct answer is:</p>
+            {% if A_url %}
+            <img id="Aimage" src="{{ A_url }}" alt="AImage" style="max-height: 100%; max-width: 100%; margin-top: 10px;">
+            {% elif true_answer %}
+            <p id="Atext" style="text-align: center; font-size: 28px; font-weight: bold; color: #27ae60; margin: 10px 0;">{{ true_answer }}</p>
+            {% endif %}
         {% endif %}
-        <img id="Aimage" src="{{ A_url }}" alt="AImage" style="max-height: 100%; max-width: 100%; margin-top: 10px;" {% if not show_answer %}hidden{% endif %}>
     </div>
     {% if auto_correct_message %}
     <p style="color: #27ae60; text-align: center; font-weight: bold; font-size: 18px; margin: 10px 0;">{{ auto_correct_message }}</p>

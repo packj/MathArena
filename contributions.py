@@ -7,6 +7,7 @@ from utils import (
     calculate_regular_points,
     contains_inappropriate_language,
     ensure_contribution_tables,
+    is_coach_or_admin,
     CONTRIBUTION_SCALING_FACTOR,
 )
 from db_aws import sql_db
@@ -433,3 +434,223 @@ def rate_contribution(contribution_id):
         print(f"Error rating contribution: {e}")
 
     return redirect(url_for('display_problem'))
+
+
+@contrib_bp.route('/review_contributions/<target_username>', methods=['GET', 'POST'])
+@login_required
+def review_contributions(target_username):
+    """Coach/admin review page for unreviewed hints and solutions by a specific user."""
+    if not is_coach_or_admin(sql_db):
+        return "Forbidden: coach or admin access required.", 403
+
+    try:
+        with sql_db.connect() as conn:
+            ensure_contribution_tables(conn)
+            if request.method == 'POST':
+                reviewed_ids = [
+                    int(i) for i in request.form.getlist('reviewed_ids') if i.strip().isdigit()
+                ]
+                delete_ids = {
+                    int(i) for i in request.form.getlist('delete_ids') if i.strip().isdigit()
+                }
+                deleted_count = 0
+                approved_count = 0
+
+                if delete_ids:
+                    del_list = sorted(delete_ids)
+                    placeholders = ', '.join(f':d_{i}' for i in range(len(del_list)))
+                    params = {f'd_{i}': cid for i, cid in enumerate(del_list)}
+                    params['target_user'] = target_username
+                    conn.execute(sqlalchemy.text(
+                        f'DELETE FROM contribution_ratings WHERE contribution_id IN ({placeholders})'
+                    ), {k: v for k, v in params.items() if k != 'target_user'})
+                    res = conn.execute(sqlalchemy.text(
+                        f'DELETE FROM problem_contributions WHERE id IN ({placeholders}) AND username = :target_user'
+                    ), params)
+                    deleted_count = int(res.rowcount or 0)
+
+                keep_ids = [cid for cid in reviewed_ids if cid not in delete_ids]
+                if keep_ids:
+                    placeholders = ', '.join(f':k_{i}' for i in range(len(keep_ids)))
+                    params = {f'k_{i}': cid for i, cid in enumerate(keep_ids)}
+                    params['target_user'] = target_username
+                    res = conn.execute(sqlalchemy.text(
+                        f'UPDATE problem_contributions SET coach_reviewed = 1 '
+                        f'WHERE id IN ({placeholders}) AND username = :target_user'
+                    ), params)
+                    approved_count = int(res.rowcount or 0)
+
+                conn.commit()
+                return redirect(url_for(
+                    'contributor_leaderboard',
+                    review_msg=f"Reviewed {target_username}: {deleted_count} deleted, {approved_count} marked reviewed."
+                ))
+
+            rows = conn.execute(sqlalchemy.text('''
+                SELECT
+                    pc.id,
+                    pc.problem_id,
+                    pc.contribution_type,
+                    pc.content,
+                    pc.points_awarded,
+                    pc.created_at,
+                    p.question_ref,
+                    p.year,
+                    p.level,
+                    p.format,
+                    p.question_number
+                FROM problem_contributions pc
+                JOIN problems p ON p.id = pc.problem_id
+                WHERE pc.username = :target_user
+                  AND COALESCE(pc.coach_reviewed, 0) = 0
+                ORDER BY pc.created_at ASC, pc.id ASC
+            '''), {'target_user': target_username}).fetchall()
+
+            items = []
+            for r in rows:
+                q_ref = r[6] or ''
+                q_name = q_ref.replace('Questions/', '').replace('cards/', '')
+                q_url = url_for('serve_image', image_type='Questions', image_name=q_name) if q_name else ''
+                lvl = (r[8] or '').capitalize()
+                fmt = (r[9] or '').capitalize()
+                label = ' '.join(part for part in [str(r[7] or ''), lvl, fmt, f"#{r[10]}"] if part)
+                items.append({
+                    'id': r[0],
+                    'problem_id': r[1],
+                    'type': r[2],
+                    'content': r[3] or '',
+                    'points': r[4] or 0,
+                    'created_at': r[5].strftime('%Y-%m-%d %H:%M') if r[5] else '',
+                    'Q_url': q_url,
+                    'label': label,
+                })
+    except Exception as e:
+        print(f"Error reviewing contributions for {target_username}: {e}")
+        return "An error occurred while loading contributions for review."
+
+    return render_template_string('''
+        <!doctype html>
+        <html lang="en">
+        <head>
+            <meta charset="utf-8">
+            <title>Review Contributions — {{ target_username }}</title>
+            <script src="{{ url_for('static', filename='mathjax/es5/tex-mml-chtml.js') }}"></script>
+            <style>
+                body { font-family: Arial, sans-serif; background: #dce6f1; margin: 0; padding: 20px; }
+                .wrap { max-width: 1180px; margin: 0 auto; }
+                .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
+                .card {
+                    display: flex; gap: 18px; align-items: flex-start;
+                    background: #fff; border: 1px solid #cbd5e1; border-radius: 10px;
+                    padding: 16px; margin-bottom: 16px;
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+                    transition: background 0.15s, border-color 0.15s;
+                }
+                .card.marked-delete { background: #fef2f2; border-color: #ef4444; }
+                .prob-col { width: 42%; min-width: 280px; }
+                .prob-col img { max-width: 100%; border: 1px solid #e2e8f0; border-radius: 4px; background: #fff; }
+                .content-col { flex: 1; min-width: 260px; }
+                .action-col { width: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+                .badge {
+                    display: inline-block; font-size: 12px; font-weight: bold; padding: 3px 8px;
+                    border-radius: 999px; text-transform: uppercase; margin-right: 6px;
+                }
+                .badge-hint { background: #e0f2fe; color: #0369a1; }
+                .badge-solution { background: #dcfce7; color: #15803d; }
+                .contrib-text {
+                    white-space: pre-wrap; line-height: 1.5; background: #f8fafc;
+                    border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 12px; margin-top: 8px;
+                }
+                .del-btn {
+                    background: #fff; color: #c0392b; border: 2px solid #c0392b;
+                    padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer;
+                }
+                .del-btn.active { background: #c0392b; color: #fff; }
+                .save-bar {
+                    position: sticky; bottom: 0; background: #fff; border-top: 2px solid #cbd5e1;
+                    padding: 14px 18px; display: flex; justify-content: space-between; align-items: center;
+                    border-radius: 8px; box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+                }
+                .submit-btn {
+                    background: #2563eb; color: #fff; border: none; padding: 10px 22px;
+                    border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer;
+                }
+                .back-btn {
+                    background: #475569; color: #fff; border: none; padding: 8px 16px;
+                    border-radius: 6px; cursor: pointer; text-decoration: none;
+                }
+            </style>
+        </head>
+        <body>
+            <div class="wrap">
+                <div class="header">
+                    <div>
+                        <h1 style="margin: 0;">Review Unreviewed Contributions: {{ target_username }}</h1>
+                        <p style="margin: 4px 0 0; color: #475569;">{{ items|length }} unreviewed hint(s)/solution(s)</p>
+                    </div>
+                    <a href="/contributor_leaderboard" class="back-btn">&larr; Back to Leaderboard</a>
+                </div>
+
+                {% if not items %}
+                <div class="card">
+                    <p style="margin: 0;">No unreviewed hints or solutions from <strong>{{ target_username }}</strong>.</p>
+                </div>
+                {% else %}
+                <form method="post" onsubmit="return confirm('Apply review? Any marked contributions will be permanently deleted.');">
+                    {% for item in items %}
+                    <div class="card" id="card-{{ item.id }}">
+                        <input type="hidden" name="reviewed_ids" value="{{ item.id }}">
+                        <input type="checkbox" name="delete_ids" value="{{ item.id }}" id="del-{{ item.id }}" style="display:none;">
+                        <div class="prob-col">
+                            <div style="font-weight: bold; margin-bottom: 6px;">{{ item.label }}</div>
+                            {% if item.Q_url %}
+                            <img src="{{ item.Q_url }}" alt="{{ item.label }}">
+                            {% else %}
+                            <p><em>(No problem image)</em></p>
+                            {% endif %}
+                        </div>
+                        <div class="content-col">
+                            <div>
+                                <span class="badge {{ 'badge-hint' if item.type == 'hint' else 'badge-solution' }}">{{ item.type }}</span>
+                                <span style="font-size: 12px; color: #64748b;">{{ item.created_at }} &bull; {{ item.points }} pts</span>
+                            </div>
+                            <div class="contrib-text">{{ item.content }}</div>
+                        </div>
+                        <div class="action-col">
+                            <button type="button" class="del-btn" id="btn-{{ item.id }}" onclick="toggleDelete({{ item.id }})">Delete</button>
+                            <span id="status-{{ item.id }}" style="font-size: 12px; color: #64748b;">Keep</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    <div class="save-bar">
+                        <span id="summary-text">0 marked for deletion, {{ items|length }} will be marked reviewed.</span>
+                        <button type="submit" class="submit-btn">Finish Review</button>
+                    </div>
+                </form>
+                <script>
+                    const TOTAL = {{ items|length }};
+                    function toggleDelete(id) {
+                        const cb = document.getElementById('del-' + id);
+                        const card = document.getElementById('card-' + id);
+                        const btn = document.getElementById('btn-' + id);
+                        const status = document.getElementById('status-' + id);
+                        cb.checked = !cb.checked;
+                        card.classList.toggle('marked-delete', cb.checked);
+                        btn.classList.toggle('active', cb.checked);
+                        btn.textContent = cb.checked ? 'Undo Delete' : 'Delete';
+                        status.textContent = cb.checked ? 'Marked for deletion' : 'Keep';
+                        status.style.color = cb.checked ? '#c0392b' : '#64748b';
+                        updateSummary();
+                    }
+                    function updateSummary() {
+                        const marked = document.querySelectorAll('input[name="delete_ids"]:checked').length;
+                        document.getElementById('summary-text').textContent =
+                            `${marked} marked for deletion, ${TOTAL - marked} will be marked reviewed.`;
+                    }
+                </script>
+                {% endif %}
+            </div>
+        </body>
+        </html>
+    ''', target_username=target_username, items=items)

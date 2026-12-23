@@ -4,7 +4,8 @@ import time
 import datetime
 from utils import (
     login_required, fetch_problems_by_filter, get_all_filters,
-    check_answer_match, calculate_regular_points, is_unambiguous_math_answer, is_auto_gradable_answer, evaluate_submission
+    check_answer_match, calculate_regular_points, is_unambiguous_math_answer, is_auto_gradable_answer, evaluate_submission,
+    is_public_user, problem_ids_have_mathcounts, is_problem_mathcounts,
 )
 import json
 from db_aws import sql_db
@@ -461,7 +462,10 @@ def arena_setup():
                                     else:
                                         print(f"--- Filter {filter_name_from_db} NOT FOUND for user {username} ---")
                                 filter_criteria = session.get('filter_criteria', None)
-                                problem_ids = fetch_problems_by_filter(sql_db, filter_criteria, room_id=int(room_id))
+                                problem_ids = fetch_problems_by_filter(
+                                    sql_db, filter_criteria, room_id=int(room_id),
+                                    exclude_mathcounts=is_public_user(sql_db),
+                                )
                         else:
                             problem_ids = []
 
@@ -513,21 +517,30 @@ def arena_setup():
                         'end_question': result[7],
                         'shuffle': bool(result[8])
                     }
-                    problem_ids = fetch_problems_by_filter(sql_db, filter_criteria)
-                    if len(problem_ids) <= 30:
+                    problem_ids = fetch_problems_by_filter(sql_db, filter_criteria, exclude_mathcounts=is_public_user(sql_db))
+                    if problem_ids and len(problem_ids) <= 30:
                         filters.append((filter_username,))
         except Exception as e:
             print(f"Error loading filter for {filter_username}: {e}")
 
-    # Fetch all playlists for the Playlists tab
+    # Fetch playlists for the Playlists tab (hide Mathcounts playlists for public users)
+    exclude_mc = is_public_user(sql_db)
+    playlists = []
     try:
         with sql_db.connect() as conn:
-            playlists = conn.execute(sqlalchemy.text('''
+            rows = conn.execute(sqlalchemy.text('''
                 SELECT id, name, description, created_by,
-                       (LENGTH(problem_ids) - LENGTH(REPLACE(problem_ids, ',', '')) + 1) AS problem_count
+                       (LENGTH(problem_ids) - LENGTH(REPLACE(problem_ids, ',', '')) + 1) AS problem_count,
+                       problem_ids
                 FROM playlists
                 ORDER BY name ASC
             ''')).fetchall()
+            for r in rows:
+                if exclude_mc:
+                    pids = [int(i) for i in (r[5] or '').split(',') if i.strip().isdigit()]
+                    if problem_ids_have_mathcounts(conn, pids):
+                        continue
+                playlists.append(r)
     except Exception as e:
         print(f"Error fetching playlists for arena setup: {e}")
         playlists = []
@@ -907,12 +920,21 @@ def arena_problem():
                                 }
 
                         filter_criteria = session.get('filter_criteria', None)
-                        problem_ids = fetch_problems_by_filter(sql_db, filter_criteria, room_id=int(room_id))
+                        problem_ids = fetch_problems_by_filter(
+                            sql_db, filter_criteria, room_id=int(room_id),
+                            exclude_mathcounts=is_public_user(sql_db),
+                        )
                 else:
                     problem_ids = []
 
                 session['problem_ids'] = problem_ids
                 session['problem_index'] = 0
+
+                if is_public_user(sql_db) and problem_ids:
+                    with sql_db.connect() as conn:
+                        if problem_ids_have_mathcounts(conn, problem_ids):
+                            session.pop('problem_ids', None)
+                            return redirect(url_for('arena.math_arena', error_message="That room contains MATHCOUNTS problems and is restricted to Iroquois Mathcounts members."))
                 session['show_answer'] = False
                 session['points'] = 0
                 session['awarded_problems'] = []
@@ -959,20 +981,23 @@ def arena_problem():
             problem_index = session.get('problem_index', 0)
             my_id = problem_ids[problem_index]
             problem_query = '''
-                SELECT classification, link, tags, question_ref, answer_ref, year, level, format, question_number FROM problems WHERE id = :id
+                SELECT classification, link, tags, question_ref, answer_ref, year, level, format, question_number, true_answer FROM problems WHERE id = :id
             '''
             problem = conn.execute(sqlalchemy.text(problem_query), {'id': my_id}).fetchone()
             if not problem:
                 return "Problem not found."
+            if is_public_user(sql_db) and is_problem_mathcounts(conn, my_id):
+                return redirect(url_for('arena.math_arena', error_message="That room contains MATHCOUNTS problems and is restricted to Iroquois Mathcounts members."))
             current_year = problem[5]
             current_format = problem[7]
             current_level = problem[6]
             question_number = problem[8]
             current_classification = problem[0]
-            Q_name = problem[3].replace('Questions/', '')
-            A_name = problem[4].replace('Answers/', '')
-            Q_url = url_for('serve_image', image_type='Questions', image_name=Q_name)
-            A_url = url_for('serve_image', image_type='Answers', image_name=A_name)
+            true_answer = problem[9]
+            Q_name = problem[3].replace('Questions/', '') if problem[3] else ''
+            A_name = problem[4].replace('Answers/', '') if problem[4] else ''
+            Q_url = url_for('serve_image', image_type='Questions', image_name=Q_name) if Q_name else ''
+            A_url = url_for('serve_image', image_type='Answers', image_name=A_name) if A_name else ''
             show_answer = session.get('show_answer', False)
             user_answer = session.get('user_answer', '')
             problem_index_display = f"{problem_index + 1}/{len(problem_ids)}"
@@ -1063,6 +1088,7 @@ def arena_problem():
                 current_classification=current_classification,
                 Q_url=Q_url,
                 A_url=A_url,
+                true_answer=true_answer,
                 show_answer=show_answer,
                 points=points,
                 problem_index_display=problem_index_display,
@@ -1687,6 +1713,7 @@ def arena_setup_post():
         return "No filter criteria or playlist selected. Please select a filter or playlist first."
 
     room_id = session.get('room_id')
+    exclude_mc = is_public_user(sql_db)
 
     if is_playlist:
         if not (filter_name and filter_name.startswith('playlist_')):
@@ -1700,6 +1727,8 @@ def arena_setup_post():
                 pl_row = conn.execute(sqlalchemy.text('SELECT problem_ids FROM playlists WHERE id = :id'), {'id': pl_id}).fetchone()
                 if pl_row and pl_row[0]:
                     problem_ids = [int(i) for i in pl_row[0].split(',') if i.strip().isdigit()]
+                if exclude_mc and problem_ids_have_mathcounts(conn, problem_ids):
+                    return "Public accounts cannot start an arena room with MATHCOUNTS problems.", 403
         except Exception as e:
             print(f"Error fetching playlist problem_ids for arena: {e}")
         if not problem_ids:
@@ -1754,7 +1783,9 @@ def arena_setup_post():
             except Exception as e:
                 print(f"Error saving filter for room: {e}")
 
-        problem_ids = fetch_problems_by_filter(sql_db, filter_criteria, room_id=int(room_id))
+        problem_ids = fetch_problems_by_filter(sql_db, filter_criteria, room_id=int(room_id), exclude_mathcounts=exclude_mc)
+        if exclude_mc and not problem_ids:
+            return "Public accounts cannot start an arena room with MATHCOUNTS problems.", 403
 
     if len(problem_ids) > num_problems:
         problem_ids = problem_ids[:num_problems]

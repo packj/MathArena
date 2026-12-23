@@ -19,7 +19,9 @@ from playlists import playlists_bp  # Import the playlists Blueprint
 from utils import (
     login_required, fetch_problems_by_filter, get_all_filters, get_sorted_tag_set,
     get_problem_filter_options, check_answer_match, is_unambiguous_math_answer, is_auto_gradable_answer, evaluate_submission, get_user_daily_stats,
-    calculate_regular_points, ensure_contribution_tables
+    calculate_regular_points, ensure_contribution_tables,
+    ensure_user_type_schema, get_max_public_accounts, count_public_accounts,
+    is_public_user, is_coach_or_admin, is_problem_mathcounts, problem_ids_have_mathcounts, MATHCOUNTS_FORMATS,
 )  # Import from utils
 from badges import get_user_stats, evaluate_all_badges, ALL_BADGE_DEFINITIONS
 from db_aws import sql_db, get_max_problem_year  # Import the SQLAlchemy engine
@@ -123,8 +125,13 @@ def register():
                 username=username if username is not None else ""
             )
 
+        is_iroquois_student = request.form.get('is_iroquois_student') in ('1', 'on', 'true', 'yes')
+        requested_student = 1 if is_iroquois_student else 0
+
         try:
             with sql_db.connect() as conn:
+                ensure_user_type_schema(conn)
+
                 # Check if the username already exists
                 existing_user = conn.execute(sqlalchemy.text('''
                     SELECT id FROM users WHERE username = :username
@@ -133,6 +140,18 @@ def register():
                 if existing_user:
                     return render_register_form(
                         error_message=f'The username "{username}" is already in use. Please choose a different username.',
+                        username=username
+                    )
+
+                # Enforce configurable cap on public accounts
+                max_public = get_max_public_accounts(conn)
+                current_public = count_public_accounts(conn)
+                if current_public >= max_public:
+                    return render_register_form(
+                        error_message=(
+                            f'Public registration is currently full (limit of {max_public} public accounts reached). '
+                            'Please contact Coach Jed if you are an Iroquois Mathcounts student or parent.'
+                        ),
                         username=username
                     )
 
@@ -145,24 +164,43 @@ def register():
                         ALTER TABLE users ADD COLUMN note TEXT
                     '''))
 
-                # Execute the INSERT query
+                # New accounts start as approved 'public' accounts; student/parent requests are queued for admin activation
                 conn.execute(sqlalchemy.text('''
-                    INSERT INTO users (username, password, first_name, last_name, grade, school, email, note)
-                    VALUES (:username, :password, 'Not collected', 'Not collected', :grade, 'Not collected', :email, :note)
+                    INSERT INTO users (username, password, approved, first_name, last_name, grade, school, email, note, user_type, requested_student)
+                    VALUES (:username, :password, 1, 'Not collected', 'Not collected', :grade, 'Not collected', :email, :note, 'public', :requested_student)
                 '''), {
                     'username': username,
                     'password': password,
                     'grade': grade,
                     'email': email,
-                    'note': note
+                    'note': note,
+                    'requested_student': requested_student,
                 })
                 conn.commit()
+
+            if requested_student:
+                return render_template_string('''
+                    <!doctype html>
+                    <title>Registration Successful</title>
+                    <body style="font-family: Arial, sans-serif; max-width: 640px; margin: 60px auto; text-align: center; line-height: 1.6;">
+                        <h1>Thank you for registering!</h1>
+                        <p>Your account has been created and queued for full activation.</p>
+                        <p><strong>Please contact Coach Jed and ask him to fully activate your account.</strong></p>
+                        <p>In the meantime, you can log in right away, though you will only have access to
+                        <strong>AMC and Iroquois problems</strong> (not Mathcounts problems) until your account is activated.</p>
+                        <br>
+                        <a href="/login">Go to Login</a>
+                    </body>
+                ''')
             return render_template_string('''
                 <!doctype html>
                 <title>Registration Successful</title>
-                <h1>Thank you for registering!</h1>
-                <p>Your application has been submittted. Please wait for an admin to approve your account.</p>
-                <a href="/login">Return to Login</a>
+                <body style="font-family: Arial, sans-serif; max-width: 640px; margin: 60px auto; text-align: center; line-height: 1.6;">
+                    <h1>Thank you for registering!</h1>
+                    <p>Your public account is now active. You have access to AMC and Iroquois problems.</p>
+                    <br>
+                    <a href="/login">Go to Login</a>
+                </body>
             ''')
         except Exception as e:
             print(f"Error inserting user into database: {e}")
@@ -188,6 +226,8 @@ def login():
                 if result:
                     session['logged_in'] = True
                     session['username'] = result._mapping['username']  # Store the canonical DB username in the session
+                    canonical_u = session['username']
+                    session['user_type'] = 'admin' if canonical_u == 'admin' else (result._mapping.get('user_type') or 'public')
                     session['filter_criteria'] = None  # Reset filter criteria in the session
                     
                     print(result[10])  # Debugging line to check temp_password value
@@ -573,7 +613,9 @@ def train_setup():
                 filter_criteria = None
 
         if filter_criteria:
-            problem_ids = fetch_problems_by_filter(sql_db, filter_criteria)
+            problem_ids = fetch_problems_by_filter(
+                sql_db, filter_criteria, exclude_mathcounts=is_public_user(sql_db)
+            )
             question_count = len(problem_ids)
         else:
             question_count = 0
@@ -672,10 +714,14 @@ def setup_filter():
         else:
             # Add an underscore to the filter name if the user is admin
             filter_name = f"_{request.form.get('filter_name')}" if session.get('username') == 'admin' else session['username']
+        exclude_mc = is_public_user(sql_db)
+        selected_formats = request.form.getlist('formats')
+        if exclude_mc:
+            selected_formats = [f for f in selected_formats if f.strip().lower() not in MATHCOUNTS_FORMATS]
         filter_criteria = {
             'start_year': start_year,
             'end_year': end_year,
-            'formats': request.form.getlist('formats'),
+            'formats': selected_formats,
             'levels': request.form.getlist('levels'),
             'classifications': request.form.getlist('classifications'),
             'tags': request.form.getlist('tags'),
@@ -784,7 +830,7 @@ def setup_filter():
         session['show_tags'] = False
     #test
     years = range(2000, max_year + 1)
-    formats, levels = get_problem_filter_options(sql_db)
+    formats, levels = get_problem_filter_options(sql_db, exclude_mathcounts=is_public_user(sql_db))
     classifications = ['Arithmetic', 'Statistics', 'Number Theory', 'Algebra', 'Probability and Counting', 'Geometry', 'None']
 
     tags = get_sorted_tag_set(sql_db)
@@ -807,6 +853,7 @@ def launch_training():
     filter_criteria = session.get('filter_criteria', None)
     playlist_id = session.get('playlist_id', None)
 
+    exclude_mc = is_public_user(sql_db)
     if playlist_id and not filter_criteria:
         problem_ids = session.get('problem_ids', [])
         if not problem_ids:
@@ -818,8 +865,12 @@ def launch_training():
             except Exception as e:
                 print(f"Error fetching playlist problem_ids for launch_training: {e}")
                 problem_ids = []
+        if exclude_mc:
+            with sql_db.connect() as conn:
+                if problem_ids_have_mathcounts(conn, problem_ids):
+                    return "This playlist contains MATHCOUNTS problems and is restricted to Iroquois Mathcounts members.", 403
     elif filter_criteria:
-        problem_ids = fetch_problems_by_filter(sql_db, filter_criteria)
+        problem_ids = fetch_problems_by_filter(sql_db, filter_criteria, exclude_mathcounts=exclude_mc)
         if filter_criteria.get('shuffle', False):
             random.shuffle(problem_ids)
     else:
@@ -870,10 +921,11 @@ def _init_dynamic_practice_session(mode: str, first_problem_id: int, start_ratin
 def start_assessment():
     """Start the 10-problem adaptive initial rating assessment."""
     username = session.get('username')
+    exclude_mc = is_public_user(sql_db)
     with sql_db.connect() as conn:
         info = get_user_rating_info(conn, username)
         target_h = compute_assessment_target(info['rating'], 0, [])
-        first_pid = select_next_problem_by_target(conn, username, target_h)
+        first_pid = select_next_problem_by_target(conn, username, target_h, exclude_mathcounts=exclude_mc)
     if not first_pid:
         return "No problems available for assessment."
     _init_dynamic_practice_session('assessment', first_pid, info['rating'])
@@ -944,6 +996,7 @@ def launch_adaptive():
     if codename:
         session['codename'] = codename
 
+    exclude_mc = is_public_user(sql_db)
     with sql_db.connect() as conn:
         info = get_user_rating_info(conn, username)
         r_u = info['rating']
@@ -952,6 +1005,7 @@ def launch_adaptive():
             username,
             r_u,
             tolerance_window=(r_u - STRETCH_LOW_OFFSET, r_u + STRETCH_HIGH_OFFSET),
+            exclude_mathcounts=exclude_mc,
         )
     if not first_pid:
         return "No problems available for adaptive practice."
@@ -980,26 +1034,29 @@ def display_problem():
             # Fetch the problem details for the current ID
             my_id = problem_ids[problem_index]
             problem_query = '''
-                SELECT classification, link, tags, question_ref, answer_ref, year, level, format, question_number FROM problems WHERE id = :id
+                SELECT classification, link, tags, question_ref, answer_ref, year, level, format, question_number, true_answer FROM problems WHERE id = :id
             '''
             problem = conn.execute(sqlalchemy.text(problem_query), {'id': my_id}).fetchone()
 
             if not problem:
                 return "Problem not found."
+            if is_public_user(sql_db) and is_problem_mathcounts(conn, my_id):
+                return redirect(url_for('train_setup'))
 
             current_classification = problem[0]
             current_link = problem[1]
             current_tags = problem[2]
-            Q_name = problem[3].replace('Questions/', '')
-            A_name = problem[4].replace('Answers/', '')
+            Q_name = problem[3].replace('Questions/', '') if problem[3] else ''
+            A_name = problem[4].replace('Answers/', '') if problem[4] else ''
             current_year = problem[5]
             current_level = problem[6]
             current_format = problem[7]
             question_number = problem[8]
+            true_answer = problem[9]
 
-            # Display the image referenced by question_ref
-            Q_url = url_for('serve_image', image_type='Questions', image_name=Q_name)
-            A_url = url_for('serve_image', image_type='Answers', image_name=A_name)
+            # Display the image referenced by question_ref (and answer_ref if available)
+            Q_url = url_for('serve_image', image_type='Questions', image_name=Q_name) if Q_name else ''
+            A_url = url_for('serve_image', image_type='Answers', image_name=A_name) if A_name else ''
 
             # Toggle answer and tags visibility
             show_answer = session.get('show_answer', False)
@@ -1137,6 +1194,7 @@ def display_problem():
                 current_tags=current_tags,
                 Q_url=Q_url,
                 A_url=A_url,
+                true_answer=true_answer,
                 show_answer=show_answer,
                 display_tags=display_tags,
                 current_link=current_link,
@@ -1289,7 +1347,8 @@ def _advance_dynamic_problem():
                 info = get_user_rating_info(conn, username)
                 target_h = compute_assessment_target(info['rating'], len(problem_ids), outcomes)
                 next_pid = select_next_problem_by_target(
-                    conn, username, target_h, exclude_ids=problem_ids
+                    conn, username, target_h, exclude_ids=problem_ids,
+                    exclude_mathcounts=is_public_user(sql_db),
                 )
             if next_pid:
                 problem_ids.append(next_pid)
@@ -1312,6 +1371,7 @@ def _advance_dynamic_problem():
                     r_u,
                     exclude_ids=problem_ids[-20:],
                     tolerance_window=(r_u - STRETCH_LOW_OFFSET, r_u + STRETCH_HIGH_OFFSET),
+                    exclude_mathcounts=is_public_user(sql_db),
                 )
             if next_pid:
                 problem_ids.append(next_pid)
@@ -2144,11 +2204,15 @@ def launch_topic_practice(topic_id):
 def contributor_leaderboard():
     """
     Display the contributor leaderboard with usernames, contribution point totals,
-    hints added, solutions added, and average contribution rating.
+    hints added, solutions added, average contribution rating, and (for coaches/admins)
+    clickable unreviewed/reviewed counts.
     """
+    can_review = is_coach_or_admin(sql_db)
+    review_msg = request.args.get('review_msg', '')
     try:
         with sql_db.connect() as conn:
             ensure_contribution_tables(conn)
+            conn.commit()
             # Fetch contributor leaderboard data sorted by points (descending) and username (alphabetically)
             results = conn.execute(sqlalchemy.text('''
                 SELECT
@@ -2157,7 +2221,9 @@ def contributor_leaderboard():
                     COALESCE(pc_stats.hints_added, 0) AS hints_added,
                     COALESCE(pc_stats.solutions_added, 0) AS solutions_added,
                     pc_stats.avg_rating,
-                    COALESCE(pc_stats.rating_count, 0) AS rating_count
+                    COALESCE(pc_stats.rating_count, 0) AS rating_count,
+                    COALESCE(pc_stats.unreviewed_count, 0) AS unreviewed_count,
+                    COALESCE(pc_stats.reviewed_count, 0) AS reviewed_count
                 FROM contribution_points cp
                 LEFT JOIN (
                     SELECT
@@ -2165,7 +2231,9 @@ def contributor_leaderboard():
                         COUNT(DISTINCT CASE WHEN pc.contribution_type = 'hint' THEN pc.id END) AS hints_added,
                         COUNT(DISTINCT CASE WHEN pc.contribution_type = 'solution' THEN pc.id END) AS solutions_added,
                         AVG(cr.rating) AS avg_rating,
-                        COUNT(cr.id) AS rating_count
+                        COUNT(cr.id) AS rating_count,
+                        COUNT(DISTINCT CASE WHEN COALESCE(pc.coach_reviewed, 0) = 0 THEN pc.id END) AS unreviewed_count,
+                        COUNT(DISTINCT CASE WHEN COALESCE(pc.coach_reviewed, 0) = 1 THEN pc.id END) AS reviewed_count
                     FROM problem_contributions pc
                     LEFT JOIN contribution_ratings cr ON cr.contribution_id = pc.id
                     GROUP BY pc.username
@@ -2223,6 +2291,9 @@ def contributor_leaderboard():
         <div class="leaderboard-card">
         <div style="text-align: center;">
         <h1>🏛️ Colosseum Builders Leaderboard</h1>
+            {% if review_msg %}
+            <p style="background: #d4edda; color: #155724; padding: 8px 14px; border-radius: 6px; display: inline-block; margin-bottom: 12px;">{{ review_msg }}</p><br>
+            {% endif %}
             <button style="background-color: #8e44ad !important; color: white !important; padding: 15px 30px !important; font-size: 18px !important; border: none !important; border-radius: 5px !important; cursor: pointer !important; text-decoration: none !important; display: inline-block !important;" onclick="window.location.href='/leaderboard'">View Leaderboard</button>
         </div>
         <p>Points are awarded as follows:</p>
@@ -2240,6 +2311,10 @@ def contributor_leaderboard():
                     <th>Hints Added</th>
                     <th>Solutions Added</th>
                     <th>Avg Hint/Soln Rating</th>
+                    {% if can_review %}
+                    <th>Unreviewed</th>
+                    <th>Reviewed</th>
+                    {% endif %}
                 </tr>
             </thead>
             <tbody>
@@ -2256,13 +2331,23 @@ def contributor_leaderboard():
                             &mdash;
                         {% endif %}
                     </td>
+                    {% if can_review %}
+                    <td>
+                        {% if row[6] > 0 %}
+                            <a href="{{ url_for('contrib.review_contributions', target_username=row[0]) }}" style="color: #c0392b; font-weight: bold; text-decoration: underline;">{{ row[6] }}</a>
+                        {% else %}
+                            0
+                        {% endif %}
+                    </td>
+                    <td>{{ row[7] }}</td>
+                    {% endif %}
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
         </div>
         <br>
-    ''', results=results)
+    ''', results=results, can_review=can_review, review_msg=review_msg)
 
 if __name__ == '__main__':
     app.run(debug=True)

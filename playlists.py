@@ -8,7 +8,10 @@ filter) so a coach or student can curate an exact set of problems.
 
 from flask import Blueprint, request, redirect, url_for, session, render_template, jsonify
 import sqlalchemy
-from utils import login_required, get_problem_filter_options
+from utils import (
+    login_required, get_problem_filter_options, is_public_user,
+    problem_ids_have_mathcounts, non_mathcounts_sql,
+)
 from db_aws import sql_db, get_max_problem_year
 
 playlists_bp = Blueprint('playlists', __name__)
@@ -16,7 +19,8 @@ playlists_bp = Blueprint('playlists', __name__)
 
 def _render_playlist_editor(**kwargs):
     """Render playlist_editor.html with dynamic formats, levels, and max_year."""
-    formats, levels = get_problem_filter_options(sql_db)
+    exclude_mc = is_public_user(sql_db)
+    formats, levels = get_problem_filter_options(sql_db, exclude_mathcounts=exclude_mc)
     kwargs.setdefault('max_year', get_max_problem_year(sql_db))
     kwargs.setdefault('formats', formats)
     kwargs.setdefault('levels', levels)
@@ -26,17 +30,25 @@ def _render_playlist_editor(**kwargs):
 @playlists_bp.route('/playlists')
 @login_required
 def list_playlists():
-    """Show all playlists and let the user create / edit their own."""
+    """Show all playlists (hiding Mathcounts playlists for public users)."""
     username = session.get('username')
+    exclude_mc = is_public_user(sql_db)
+    playlists = []
     try:
         with sql_db.connect() as conn:
-            playlists = conn.execute(sqlalchemy.text('''
+            rows = conn.execute(sqlalchemy.text('''
                 SELECT id, name, description, created_by,
                        (LENGTH(problem_ids) - LENGTH(REPLACE(problem_ids, ',', '')) + 1) AS problem_count,
-                       created_at
+                       created_at, problem_ids
                 FROM playlists
                 ORDER BY created_by = :username DESC, name ASC
             '''), {'username': username}).fetchall()
+            for row in rows:
+                if exclude_mc:
+                    pids = [int(i) for i in (row[6] or '').split(',') if i.strip().isdigit()]
+                    if problem_ids_have_mathcounts(conn, pids):
+                        continue
+                playlists.append(row)
     except Exception as e:
         print(f"Error fetching playlists: {e}")
         playlists = []
@@ -68,6 +80,10 @@ def new_playlist():
                                            problems=[], playlist=None, username=username)
         try:
             with sql_db.connect() as conn:
+                if is_public_user(sql_db) and problem_ids_have_mathcounts(conn, [int(i) for i in ids]):
+                    return _render_playlist_editor(
+                        error="Public accounts cannot add MATHCOUNTS problems to a playlist.",
+                        problems=[], playlist=None, username=username)
                 conn.execute(sqlalchemy.text('''
                     INSERT INTO playlists (name, description, created_by, problem_ids)
                     VALUES (:name, :description, :created_by, :problem_ids)
@@ -126,6 +142,10 @@ def edit_playlist(playlist_id):
                 problems=[], playlist=playlist, username=username)
         try:
             with sql_db.connect() as conn:
+                if is_public_user(sql_db) and problem_ids_have_mathcounts(conn, [int(i) for i in ids]):
+                    return _render_playlist_editor(
+                        error="Public accounts cannot add MATHCOUNTS problems to a playlist.",
+                        problems=[], playlist=playlist, username=username)
                 conn.execute(sqlalchemy.text('''
                     UPDATE playlists
                     SET name = :name, description = :description, problem_ids = :problem_ids
@@ -184,6 +204,10 @@ def load_playlist(playlist_id):
         return redirect(request.referrer or url_for('playlists.list_playlists'))
 
     ids = [int(i) for i in row[2].split(',') if i.strip().isdigit()]
+    if is_public_user(sql_db):
+        with sql_db.connect() as conn:
+            if problem_ids_have_mathcounts(conn, ids):
+                return "This playlist contains MATHCOUNTS problems and is restricted to Iroquois Mathcounts members.", 403
     session['problem_ids'] = ids
     session['problem_index'] = 0
     session['show_answer'] = False
@@ -222,6 +246,9 @@ def api_problem_search():
 
     conditions = []
     params = {}
+
+    if is_public_user(sql_db):
+        conditions.append(non_mathcounts_sql())
 
     if ids_param:
         clean_ids = [int(i.strip()) for i in ids_param.split(',') if i.strip().isdigit()]
@@ -299,6 +326,8 @@ def api_problems_missed():
 
     table_name = f"results_{username}"
     time_conditions = ["r.result IN (0, 1)"]
+    if is_public_user(sql_db):
+        time_conditions.append(non_mathcounts_sql('p'))
     params = {}
 
     if start_date:

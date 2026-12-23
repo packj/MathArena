@@ -1,6 +1,10 @@
 from flask import Blueprint, render_template_string, render_template, request, redirect, url_for, session
 import sqlalchemy
-from utils import login_required, award_contribution_points, fetch_problems_by_filter, ensure_contribution_tables
+from utils import (
+    login_required, award_contribution_points, fetch_problems_by_filter, ensure_contribution_tables,
+    ensure_user_type_schema, get_max_public_accounts, set_max_public_accounts, count_public_accounts,
+    VALID_USER_TYPES,
+)
 admin_bp = Blueprint('admin', __name__)
 from db_aws import sql_db
 
@@ -667,23 +671,31 @@ def review_problem_reports():
 @login_required
 def list_users():
     """
-    List all users from the Cloud SQL database.
+    List all users, manage user types (coach/my_student/public), activate queued
+    Iroquois Mathcounts student/parent requests, and configure the public account limit.
     """
     if session.get('username') != 'admin':  # Restrict access to admin
         return redirect(url_for('login'))
 
     users = []
+    public_count = 0
+    max_public = 200
+    pending_students = []
+    message = request.args.get('msg', '')
     try:
         with sql_db.connect() as conn:
-            # Fetch all users from the database
+            ensure_user_type_schema(conn)
+            conn.commit()
+            public_count = count_public_accounts(conn)
+            max_public = get_max_public_accounts(conn)
             myusers = conn.execute(sqlalchemy.text('''
-                SELECT id, username, first_name, last_name, grade, school, email, approved
+                SELECT id, username, first_name, last_name, grade, school, email, approved, user_type, requested_student
                 FROM users
+                ORDER BY requested_student DESC, username ASC
             ''')).fetchall()
 
-            # Convert the results into a list of dicts
             for row in myusers:
-                users.append({
+                u = {
                     "id": row[0],
                     "username": row[1],
                     "first_name": row[2],
@@ -691,8 +703,13 @@ def list_users():
                     "grade": row[4],
                     "school": row[5],
                     "email": row[6],
-                    "approved": row[7]
-                })
+                    "approved": row[7],
+                    "user_type": row[8] or 'public',
+                    "requested_student": bool(row[9]),
+                }
+                users.append(u)
+                if u["requested_student"] and u["user_type"] == 'public' and u["username"] != 'admin':
+                    pending_students.append(u)
     except Exception as e:
         print(f"Error fetching users: {e}")
         return "An error occurred while fetching the users."
@@ -700,32 +717,74 @@ def list_users():
     return render_template_string('''
         <!doctype html>
         <title>List of Users</title>
+        <body style="font-family: Arial, sans-serif; margin: 20px;">
         <h1>All Users</h1>
+        {% if message %}
+        <p style="background: #d4edda; color: #155724; padding: 8px 12px; border-radius: 4px; display: inline-block;">{{ message }}</p>
+        {% endif %}
+
+        <div style="background: #f4f6f9; border: 1px solid #d0d7de; border-radius: 6px; padding: 12px 16px; margin-bottom: 18px; display: inline-block;">
+            <strong>Public Accounts:</strong> {{ public_count }} / {{ max_public }}
+            <form method="post" action="/admin/update_public_limit" style="display: inline-block; margin-left: 16px;">
+                <label for="max_public_accounts">Set Limit:</label>
+                <input type="number" id="max_public_accounts" name="max_public_accounts" min="0" value="{{ max_public }}" style="width: 80px; padding: 3px;">
+                <button type="submit" style="padding: 4px 10px; cursor: pointer;">Save Limit</button>
+            </form>
+        </div>
+
+        {% if pending_students %}
+        <div style="background: #fff8e1; border: 1px solid #f5c542; border-radius: 6px; padding: 12px 16px; margin-bottom: 18px;">
+            <h3 style="margin-top: 0;">Queued Iroquois Mathcounts Student/Parent Requests ({{ pending_students|length }})</h3>
+            <ul>
+                {% for u in pending_students %}
+                <li style="margin-bottom: 6px;">
+                    <strong>{{ u['username'] }}</strong> (Grade: {{ u['grade'] or '?' }})
+                    <form method="post" action="/admin/set_user_type/{{ u['id'] }}" style="display: inline; margin-left: 10px;">
+                        <input type="hidden" name="user_type" value="my_student">
+                        <button type="submit" style="background-color: #27ae60; color: white; border: none; padding: 4px 10px; cursor: pointer; border-radius: 3px;">Activate as my_student</button>
+                    </form>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
         <table border="1" style="border-collapse: collapse; width: 100%;">
             <thead>
                 <tr>
                     <th>ID</th>
                     <th>Username</th>
-                    <th>First Name</th>
-                    <th>Last Name</th>
                     <th>Grade</th>
-                    <th>School</th>
                     <th>Email</th>
                     <th>Approved</th>
+                    <th>User Type</th>
+                    <th>Student Request</th>
                     <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
                 {% for user in users %}
-                <tr>
+                <tr {% if user['requested_student'] and user['user_type'] == 'public' %}style="background-color: #fffbe6;"{% endif %}>
                     <td>{{ user['id'] }}</td>
                     <td>{{ user['username'] }}</td>
-                    <td>{{ user['first_name'] }}</td>
-                    <td>{{ user['last_name'] }}</td>
                     <td>{{ user['grade'] }}</td>
-                    <td>{{ user['school'] }}</td>
                     <td>{{ user['email'] }}</td>
                     <td>{{ 'Yes' if user['approved'] else 'No' }}</td>
+                    <td>
+                        {% if user['username'] != 'admin' %}
+                        <form method="post" action="/admin/set_user_type/{{ user['id'] }}" style="display:inline;">
+                            <select name="user_type" style="padding: 3px;">
+                                <option value="public" {% if user['user_type'] == 'public' %}selected{% endif %}>public</option>
+                                <option value="my_student" {% if user['user_type'] == 'my_student' %}selected{% endif %}>my_student</option>
+                                <option value="coach" {% if user['user_type'] == 'coach' %}selected{% endif %}>coach</option>
+                            </select>
+                            <button type="submit" style="padding: 3px 8px; cursor: pointer;">Save</button>
+                        </form>
+                        {% else %}
+                        <em>admin</em>
+                        {% endif %}
+                    </td>
+                    <td>{{ 'Queued' if (user['requested_student'] and user['user_type'] == 'public') else '' }}</td>
                     <td>
                         {% if user['username'] != 'admin' %}
                         <form method="post" action="/admin/delete_user/{{ user['username'] }}" style="display:inline;"
@@ -742,7 +801,68 @@ def list_users():
         </table>
         <br>
         <button onclick="window.location.href='/landing'">Back to Admin Landing</button>
-    ''', users=users)
+        </body>
+    ''', users=users, public_count=public_count, max_public=max_public,
+         pending_students=pending_students, message=message)
+
+
+@admin_bp.route('/set_user_type/<int:user_id>', methods=['POST'])
+@login_required
+def set_user_type(user_id):
+    """Update a user's user_type (public / my_student / coach)."""
+    if session.get('username') != 'admin':
+        return redirect(url_for('login'))
+
+    new_type = (request.form.get('user_type') or '').strip().lower()
+    if new_type not in VALID_USER_TYPES:
+        return redirect(url_for('admin.list_users', msg='Invalid user type.'))
+
+    try:
+        with sql_db.connect() as conn:
+            ensure_user_type_schema(conn)
+            clear_req = 0 if new_type in ('my_student', 'coach') else None
+            if clear_req is not None:
+                conn.execute(sqlalchemy.text('''
+                    UPDATE users
+                    SET user_type = :ut, requested_student = 0, approved = 1
+                    WHERE id = :uid AND username != 'admin'
+                '''), {'ut': new_type, 'uid': user_id})
+            else:
+                conn.execute(sqlalchemy.text('''
+                    UPDATE users
+                    SET user_type = :ut
+                    WHERE id = :uid AND username != 'admin'
+                '''), {'ut': new_type, 'uid': user_id})
+            conn.commit()
+    except Exception as e:
+        print(f"Error updating user type for {user_id}: {e}")
+        return redirect(url_for('admin.list_users', msg='Error updating user type.'))
+
+    return redirect(url_for('admin.list_users', msg=f'Updated user #{user_id} to {new_type}.'))
+
+
+@admin_bp.route('/update_public_limit', methods=['POST'])
+@login_required
+def update_public_limit():
+    """Update the maximum allowed number of public accounts."""
+    if session.get('username') != 'admin':
+        return redirect(url_for('login'))
+
+    raw_limit = request.form.get('max_public_accounts', '').strip()
+    try:
+        limit = max(0, int(raw_limit))
+    except ValueError:
+        return redirect(url_for('admin.list_users', msg='Invalid limit value.'))
+
+    try:
+        with sql_db.connect() as conn:
+            set_max_public_accounts(conn, limit)
+            conn.commit()
+    except Exception as e:
+        print(f"Error updating max_public_accounts: {e}")
+        return redirect(url_for('admin.list_users', msg='Error updating public limit.'))
+
+    return redirect(url_for('admin.list_users', msg=f'Public account limit updated to {limit}.'))
 
 @admin_bp.route('/approve', methods=['GET', 'POST'])
 @login_required

@@ -271,6 +271,7 @@ def select_next_problem_by_target(
     target_hardness: float,
     exclude_ids: Optional[Sequence[int]] = None,
     tolerance_window: Optional[Tuple[float, float]] = None,
+    exclude_mathcounts: bool = False,
 ) -> Optional[int]:
     """
     Select an unseen problem closest to `target_hardness` (or randomly within
@@ -286,10 +287,15 @@ def select_next_problem_by_target(
         except Exception:
             pass
 
+    where_sql = (
+        " WHERE LOWER(COALESCE(format, '')) NOT IN ('sprint', 'target', 'team')"
+        if exclude_mathcounts
+        else ""
+    )
     prob_rows = conn.execute(
         sqlalchemy.text(
             "SELECT id, hardness, initial_hardness, question_number, level, format "
-            "FROM problems"
+            f"FROM problems{where_sql}"
         )
     ).fetchall()
     if not prob_rows:
