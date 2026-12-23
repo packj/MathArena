@@ -294,6 +294,17 @@
     </div>
     <br>
     {% elif not show_answer %}
+    {% if (current_format or '')|lower == 'amc' %}
+    <form method="post" action="/submit_answer" style="text-align: center; margin: 18px 0;">
+        <p style="font-weight: bold; margin: 0 0 12px;">Select Your Answer:</p>
+        <div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;">
+            {% for opt in ['A', 'B', 'C', 'D', 'E'] %}
+            <button type="submit" name="user_answer" value="{{ opt }}" class="prominent-button"
+                    style="min-width: 64px; padding: 14px 22px; font-size: 20px; font-weight: bold; border-radius: 8px; cursor: pointer;">{{ opt }}</button>
+            {% endfor %}
+        </div>
+    </form>
+    {% else %}
     <form method="post" action="/submit_answer">
         <label for="user-answer">Your Answer:</label>
         <input type="text" id="user-answer" name="user_answer" placeholder="Enter your answer here">
@@ -316,6 +327,7 @@
             });
         }
     </script>
+    {% endif %}
     {% endif %}
     {% if show_answer and not allow_self_grade %}
     <div style="text-align: center; margin: 15px 0;">
