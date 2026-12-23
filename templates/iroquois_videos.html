@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iroquois MathCounts Video Library</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #e2e8f0;
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+        .banner {
+            display: flex;
+            width: 100%;
+            height: 50px;
+            background-color: #1e293b;
+            border-bottom: 1px solid #334155;
+            color: white;
+            align-items: center;
+        }
+        .banner-section {
+            flex: 1;
+            text-align: center;
+            cursor: pointer;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .banner-section:hover {
+            background-color: #334155;
+        }
+        .wrap {
+            max-width: 1120px;
+            margin: 24px auto 48px auto;
+            padding: 0 20px;
+        }
+        .topbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .btn-nav {
+            background: #334155;
+            color: #f8fafc;
+            border: 1px solid #475569;
+            padding: 9px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-nav:hover {
+            background: #475569;
+        }
+        .btn-yt {
+            background: #b91c1c;
+            border-color: #ef4444;
+        }
+        .btn-yt:hover {
+            background: #dc2626;
+        }
+        .header-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 24px 28px;
+            margin-bottom: 22px;
+        }
+        .header-card h1 {
+            margin: 0 0 8px 0;
+            color: #f8fafc;
+            font-size: 26px;
+        }
+        .header-card p {
+            margin: 0 0 18px 0;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+        .controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .filter-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .filter-pill {
+            background: #0f172a;
+            color: #cbd5e1;
+            border: 1px solid #334155;
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .filter-pill:hover {
+            background: #334155;
+            color: #f8fafc;
+        }
+        .filter-pill.active {
+            background: #0f766e;
+            border-color: #14b8a6;
+            color: #f8fafc;
+        }
+        .search-input {
+            flex: 1 1 220px;
+            max-width: 300px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #f8fafc;
+            font-size: 14px;
+        }
+        .search-input:focus {
+            outline: none;
+            border-color: #38bdf8;
+        }
+        .cat-section {
+            margin-bottom: 28px;
+        }
+        .cat-header {
+            margin-bottom: 12px;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 8px;
+        }
+        .cat-header h2 {
+            margin: 0;
+            font-size: 20px;
+            color: #93c5fd;
+        }
+        .cat-header p {
+            margin: 4px 0 0 0;
+            font-size: 13px;
+            color: #94a3b8;
+        }
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 16px;
+        }
+        .video-card {
+            display: flex;
+            flex-direction: column;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            overflow: hidden;
+            text-decoration: none;
+            color: #f8fafc;
+            transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+        }
+        .video-card:hover {
+            transform: translateY(-3px);
+            border-color: #38bdf8;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+        }
+        .thumb-wrap {
+            position: relative;
+            aspect-ratio: 16 / 9;
+            background: #0f172a;
+            overflow: hidden;
+        }
+        .thumb-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .duration-badge {
+            position: absolute;
+            right: 8px;
+            bottom: 8px;
+            background: rgba(15, 23, 42, 0.88);
+            color: #f8fafc;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-variant-numeric: tabular-nums;
+        }
+        .video-body {
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .video-title {
+            font-size: 14px;
+            font-weight: bold;
+            line-height: 1.4;
+            color: #f8fafc;
+        }
+        .video-cta {
+            font-size: 12px;
+            color: #60a5fa;
+            text-decoration: none;
+        }
+        .video-cta:hover {
+            text-decoration: underline;
+        }
+        .video-title-link {
+            color: #f8fafc;
+            text-decoration: none;
+        }
+        .video-title-link:hover {
+            color: #93c5fd;
+            text-decoration: underline;
+        }
+        .chapter-toggle {
+            margin-top: 4px;
+            border-top: 1px solid #334155;
+            padding-top: 8px;
+        }
+        .chapter-toggle summary {
+            font-size: 12px;
+            font-weight: bold;
+            color: #94a3b8;
+            cursor: pointer;
+            user-select: none;
+        }
+        .chapter-toggle summary:hover {
+            color: #e2e8f0;
+        }
+        .chapter-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 8px;
+        }
+        .chapter-chip {
+            display: inline-block;
+            font-size: 11px;
+            color: #e2e8f0;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 5px;
+            padding: 3px 7px;
+            text-decoration: none;
+            font-variant-numeric: tabular-nums;
+        }
+        .chapter-chip:hover {
+            background: #334155;
+            border-color: #38bdf8;
+            color: #f8fafc;
+        }
+        .chapter-time {
+            color: #5eead4;
+            margin-left: 4px;
+        }
+        .empty-state {
+            display: none;
+            text-align: center;
+            color: #94a3b8;
+            padding: 36px 20px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    {% from '_nav_icons.html' import home_icon, leaderboard_icon, user_menu %}
+    <div class="banner">
+        <div class="banner-section" onclick="window.location.href='/main_landing'" title="Home" aria-label="Home">{{ home_icon() }}</div>
+        <div class="banner-section" onclick="window.location.href='/leaderboard'" title="Leaderboard" aria-label="Leaderboard">{{ leaderboard_icon() }}</div>
+        {{ user_menu(session.get('username', username)) }}
+    </div>
+
+    <div class="wrap">
+        <div class="topbar">
+            <a href="{{ url_for('view_math_tree') }}" class="btn-nav">&larr; Back to Math Tree</a>
+            <a href="{{ catalog.channel_url }}" target="_blank" rel="noopener noreferrer" class="btn-nav btn-yt">Visit YouTube Channel &rarr;</a>
+        </div>
+
+        <div class="header-card">
+            <h1>Iroquois MathCounts Video Library</h1>
+            <p>
+                All <strong>{{ total_videos }}</strong> videos from <a href="{{ catalog.channel_url }}" target="_blank" rel="noopener noreferrer" style="color: #60a5fa;">{{ catalog.channel_handle }}</a>, organized by foundations, geometry theorems, deep dives, and full contest walkthroughs.
+            </p>
+            <div class="controls-row">
+                <div class="filter-pills" role="group" aria-label="Filter by category">
+                    <button type="button" class="filter-pill active" data-cat="all">All ({{ total_videos }})</button>
+                    {% for cat in catalog.categories %}
+                    <button type="button" class="filter-pill" data-cat="{{ cat.id }}">{{ cat.name }} ({{ cat.videos | length }})</button>
+                    {% endfor %}
+                </div>
+                <input type="search" id="videoSearch" class="search-input" placeholder="Search videos..." aria-label="Search videos">
+            </div>
+        </div>
+
+        {% for cat in catalog.categories %}
+        <section class="cat-section" data-cat-section="{{ cat.id }}">
+            <div class="cat-header">
+                <h2>{{ cat.name }}</h2>
+                <p>{{ cat.description }}</p>
+            </div>
+            <div class="video-grid">
+                {% for video in cat.videos %}
+                <div class="video-card"
+                     data-cat="{{ cat.id }}"
+                     data-title="{{ video.title | lower }}">
+                    <a href="https://www.youtube.com/watch?v={{ video.video_id }}" target="_blank" rel="noopener noreferrer" class="thumb-wrap" aria-label="Watch {{ video.title }}">
+                        <img src="https://i.ytimg.com/vi/{{ video.video_id }}/mqdefault.jpg" alt="" loading="lazy">
+                        {% if video.duration %}
+                        <span class="duration-badge">{{ video.duration }}</span>
+                        {% endif %}
+                    </a>
+                    <div class="video-body">
+                        <div class="video-title">
+                            <a href="https://www.youtube.com/watch?v={{ video.video_id }}" target="_blank" rel="noopener noreferrer" class="video-title-link">{{ video.title }}</a>
+                        </div>
+                        <a href="https://www.youtube.com/watch?v={{ video.video_id }}" target="_blank" rel="noopener noreferrer" class="video-cta">Watch on YouTube &rarr;</a>
+                        {% if video.chapters %}
+                        <details class="chapter-toggle">
+                            <summary>Timestamps ({{ video.chapters | length }}){% if video.chapters_source == 'transcript' %} <span style="font-weight: normal; color: #64748b;">&middot; auto</span>{% endif %}</summary>
+                            <div class="chapter-list">
+                                {% for ch in video.chapters %}
+                                <a class="chapter-chip" href="https://www.youtube.com/watch?v={{ video.video_id }}&t={{ ch.seconds }}s" target="_blank" rel="noopener noreferrer">{{ ch.label }}<span class="chapter-time">{{ ch.time }}</span></a>
+                                {% endfor %}
+                            </div>
+                        </details>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endfor %}
+
+        <div id="emptyState" class="empty-state">No videos match your search.</div>
+    </div>
+
+    <script>
+        (function () {
+            const pills = Array.from(document.querySelectorAll('.filter-pill'));
+            const sections = Array.from(document.querySelectorAll('.cat-section'));
+            const cards = Array.from(document.querySelectorAll('.video-card'));
+            const searchInput = document.getElementById('videoSearch');
+            const emptyState = document.getElementById('emptyState');
+            let activeCat = 'all';
+
+            function applyFilters() {
+                const q = (searchInput.value || '').trim().toLowerCase();
+                let totalVisible = 0;
+
+                sections.forEach(function (sec) {
+                    const secCat = sec.dataset.catSection;
+                    const catMatch = activeCat === 'all' || secCat === activeCat;
+                    let secVisible = 0;
+
+                    sec.querySelectorAll('.video-card').forEach(function (card) {
+                        const titleMatch = !q || card.dataset.title.includes(q);
+                        const show = catMatch && titleMatch;
+                        card.style.display = show ? '' : 'none';
+                        if (show) {
+                            secVisible += 1;
+                            totalVisible += 1;
+                        }
+                    });
+
+                    sec.style.display = secVisible > 0 ? '' : 'none';
+                });
+
+                if (emptyState) {
+                    emptyState.style.display = totalVisible === 0 ? 'block' : 'none';
+                }
+            }
+
+            pills.forEach(function (pill) {
+                pill.addEventListener('click', function () {
+                    activeCat = pill.dataset.cat;
+                    pills.forEach(function (p) { p.classList.toggle('active', p === pill); });
+                    applyFilters();
+                });
+            });
+
+            if (searchInput) {
+                searchInput.addEventListener('input', applyFilters);
+            }
+        })();
+    </script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 from flask import Flask, send_file, send_from_directory, abort, render_template_string, request, redirect, url_for, session, render_template, jsonify
 from datetime import timedelta
 from io import BytesIO
+import json
 import os
 import sqlalchemy
 import random
@@ -1995,6 +1996,22 @@ def view_foundational_math():
         view_mode=view_mode,
         topics=topics,
         prevalence=prevalence,
+        username=session.get('username'),
+    )
+
+
+@app.route('/math_tree/videos')
+@login_required
+def view_iroquois_videos():
+    """Display the catalog of Iroquois MathCounts YouTube videos."""
+    videos_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'iroquois_videos.json')
+    with open(videos_path, 'r', encoding='utf-8') as f:
+        catalog = json.load(f)
+    total_videos = sum(len(cat.get('videos', [])) for cat in catalog.get('categories', []))
+    return render_template(
+        'iroquois_videos.html',
+        catalog=catalog,
+        total_videos=total_videos,
         username=session.get('username'),
     )
 

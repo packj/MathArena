@@ -1,0 +1,1680 @@
+{
+  "channel_name": "Iroquois MathCounts",
+  "channel_handle": "@IroquoisMathCounts-ye3kb",
+  "channel_url": "https://www.youtube.com/@IroquoisMathCounts-ye3kb",
+  "channel_id": "UCROmjdgAM6OrGKwB77j75rg",
+  "fetched_date": "2026-12-22",
+  "categories": [
+    {
+      "id": "foundations",
+      "name": "MATHCOUNTS Foundations",
+      "description": "Core concept walkthroughs covering high-frequency MATHCOUNTS topics.",
+      "videos": [
+        {
+          "video_id": "LY0VIA6e5fg",
+          "title": "Mathcounts Foundations Coordinate Geometry",
+          "duration": "1:00:20"
+        },
+        {
+          "video_id": "T5k343BDByI",
+          "title": "Mathcounts Foundations Sequences and Patterns",
+          "duration": "34:15"
+        },
+        {
+          "video_id": "uc0_H48ZWPg",
+          "title": "Mathcounts Foundations Solid Geometry",
+          "duration": "18:11"
+        },
+        {
+          "video_id": "zMob53A14vw",
+          "title": "Mathcounts Foundations Probability",
+          "duration": "43:11"
+        },
+        {
+          "video_id": "wEHgjkPxECU",
+          "title": "Mathcounts Foundations Percents and Fractions",
+          "duration": "32:00"
+        },
+        {
+          "video_id": "l2hC01ks1OM",
+          "title": "Mathcounts Foundations Plane Geometry",
+          "duration": "1:32:42"
+        },
+        {
+          "video_id": "LObNq-mqJX4",
+          "title": "Mathcounts Foundations Proportional Reasoning",
+          "duration": "42:00"
+        },
+        {
+          "video_id": "mCBlZGo498U",
+          "title": "Mathcounts Foundations Logic",
+          "duration": "1:12:47"
+        }
+      ]
+    },
+    {
+      "id": "geometry_fun",
+      "name": "Geometry Fun Series",
+      "description": "Short focused lessons on classic competition geometry theorems.",
+      "videos": [
+        {
+          "video_id": "1e1gzTJqUZI",
+          "title": "Geometry Fun 1 -- Cyclic Quadrilateral Supplementary Angles Theorem",
+          "duration": "11:29"
+        },
+        {
+          "video_id": "g5UrrSx44FA",
+          "title": "Geometry Fun 2 -- Circle Angles",
+          "duration": "8:53"
+        },
+        {
+          "video_id": "1qZEbfmy78c",
+          "title": "Geometry Fun 3 -- Power of a Point",
+          "duration": "17:24"
+        },
+        {
+          "video_id": "-5cBiosycj0",
+          "title": "Geometry Fun 4 -- Heron's Formula",
+          "duration": "5:48"
+        },
+        {
+          "video_id": "mw3bqAGqGmU",
+          "title": "Geometry Fun 5 -- Shoelace Theorem",
+          "duration": "33:03"
+        },
+        {
+          "video_id": "xXWtPZiM-gM",
+          "title": "Geometry Fun 6 -- Angle Bisector Theorem",
+          "duration": "7:52"
+        }
+      ]
+    },
+    {
+      "id": "topic_sessions",
+      "name": "Topic Deep Dives & Club Sessions",
+      "description": "Longer topic workshops, club sessions, and special problem videos.",
+      "videos": [
+        {
+          "video_id": "-KmW2oPaHXI",
+          "title": "Probability and Combinatorics",
+          "duration": "2:04:26"
+        },
+        {
+          "video_id": "F-5Lz0Ui6yA",
+          "title": "Arithmetic and Algebra",
+          "duration": "49:36"
+        },
+        {
+          "video_id": "rJKbHvfV4KQ",
+          "title": "Basic Number Theory 2024",
+          "duration": "49:25"
+        },
+        {
+          "video_id": "C4KPnjxDvo4",
+          "title": "Probability and Mass Points Problems",
+          "duration": "33:34"
+        },
+        {
+          "video_id": "4tvRRlPMPRQ",
+          "title": "The Hardest Math Problem",
+          "duration": "1:55"
+        },
+        {
+          "video_id": "q0PAka8ys0w",
+          "title": "MathCounts Week 3b",
+          "duration": "23:52"
+        },
+        {
+          "video_id": "y6I3U0uiM_0",
+          "title": "MathCounts Week 3",
+          "duration": "51:32"
+        },
+        {
+          "video_id": "W0IGyBktcWo",
+          "title": "Iroquois MathCounts Intro",
+          "duration": "11:01"
+        }
+      ]
+    },
+    {
+      "id": "contest_walkthroughs",
+      "name": "Full Contest Walkthroughs",
+      "description": "Step-by-step solutions to School, Chapter, and State Sprint, Target, and Team rounds.",
+      "videos": [
+        {
+          "video_id": "UP-zUoUahyM",
+          "title": "2026 State Sprint Part 1",
+          "duration": "17:12",
+          "chapters": [
+            {
+              "time": "0:30",
+              "seconds": 30,
+              "label": "National Qualifying Scores"
+            },
+            {
+              "time": "1:56",
+              "seconds": 116,
+              "label": "Problem 1"
+            },
+            {
+              "time": "3:29",
+              "seconds": 209,
+              "label": "Problem 2"
+            },
+            {
+              "time": "4:16",
+              "seconds": 256,
+              "label": "Problem 3"
+            },
+            {
+              "time": "5:38",
+              "seconds": 338,
+              "label": "Problem 4"
+            },
+            {
+              "time": "6:19",
+              "seconds": 379,
+              "label": "Problem 5"
+            },
+            {
+              "time": "7:12",
+              "seconds": 432,
+              "label": "Problem 6"
+            },
+            {
+              "time": "8:21",
+              "seconds": 501,
+              "label": "Problem 7"
+            },
+            {
+              "time": "9:16",
+              "seconds": 556,
+              "label": "Problem 8"
+            },
+            {
+              "time": "10:28",
+              "seconds": 628,
+              "label": "Problem 9"
+            },
+            {
+              "time": "15:54",
+              "seconds": 954,
+              "label": "Problem 10"
+            }
+          ],
+          "chapters_source": "description"
+        },
+        {
+          "video_id": "cnjY9z-8v6s",
+          "title": "2026 State Sprint Part 2",
+          "duration": "30:30",
+          "chapters": [
+            {
+              "time": "0:30",
+              "seconds": 30,
+              "label": "Problem 11"
+            },
+            {
+              "time": "2:59",
+              "seconds": 179,
+              "label": "Problem 12"
+            },
+            {
+              "time": "3:56",
+              "seconds": 236,
+              "label": "Problem 13"
+            },
+            {
+              "time": "6:02",
+              "seconds": 362,
+              "label": "Problem 14"
+            },
+            {
+              "time": "9:32",
+              "seconds": 572,
+              "label": "Problem 15"
+            },
+            {
+              "time": "12:23",
+              "seconds": 743,
+              "label": "Problem 16"
+            },
+            {
+              "time": "14:14",
+              "seconds": 854,
+              "label": "Problem 17"
+            },
+            {
+              "time": "23:49",
+              "seconds": 1429,
+              "label": "Problem 18"
+            },
+            {
+              "time": "24:40",
+              "seconds": 1480,
+              "label": "Problem 19"
+            },
+            {
+              "time": "28:07",
+              "seconds": 1687,
+              "label": "Problem 20"
+            }
+          ],
+          "chapters_source": "description"
+        },
+        {
+          "video_id": "mMhTFH7RpdM",
+          "title": "2026 State Sprint Part 3",
+          "duration": "49:17",
+          "chapters": [
+            {
+              "time": "0:18",
+              "seconds": 18,
+              "label": "Problem 21"
+            },
+            {
+              "time": "2:23",
+              "seconds": 143,
+              "label": "Problem 22"
+            },
+            {
+              "time": "5:54",
+              "seconds": 354,
+              "label": "Problem 23"
+            },
+            {
+              "time": "8:38",
+              "seconds": 518,
+              "label": "Problem 24"
+            },
+            {
+              "time": "10:12",
+              "seconds": 612,
+              "label": "Problem 25"
+            },
+            {
+              "time": "13:30",
+              "seconds": 810,
+              "label": "Problem 26"
+            },
+            {
+              "time": "19:41",
+              "seconds": 1181,
+              "label": "Andymath Post"
+            },
+            {
+              "time": "21:10",
+              "seconds": 1270,
+              "label": "Problem 27"
+            },
+            {
+              "time": "22:39",
+              "seconds": 1359,
+              "label": "Problem 28"
+            },
+            {
+              "time": "29:29",
+              "seconds": 1769,
+              "label": "Problem 29"
+            },
+            {
+              "time": "37:24",
+              "seconds": 2244,
+              "label": "Problem 30"
+            }
+          ],
+          "chapters_source": "description"
+        },
+        {
+          "video_id": "4o-a3cB5Hq0",
+          "title": "2026 Chapter Sprint",
+          "duration": "1:01:22",
+          "chapters": [
+            {
+              "time": "0:38",
+              "seconds": 38,
+              "label": "Problem 15"
+            },
+            {
+              "time": "2:49",
+              "seconds": 169,
+              "label": "Problem 17"
+            },
+            {
+              "time": "3:54",
+              "seconds": 234,
+              "label": "Problem 18"
+            },
+            {
+              "time": "5:57",
+              "seconds": 357,
+              "label": "Problem 19"
+            },
+            {
+              "time": "8:40",
+              "seconds": 520,
+              "label": "Problem 20"
+            },
+            {
+              "time": "12:31",
+              "seconds": 751,
+              "label": "Problem 21"
+            },
+            {
+              "time": "16:14",
+              "seconds": 974,
+              "label": "Problem 22"
+            },
+            {
+              "time": "19:45",
+              "seconds": 1185,
+              "label": "Problem 23"
+            },
+            {
+              "time": "23:33",
+              "seconds": 1413,
+              "label": "Problem 24"
+            },
+            {
+              "time": "26:42",
+              "seconds": 1602,
+              "label": "Problem 25"
+            },
+            {
+              "time": "29:39",
+              "seconds": 1779,
+              "label": "Problem 26"
+            },
+            {
+              "time": "32:50",
+              "seconds": 1970,
+              "label": "Problem 27"
+            },
+            {
+              "time": "40:29",
+              "seconds": 2429,
+              "label": "Problem 28"
+            },
+            {
+              "time": "46:54",
+              "seconds": 2814,
+              "label": "Problem 29"
+            },
+            {
+              "time": "54:00",
+              "seconds": 3240,
+              "label": "Problem 30"
+            }
+          ],
+          "chapters_source": "description"
+        },
+        {
+          "video_id": "Xrqi9Y0Jj0s",
+          "title": "2026 School Sprint and Target",
+          "duration": "1:12:49",
+          "chapters": [
+            {
+              "time": "0:28",
+              "seconds": 28,
+              "label": "Sprint 15"
+            },
+            {
+              "time": "2:48",
+              "seconds": 168,
+              "label": "Sprint 16"
+            },
+            {
+              "time": "6:08",
+              "seconds": 368,
+              "label": "Sprint 20"
+            },
+            {
+              "time": "7:55",
+              "seconds": 475,
+              "label": "Sprint 21"
+            },
+            {
+              "time": "11:05",
+              "seconds": 665,
+              "label": "Sprint 22"
+            },
+            {
+              "time": "14:50",
+              "seconds": 890,
+              "label": "Sprint 23"
+            },
+            {
+              "time": "17:25",
+              "seconds": 1045,
+              "label": "Sprint 24"
+            },
+            {
+              "time": "20:23",
+              "seconds": 1223,
+              "label": "Sprint 25"
+            },
+            {
+              "time": "23:09",
+              "seconds": 1389,
+              "label": "Sprint 26"
+            },
+            {
+              "time": "26:31",
+              "seconds": 1591,
+              "label": "Sprint 27"
+            },
+            {
+              "time": "29:42",
+              "seconds": 1782,
+              "label": "Sprint 28"
+            },
+            {
+              "time": "32:28",
+              "seconds": 1948,
+              "label": "Sprint 29"
+            },
+            {
+              "time": "38:24",
+              "seconds": 2304,
+              "label": "Sprint 30"
+            },
+            {
+              "time": "43:07",
+              "seconds": 2587,
+              "label": "Target 4"
+            },
+            {
+              "time": "58:13",
+              "seconds": 3493,
+              "label": "Target 5"
+            },
+            {
+              "time": "1:01:18",
+              "seconds": 3678,
+              "label": "Target 6"
+            },
+            {
+              "time": "1:08:10",
+              "seconds": 4090,
+              "label": "Target 8"
+            }
+          ],
+          "chapters_source": "description"
+        },
+        {
+          "video_id": "LKJaN1MpWKs",
+          "title": "2025 State Sprint Part 1",
+          "duration": "31:54",
+          "chapters": [
+            {
+              "time": "0:30",
+              "seconds": 30,
+              "label": "Problem 1"
+            },
+            {
+              "time": "1:04",
+              "seconds": 64,
+              "label": "Problem 2"
+            },
+            {
+              "time": "2:19",
+              "seconds": 139,
+              "label": "Problem 3"
+            },
+            {
+              "time": "3:00",
+              "seconds": 180,
+              "label": "Problem 4"
+            },
+            {
+              "time": "4:32",
+              "seconds": 272,
+              "label": "Problem 5"
+            },
+            {
+              "time": "5:31",
+              "seconds": 331,
+              "label": "Problem 6"
+            },
+            {
+              "time": "5:53",
+              "seconds": 353,
+              "label": "Problem 7"
+            },
+            {
+              "time": "7:00",
+              "seconds": 420,
+              "label": "Problem 8"
+            },
+            {
+              "time": "8:20",
+              "seconds": 500,
+              "label": "Problem 9"
+            },
+            {
+              "time": "9:23",
+              "seconds": 563,
+              "label": "Problem 10"
+            },
+            {
+              "time": "10:26",
+              "seconds": 626,
+              "label": "Problem 11"
+            },
+            {
+              "time": "11:45",
+              "seconds": 705,
+              "label": "Problem 12"
+            },
+            {
+              "time": "12:37",
+              "seconds": 757,
+              "label": "Problem 13"
+            },
+            {
+              "time": "15:06",
+              "seconds": 906,
+              "label": "Problem 14"
+            },
+            {
+              "time": "17:15",
+              "seconds": 1035,
+              "label": "Problem 15"
+            },
+            {
+              "time": "20:59",
+              "seconds": 1259,
+              "label": "Problem 16"
+            },
+            {
+              "time": "21:54",
+              "seconds": 1314,
+              "label": "Problem 17"
+            },
+            {
+              "time": "24:00",
+              "seconds": 1440,
+              "label": "Problem 18"
+            },
+            {
+              "time": "27:34",
+              "seconds": 1654,
+              "label": "Problem 19"
+            },
+            {
+              "time": "29:25",
+              "seconds": 1765,
+              "label": "Problem 20"
+            }
+          ],
+          "chapters_source": "description"
+        },
+        {
+          "video_id": "23u3qMPiqUI",
+          "title": "2025 State Sprint Part 2",
+          "duration": "44:12",
+          "chapters": [
+            {
+              "time": "0:24",
+              "seconds": 24,
+              "label": "Problem 21"
+            },
+            {
+              "time": "5:12",
+              "seconds": 312,
+              "label": "Problem 22"
+            },
+            {
+              "time": "9:59",
+              "seconds": 599,
+              "label": "Problem 23"
+            },
+            {
+              "time": "12:11",
+              "seconds": 731,
+              "label": "Problem 24"
+            },
+            {
+              "time": "16:25",
+              "seconds": 985,
+              "label": "Problem 25"
+            },
+            {
+              "time": "21:04",
+              "seconds": 1264,
+              "label": "Problem 26"
+            },
+            {
+              "time": "24:33",
+              "seconds": 1473,
+              "label": "Problem 27"
+            },
+            {
+              "time": "28:28",
+              "seconds": 1708,
+              "label": "Problem 28"
+            },
+            {
+              "time": "32:54",
+              "seconds": 1974,
+              "label": "Problem 29"
+            },
+            {
+              "time": "37:19",
+              "seconds": 2239,
+              "label": "Problem 30"
+            }
+          ],
+          "chapters_source": "description"
+        },
+        {
+          "video_id": "YM1ofQVKEg8",
+          "title": "2025 Mathcounts School Sprint Part 1",
+          "duration": "18:41",
+          "chapters": [
+            {
+              "time": "0:48",
+              "seconds": 48,
+              "label": "Problem 1"
+            },
+            {
+              "time": "1:08",
+              "seconds": 68,
+              "label": "Problem 2"
+            },
+            {
+              "time": "2:13",
+              "seconds": 133,
+              "label": "Problem 3"
+            },
+            {
+              "time": "2:47",
+              "seconds": 167,
+              "label": "Problem 4"
+            },
+            {
+              "time": "3:31",
+              "seconds": 211,
+              "label": "Problem 5"
+            },
+            {
+              "time": "4:10",
+              "seconds": 250,
+              "label": "Problem 6"
+            },
+            {
+              "time": "5:02",
+              "seconds": 302,
+              "label": "Problem 7"
+            },
+            {
+              "time": "5:49",
+              "seconds": 349,
+              "label": "Problem 8"
+            },
+            {
+              "time": "7:00",
+              "seconds": 420,
+              "label": "Problem 9"
+            },
+            {
+              "time": "7:55",
+              "seconds": 475,
+              "label": "Problem 10"
+            },
+            {
+              "time": "9:16",
+              "seconds": 556,
+              "label": "Problem 11"
+            },
+            {
+              "time": "10:08",
+              "seconds": 608,
+              "label": "Problem 12"
+            },
+            {
+              "time": "12:38",
+              "seconds": 758,
+              "label": "Problem 13"
+            },
+            {
+              "time": "14:13",
+              "seconds": 853,
+              "label": "Problem 14"
+            },
+            {
+              "time": "16:29",
+              "seconds": 989,
+              "label": "Problem 15"
+            }
+          ],
+          "chapters_source": "description"
+        },
+        {
+          "video_id": "fnWvsrPvFt4",
+          "title": "2025 Mathcounts School Sprint Part 2",
+          "duration": "1:02:20",
+          "chapters": [
+            {
+              "time": "0:25",
+              "seconds": 25,
+              "label": "Problem 16"
+            },
+            {
+              "time": "1:55",
+              "seconds": 115,
+              "label": "Problem 17"
+            },
+            {
+              "time": "2:59",
+              "seconds": 179,
+              "label": "Problem 18"
+            },
+            {
+              "time": "5:19",
+              "seconds": 319,
+              "label": "Problem 19"
+            },
+            {
+              "time": "6:16",
+              "seconds": 376,
+              "label": "Problem 20"
+            },
+            {
+              "time": "7:52",
+              "seconds": 472,
+              "label": "Problem 21"
+            },
+            {
+              "time": "10:47",
+              "seconds": 647,
+              "label": "Problem 22"
+            },
+            {
+              "time": "11:54",
+              "seconds": 714,
+              "label": "Problem 23"
+            },
+            {
+              "time": "13:36",
+              "seconds": 816,
+              "label": "Problem 24"
+            },
+            {
+              "time": "19:04",
+              "seconds": 1144,
+              "label": "Problem 25"
+            },
+            {
+              "time": "23:54",
+              "seconds": 1434,
+              "label": "Problem 26"
+            },
+            {
+              "time": "30:01",
+              "seconds": 1801,
+              "label": "Problem 27"
+            },
+            {
+              "time": "40:42",
+              "seconds": 2442,
+              "label": "Problem 28"
+            },
+            {
+              "time": "44:17",
+              "seconds": 2657,
+              "label": "Problem 29"
+            },
+            {
+              "time": "56:38",
+              "seconds": 3398,
+              "label": "Problem 30"
+            }
+          ],
+          "chapters_source": "description"
+        },
+        {
+          "video_id": "WWCWjWXaXbo",
+          "title": "2025 Mathcounts School Sprint",
+          "duration": "45:23",
+          "chapters": [
+            {
+              "time": "0:09",
+              "seconds": 9,
+              "label": "Problem 2"
+            },
+            {
+              "time": "1:27",
+              "seconds": 87,
+              "label": "Problem 8"
+            },
+            {
+              "time": "2:35",
+              "seconds": 155,
+              "label": "Problem"
+            },
+            {
+              "time": "5:19",
+              "seconds": 319,
+              "label": "Problem"
+            },
+            {
+              "time": "6:07",
+              "seconds": 367,
+              "label": "Problem 17"
+            },
+            {
+              "time": "7:24",
+              "seconds": 444,
+              "label": "Problem 18"
+            },
+            {
+              "time": "8:59",
+              "seconds": 539,
+              "label": "Problem 19"
+            },
+            {
+              "time": "10:40",
+              "seconds": 640,
+              "label": "Problem 20"
+            },
+            {
+              "time": "14:18",
+              "seconds": 858,
+              "label": "Problem 21"
+            },
+            {
+              "time": "16:09",
+              "seconds": 969,
+              "label": "Problem 22"
+            },
+            {
+              "time": "17:43",
+              "seconds": 1063,
+              "label": "Problem 23"
+            },
+            {
+              "time": "20:57",
+              "seconds": 1257,
+              "label": "Problem 24"
+            },
+            {
+              "time": "24:08",
+              "seconds": 1448,
+              "label": "Problem 25"
+            },
+            {
+              "time": "27:01",
+              "seconds": 1621,
+              "label": "Problem 26"
+            },
+            {
+              "time": "29:50",
+              "seconds": 1790,
+              "label": "Problem 27"
+            },
+            {
+              "time": "32:33",
+              "seconds": 1953,
+              "label": "Problem 28"
+            },
+            {
+              "time": "33:20",
+              "seconds": 2000,
+              "label": "Problem 29"
+            },
+            {
+              "time": "35:12",
+              "seconds": 2112,
+              "label": "Problem 30"
+            }
+          ],
+          "chapters_source": "transcript"
+        },
+        {
+          "video_id": "PGZ1gNi5Hm0",
+          "title": "2025 Mathcounts School Target",
+          "duration": "14:11",
+          "chapters": [
+            {
+              "time": "0:17",
+              "seconds": 17,
+              "label": "Problem 1"
+            },
+            {
+              "time": "1:55",
+              "seconds": 115,
+              "label": "Problem 2"
+            },
+            {
+              "time": "3:28",
+              "seconds": 208,
+              "label": "Problem 3"
+            },
+            {
+              "time": "4:38",
+              "seconds": 278,
+              "label": "Problem 4"
+            },
+            {
+              "time": "8:41",
+              "seconds": 521,
+              "label": "Problem 5"
+            },
+            {
+              "time": "9:53",
+              "seconds": 593,
+              "label": "Problem 6"
+            },
+            {
+              "time": "11:47",
+              "seconds": 707,
+              "label": "Problem 7"
+            },
+            {
+              "time": "12:40",
+              "seconds": 760,
+              "label": "Problem 8 Preview"
+            },
+            {
+              "time": "14:02",
+              "seconds": 842,
+              "label": "Hint for Problem 8"
+            }
+          ],
+          "chapters_source": "description"
+        },
+        {
+          "video_id": "5_5M3F0xLI4",
+          "title": "2025 Mathcounts School Target",
+          "duration": "22:18",
+          "chapters": [
+            {
+              "time": "0:10",
+              "seconds": 10,
+              "label": "Problem 1"
+            },
+            {
+              "time": "1:04",
+              "seconds": 64,
+              "label": "Problem 2"
+            },
+            {
+              "time": "2:34",
+              "seconds": 154,
+              "label": "Problem 3"
+            },
+            {
+              "time": "4:40",
+              "seconds": 280,
+              "label": "Problem 4"
+            },
+            {
+              "time": "8:07",
+              "seconds": 487,
+              "label": "Problem 5"
+            },
+            {
+              "time": "10:35",
+              "seconds": 635,
+              "label": "Problem 6"
+            },
+            {
+              "time": "15:29",
+              "seconds": 929,
+              "label": "Problem 7"
+            },
+            {
+              "time": "17:44",
+              "seconds": 1064,
+              "label": "Problem 8"
+            }
+          ],
+          "chapters_source": "transcript"
+        },
+        {
+          "video_id": "l9_y5Z9VBaA",
+          "title": "2025 Mathcounts School Team Round",
+          "duration": "21:08",
+          "chapters": [
+            {
+              "time": "0:12",
+              "seconds": 12,
+              "label": "Problem 1"
+            },
+            {
+              "time": "0:46",
+              "seconds": 46,
+              "label": "Problem 2"
+            },
+            {
+              "time": "1:37",
+              "seconds": 97,
+              "label": "Problem 3"
+            },
+            {
+              "time": "3:21",
+              "seconds": 201,
+              "label": "Problem 4"
+            },
+            {
+              "time": "4:11",
+              "seconds": 251,
+              "label": "Problem 5"
+            },
+            {
+              "time": "5:46",
+              "seconds": 346,
+              "label": "Problem 6"
+            },
+            {
+              "time": "6:54",
+              "seconds": 414,
+              "label": "Problem 7"
+            },
+            {
+              "time": "9:01",
+              "seconds": 541,
+              "label": "Problem 8"
+            },
+            {
+              "time": "10:49",
+              "seconds": 649,
+              "label": "Problem 9"
+            },
+            {
+              "time": "13:32",
+              "seconds": 812,
+              "label": "Problem 10"
+            }
+          ],
+          "chapters_source": "description"
+        },
+        {
+          "video_id": "MFGZuz1nwZA",
+          "title": "Mathcounts 2024 state sprint 1",
+          "duration": "35:42",
+          "chapters": [
+            {
+              "time": "0:31",
+              "seconds": 31,
+              "label": "Problem 11"
+            },
+            {
+              "time": "2:24",
+              "seconds": 144,
+              "label": "Problem 12"
+            },
+            {
+              "time": "5:56",
+              "seconds": 356,
+              "label": "Problem 13"
+            },
+            {
+              "time": "10:12",
+              "seconds": 612,
+              "label": "Problem 14"
+            },
+            {
+              "time": "14:18",
+              "seconds": 858,
+              "label": "Problem 15"
+            },
+            {
+              "time": "14:23",
+              "seconds": 863,
+              "label": "Problem 16"
+            },
+            {
+              "time": "16:16",
+              "seconds": 976,
+              "label": "Problem 17"
+            },
+            {
+              "time": "19:34",
+              "seconds": 1174,
+              "label": "Problem 18"
+            },
+            {
+              "time": "23:39",
+              "seconds": 1419,
+              "label": "Problem 19"
+            },
+            {
+              "time": "27:19",
+              "seconds": 1639,
+              "label": "Problem 20"
+            }
+          ],
+          "chapters_source": "transcript"
+        },
+        {
+          "video_id": "2OZ4vLaYLOE",
+          "title": "Mathcounts 2024 State Sprint part 2",
+          "duration": "1:17:58",
+          "chapters": [
+            {
+              "time": "0:28",
+              "seconds": 28,
+              "label": "Problem 21"
+            },
+            {
+              "time": "4:18",
+              "seconds": 258,
+              "label": "Problem 22"
+            },
+            {
+              "time": "10:15",
+              "seconds": 615,
+              "label": "Problem 23"
+            },
+            {
+              "time": "14:46",
+              "seconds": 886,
+              "label": "Problem 24"
+            },
+            {
+              "time": "22:24",
+              "seconds": 1344,
+              "label": "Problem 25"
+            },
+            {
+              "time": "32:47",
+              "seconds": 1967,
+              "label": "Problem 26"
+            },
+            {
+              "time": "43:01",
+              "seconds": 2581,
+              "label": "Problem 27"
+            },
+            {
+              "time": "49:35",
+              "seconds": 2975,
+              "label": "Problem 28"
+            },
+            {
+              "time": "58:14",
+              "seconds": 3494,
+              "label": "Problem 29"
+            },
+            {
+              "time": "1:09:38",
+              "seconds": 4178,
+              "label": "Problem 30"
+            }
+          ],
+          "chapters_source": "transcript"
+        },
+        {
+          "video_id": "6Qbqtghl8Cg",
+          "title": "Mathcounts 2024 State Target Round",
+          "duration": "38:13",
+          "chapters": [
+            {
+              "time": "0:28",
+              "seconds": 28,
+              "label": "Problem 1"
+            },
+            {
+              "time": "1:22",
+              "seconds": 82,
+              "label": "Problem 2"
+            },
+            {
+              "time": "8:27",
+              "seconds": 507,
+              "label": "Problem 3"
+            },
+            {
+              "time": "9:34",
+              "seconds": 574,
+              "label": "Problem 4"
+            },
+            {
+              "time": "14:24",
+              "seconds": 864,
+              "label": "Problem 5"
+            },
+            {
+              "time": "16:16",
+              "seconds": 976,
+              "label": "Problem 6"
+            },
+            {
+              "time": "27:47",
+              "seconds": 1667,
+              "label": "Problem 7"
+            },
+            {
+              "time": "30:18",
+              "seconds": 1818,
+              "label": "Problem 8"
+            }
+          ],
+          "chapters_source": "transcript"
+        },
+        {
+          "video_id": "aI5Embj2L2w",
+          "title": "Mathcounts 2024 State Team Round",
+          "duration": "50:47",
+          "chapters": [
+            {
+              "time": "0:17",
+              "seconds": 17,
+              "label": "Problem 1"
+            },
+            {
+              "time": "3:06",
+              "seconds": 186,
+              "label": "Problem 2"
+            },
+            {
+              "time": "4:20",
+              "seconds": 260,
+              "label": "Problem 3"
+            },
+            {
+              "time": "15:54",
+              "seconds": 954,
+              "label": "Problem 6"
+            },
+            {
+              "time": "25:05",
+              "seconds": 1505,
+              "label": "Problem 7"
+            },
+            {
+              "time": "29:52",
+              "seconds": 1792,
+              "label": "Problem 8"
+            },
+            {
+              "time": "33:56",
+              "seconds": 2036,
+              "label": "Problem 9"
+            },
+            {
+              "time": "42:55",
+              "seconds": 2575,
+              "label": "Problem 10"
+            }
+          ],
+          "chapters_source": "transcript"
+        },
+        {
+          "video_id": "Xj43-uGDWl8",
+          "title": "Chapter Sprint 2024 MathCounts",
+          "duration": "54:17",
+          "chapters": [
+            {
+              "time": "0:50",
+              "seconds": 50,
+              "label": "Problem"
+            },
+            {
+              "time": "3:17",
+              "seconds": 197,
+              "label": "Problem"
+            },
+            {
+              "time": "6:00",
+              "seconds": 360,
+              "label": "Problem"
+            },
+            {
+              "time": "10:45",
+              "seconds": 645,
+              "label": "Problem 26"
+            },
+            {
+              "time": "15:09",
+              "seconds": 909,
+              "label": "Problem 27"
+            },
+            {
+              "time": "23:03",
+              "seconds": 1383,
+              "label": "Problem 28"
+            },
+            {
+              "time": "31:17",
+              "seconds": 1877,
+              "label": "Problem 29"
+            },
+            {
+              "time": "42:50",
+              "seconds": 2570,
+              "label": "Problem 30"
+            }
+          ],
+          "chapters_source": "transcript"
+        },
+        {
+          "video_id": "GHEjOMTKU08",
+          "title": "Chapter Target 2024 MathCounts",
+          "duration": "23:07",
+          "chapters": [
+            {
+              "time": "0:25",
+              "seconds": 25,
+              "label": "Problem 5"
+            },
+            {
+              "time": "5:15",
+              "seconds": 315,
+              "label": "Problem 6"
+            },
+            {
+              "time": "10:52",
+              "seconds": 652,
+              "label": "Problem 7"
+            },
+            {
+              "time": "13:08",
+              "seconds": 788,
+              "label": "Problem 8"
+            }
+          ],
+          "chapters_source": "transcript"
+        },
+        {
+          "video_id": "b8C6RH7bKaY",
+          "title": "Chapter Team 2024 MathCounts",
+          "duration": "33:06",
+          "chapters": [
+            {
+              "time": "0:38",
+              "seconds": 38,
+              "label": "Problem 7"
+            },
+            {
+              "time": "3:19",
+              "seconds": 199,
+              "label": "Problem 8"
+            },
+            {
+              "time": "14:08",
+              "seconds": 848,
+              "label": "Problem 9"
+            },
+            {
+              "time": "24:47",
+              "seconds": 1487,
+              "label": "Problem 10"
+            }
+          ],
+          "chapters_source": "transcript"
+        },
+        {
+          "video_id": "7MaoRGK1c84",
+          "title": "2014 School Sprint Problems",
+          "duration": "45:09",
+          "chapters": [
+            {
+              "time": "0:42",
+              "seconds": 42,
+              "label": "Problem 7"
+            },
+            {
+              "time": "2:19",
+              "seconds": 139,
+              "label": "Problem 10"
+            },
+            {
+              "time": "4:07",
+              "seconds": 247,
+              "label": "Problem 13"
+            },
+            {
+              "time": "7:16",
+              "seconds": 436,
+              "label": "Problem 17"
+            },
+            {
+              "time": "10:21",
+              "seconds": 621,
+              "label": "Problem 18"
+            },
+            {
+              "time": "17:49",
+              "seconds": 1069,
+              "label": "Problem 21"
+            },
+            {
+              "time": "18:52",
+              "seconds": 1132,
+              "label": "Problem 25"
+            },
+            {
+              "time": "27:25",
+              "seconds": 1645,
+              "label": "Problem 28"
+            },
+            {
+              "time": "30:01",
+              "seconds": 1801,
+              "label": "Problem 29"
+            },
+            {
+              "time": "35:16",
+              "seconds": 2116,
+              "label": "Problem 30"
+            }
+          ],
+          "chapters_source": "description"
+        },
+        {
+          "video_id": "EgcJTLKeGg0",
+          "title": "2008 State Sprint (Part 1)",
+          "duration": "41:52",
+          "chapters": [
+            {
+              "time": "1:40",
+              "seconds": 100,
+              "label": "Problem"
+            },
+            {
+              "time": "5:16",
+              "seconds": 316,
+              "label": "Problem 20"
+            },
+            {
+              "time": "13:55",
+              "seconds": 835,
+              "label": "Problem"
+            },
+            {
+              "time": "25:34",
+              "seconds": 1534,
+              "label": "Problem 24"
+            },
+            {
+              "time": "31:01",
+              "seconds": 1861,
+              "label": "Problem"
+            },
+            {
+              "time": "35:19",
+              "seconds": 2119,
+              "label": "Problem"
+            }
+          ],
+          "chapters_source": "transcript"
+        },
+        {
+          "video_id": "wdyUf2Kjrho",
+          "title": "2008 State Sprint Part 2",
+          "duration": "25:44",
+          "chapters": [
+            {
+              "time": "0:22",
+              "seconds": 22,
+              "label": "Problem"
+            },
+            {
+              "time": "6:32",
+              "seconds": 392,
+              "label": "Problem"
+            },
+            {
+              "time": "17:58",
+              "seconds": 1078,
+              "label": "Last Problem"
+            }
+          ],
+          "chapters_source": "transcript"
+        },
+        {
+          "video_id": "00NfVFObIUY",
+          "title": "2008 State Team Round",
+          "duration": "29:08",
+          "chapters": [
+            {
+              "time": "0:38",
+              "seconds": 38,
+              "label": "Problem 6"
+            },
+            {
+              "time": "4:09",
+              "seconds": 249,
+              "label": "Problem 8"
+            },
+            {
+              "time": "20:57",
+              "seconds": 1257,
+              "label": "Problem 10"
+            }
+          ],
+          "chapters_source": "description"
+        },
+        {
+          "video_id": "lSmuDizdlwo",
+          "title": "2002 School Sprint Solve",
+          "duration": "47:59",
+          "chapters": [
+            {
+              "time": "3:09",
+              "seconds": 189,
+              "label": "Problem"
+            },
+            {
+              "time": "4:30",
+              "seconds": 270,
+              "label": "Problem"
+            },
+            {
+              "time": "7:28",
+              "seconds": 448,
+              "label": "Problem"
+            },
+            {
+              "time": "8:37",
+              "seconds": 517,
+              "label": "Problem"
+            },
+            {
+              "time": "10:03",
+              "seconds": 603,
+              "label": "Page 2"
+            },
+            {
+              "time": "11:00",
+              "seconds": 660,
+              "label": "Problem"
+            },
+            {
+              "time": "11:57",
+              "seconds": 717,
+              "label": "Problem"
+            },
+            {
+              "time": "15:50",
+              "seconds": 950,
+              "label": "Problem"
+            },
+            {
+              "time": "17:33",
+              "seconds": 1053,
+              "label": "Problem"
+            },
+            {
+              "time": "20:06",
+              "seconds": 1206,
+              "label": "Problem"
+            },
+            {
+              "time": "24:48",
+              "seconds": 1488,
+              "label": "Problem 17"
+            },
+            {
+              "time": "28:40",
+              "seconds": 1720,
+              "label": "Problem 22"
+            },
+            {
+              "time": "33:09",
+              "seconds": 1989,
+              "label": "Problem"
+            },
+            {
+              "time": "42:48",
+              "seconds": 2568,
+              "label": "Problem 30"
+            }
+          ],
+          "chapters_source": "transcript"
+        },
+        {
+          "video_id": "usJmm9ozCH0",
+          "title": "2001 State Team Round",
+          "duration": "26:58",
+          "chapters": [
+            {
+              "time": "0:28",
+              "seconds": 28,
+              "label": "Problem 1"
+            },
+            {
+              "time": "2:09",
+              "seconds": 129,
+              "label": "Problem 3"
+            },
+            {
+              "time": "6:15",
+              "seconds": 375,
+              "label": "Problem 4"
+            },
+            {
+              "time": "7:26",
+              "seconds": 446,
+              "label": "Problem 5"
+            },
+            {
+              "time": "11:13",
+              "seconds": 673,
+              "label": "Problem 6"
+            },
+            {
+              "time": "13:29",
+              "seconds": 809,
+              "label": "Problem 8"
+            },
+            {
+              "time": "17:35",
+              "seconds": 1055,
+              "label": "Problem 9"
+            },
+            {
+              "time": "20:00",
+              "seconds": 1200,
+              "label": "Problem 10"
+            }
+          ],
+          "chapters_source": "transcript"
+        }
+      ]
+    }
+  ]
+}

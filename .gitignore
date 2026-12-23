@@ -3,6 +3,7 @@ private.txt
 ideas.txt
 *.json
 !topic_tree_v2.json
+!iroquois_videos.json
 .venv
 *~
 hints_solutions_output
