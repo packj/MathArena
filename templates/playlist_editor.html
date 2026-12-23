@@ -307,6 +307,64 @@
             .catch(err => console.error('Error fetching problem labels:', err));
     }
 
+    // ── Format-aware Level Dropdown ───────────────────────────────────────
+    const ALL_LEVELS = {{ levels|default(['school', 'chapter', 'state', 'national'])|tojson }};
+    const LEVELS_BY_FORMAT = {
+        amc:    ['8', '10a', '10b', '12a', '12b'],
+        aime:   ['1', '2'],
+        sprint: ['school', 'chapter', 'state', 'national'],
+        target: ['school', 'chapter', 'state', 'national'],
+        team:   ['school', 'chapter', 'state', 'national'],
+    };
+    const DEFAULT_LEVEL_ORDER = ['school', 'chapter', 'state', 'national', '8', '10a', '10b', '12a', '12b', '1', '2'];
+
+    function formatLevelLabel(lvl) {
+        const lower = String(lvl).toLowerCase();
+        if (['10a', '10b', '12a', '12b'].includes(lower)) return lower.toUpperCase();
+        return lvl;
+    }
+
+    function updateLevelOptions() {
+        const fmtSel = document.getElementById('f-format');
+        const lvlSel = document.getElementById('f-level');
+        if (!fmtSel || !lvlSel) return;
+
+        const fmt = fmtSel.value.toLowerCase();
+        const prev = lvlSel.value;
+        const availableSet = new Set(ALL_LEVELS.map(l => String(l).toLowerCase()));
+        let ordered;
+
+        if (LEVELS_BY_FORMAT[fmt]) {
+            ordered = LEVELS_BY_FORMAT[fmt].filter(l => availableSet.size === 0 || availableSet.has(l) || fmt === 'amc' || fmt === 'aime');
+            // Preserve exact DB casing if present
+            ordered = ordered.map(target => {
+                const match = ALL_LEVELS.find(l => String(l).toLowerCase() === target);
+                return match !== undefined ? match : target;
+            });
+        } else {
+            ordered = [...ALL_LEVELS].sort((a, b) => {
+                const ia = DEFAULT_LEVEL_ORDER.indexOf(String(a).toLowerCase());
+                const ib = DEFAULT_LEVEL_ORDER.indexOf(String(b).toLowerCase());
+                if (ia !== -1 && ib !== -1) return ia - ib;
+                if (ia !== -1) return -1;
+                if (ib !== -1) return 1;
+                return String(a).localeCompare(String(b));
+            });
+        }
+
+        lvlSel.innerHTML = '<option value="">Any level</option>' + ordered.map(
+            lvl => `<option value="${escapeHtml(lvl)}">${escapeHtml(formatLevelLabel(lvl))}</option>`
+        ).join('');
+
+        if (prev && ordered.some(l => String(l).toLowerCase() === prev.toLowerCase())) {
+            const match = ordered.find(l => String(l).toLowerCase() === prev.toLowerCase());
+            lvlSel.value = match;
+        }
+    }
+
+    document.getElementById('f-format').addEventListener('change', updateLevelOptions);
+    updateLevelOptions();
+
     // ── Problem Browser ───────────────────────────────────────────────────
     let currentSearchProblems = [];
     let currentSearchTotal = 0;
