@@ -2,6 +2,7 @@ c*.yaml
 private.txt
 ideas.txt
 *.json
+staging_commands.txt
 !topic_tree_v2.json
 !iroquois_videos.json
 .venv

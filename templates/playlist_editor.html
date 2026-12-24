@@ -159,7 +159,7 @@
                 <select id="f-format">
                     <option value="">Any format</option>
                     {% for fmt in formats|default(['sprint', 'target', 'team']) %}
-                        <option value="{{ fmt }}">{{ fmt }}</option>
+                        <option value="{{ fmt }}">{{ 'Iroquois Mock' if fmt|lower == 'mock' else fmt }}</option>
                     {% endfor %}
                 </select>
                 <select id="f-level">

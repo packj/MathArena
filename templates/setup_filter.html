@@ -54,7 +54,7 @@
 
                 <label>Formats:</label><br>
                 {% for fmt in formats %}
-                <input type="checkbox" name="formats" value="{{ fmt }}" {% if fmt in filter_criteria['formats'] %}checked{% endif %}> {{ fmt.capitalize() }}<br>
+                <input type="checkbox" name="formats" value="{{ fmt }}" {% if fmt in filter_criteria['formats'] %}checked{% endif %}> {{ 'Iroquois Mock' if fmt|lower == 'mock' else fmt.capitalize() }}<br>
                 {% endfor %}<br>
 
                 <label>Levels:</label><br>
