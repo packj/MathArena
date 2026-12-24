@@ -158,8 +158,9 @@
                 </select>
                 <select id="f-format">
                     <option value="">Any format</option>
+                    {% set fmt_labels = {'mock': 'Iroquois Mock', 'sprint': 'Mathcounts Sprint', 'target': 'Mathcounts Target', 'team': 'Mathcounts Team', 'amc': 'AMC', 'aime': 'AIME'} %}
                     {% for fmt in formats|default(['sprint', 'target', 'team']) %}
-                        <option value="{{ fmt }}">{{ 'Iroquois Mock' if fmt|lower == 'mock' else fmt }}</option>
+                        <option value="{{ fmt }}">{{ fmt_labels.get(fmt|lower, fmt) }}</option>
                     {% endfor %}
                 </select>
                 <select id="f-level">
@@ -320,8 +321,20 @@
 
     function formatLevelLabel(lvl) {
         const lower = String(lvl).toLowerCase();
-        if (['10a', '10b', '12a', '12b'].includes(lower)) return lower.toUpperCase();
-        return lvl;
+        const map = {
+            school: 'Mathcounts School',
+            chapter: 'Mathcounts Chapter',
+            state: 'Mathcounts State',
+            national: 'Mathcounts National',
+            '1': 'AIME I',
+            '2': 'AIME II',
+            '8': 'AMC 8',
+            '10a': 'AMC 10A',
+            '10b': 'AMC 10B',
+            '12a': 'AMC 12A',
+            '12b': 'AMC 12B',
+        };
+        return map[lower] || lvl;
     }
 
     function updateLevelOptions() {
