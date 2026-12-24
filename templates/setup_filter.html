@@ -53,13 +53,15 @@
                 </select><br><br>
 
                 <label>Formats:</label><br>
+                {% set fmt_labels = {'mock': 'Iroquois Mock', 'amc': 'AMC', 'aime': 'AIME'} %}
                 {% for fmt in formats %}
-                <input type="checkbox" name="formats" value="{{ fmt }}" {% if fmt in filter_criteria['formats'] %}checked{% endif %}> {{ 'Iroquois Mock' if fmt|lower == 'mock' else fmt.capitalize() }}<br>
+                <input type="checkbox" name="formats" value="{{ fmt }}" {% if fmt in filter_criteria['formats'] %}checked{% endif %}> {{ fmt_labels.get(fmt|lower, fmt.capitalize()) }}<br>
                 {% endfor %}<br>
 
                 <label>Levels:</label><br>
+                {% set lvl_labels = {'1': 'AIME I', '2': 'AIME II', '8': 'AMC 8', '10a': 'AMC 10A', '10b': 'AMC 10B', '12a': 'AMC 12A', '12b': 'AMC 12B'} %}
                 {% for lvl in levels %}
-                <input type="checkbox" name="levels" value="{{ lvl }}" {% if lvl in filter_criteria['levels'] %}checked{% endif %}> {{ lvl.capitalize() }}<br>
+                <input type="checkbox" name="levels" value="{{ lvl }}" {% if lvl in filter_criteria['levels'] %}checked{% endif %}> {{ lvl_labels.get(lvl|lower, lvl.capitalize()) }}<br>
                 {% endfor %}<br>
 
                 <input type="submit" class="prominent-button" value="Save Criteria">
@@ -123,6 +125,49 @@
             });
             refreshCount();
         }
+
+        // Keep AMC/AIME format and level checkboxes in sync
+        const LEVEL_TO_FORMAT = {
+            '1': 'aime',
+            '2': 'aime',
+            '8': 'amc',
+            '10a': 'amc',
+            '10b': 'amc',
+            '12a': 'amc',
+            '12b': 'amc',
+        };
+        const FORMAT_TO_LEVELS = {
+            'aime': ['1', '2'],
+            'amc': ['8', '10a', '10b', '12a', '12b'],
+        };
+
+        document.querySelectorAll('input[name="levels"]').forEach(cb => {
+            cb.addEventListener('change', () => {
+                const parentFmt = LEVEL_TO_FORMAT[cb.value.toLowerCase()];
+                if (cb.checked && parentFmt) {
+                    const fmtCb = Array.from(document.querySelectorAll('input[name="formats"]'))
+                        .find(el => el.value.toLowerCase() === parentFmt);
+                    if (fmtCb && !fmtCb.checked) {
+                        fmtCb.checked = true;
+                    }
+                }
+                refreshCount();
+            });
+        });
+
+        document.querySelectorAll('input[name="formats"]').forEach(cb => {
+            cb.addEventListener('change', () => {
+                const childLvls = FORMAT_TO_LEVELS[cb.value.toLowerCase()];
+                if (!cb.checked && childLvls) {
+                    document.querySelectorAll('input[name="levels"]').forEach(lvlCb => {
+                        if (childLvls.includes(lvlCb.value.toLowerCase())) {
+                            lvlCb.checked = false;
+                        }
+                    });
+                }
+                refreshCount();
+            });
+        });
     </script>
     <div style="text-align: center; margin-top: 30px;">
         <button type="button" class="prominent-button" onclick="refreshCount()">Refresh Count</button>
