@@ -1,5 +1,6 @@
 c*.yaml
 private.txt
+Mysql_ec2
 ideas.txt
 *.json
 staging_commands.txt
