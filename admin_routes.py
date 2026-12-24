@@ -1826,3 +1826,212 @@ def delete_user(username):
         return "An error occurred while deleting the user.", 500
 
     return redirect(request.referrer or url_for('admin.list_users'))
+
+
+@admin_bp.route('/topic_coverage', methods=['GET'])
+@login_required
+def topic_coverage():
+    """Admin page showing primary/secondary problem counts per topic leaf and unassigned counts,
+    broken down by MATHCOUNTS (sprint/target/team) vs non-MATHCOUNTS (AMC/AIME/Mock)."""
+    if session.get('username') != 'admin':
+        return redirect(url_for('login'))
+
+    import math_tree
+    cfg = math_tree.load_topic_tree_config()
+    leaf_ids = list(cfg.get("leaf_ids", []))
+    by_id = cfg.get("by_id", {})
+    leaf_to_top = cfg.get("leaf_to_top", {})
+
+    stats_by_leaf = {}
+    summary = {
+        "total": [0, 0, 0],        # [all, mc, non_mc]
+        "no_primary": [0, 0, 0],
+        "no_secondary": [0, 0, 0],
+        "no_any": [0, 0, 0],
+    }
+
+    try:
+        with sql_db.connect() as conn:
+            # 1) Total & unassigned summary
+            row_tot = conn.execute(sqlalchemy.text('''
+                SELECT
+                    COUNT(*),
+                    SUM(CASE WHEN LOWER(COALESCE(p.format, '')) IN ('sprint', 'target', 'team') THEN 1 ELSE 0 END),
+                    SUM(CASE WHEN LOWER(COALESCE(p.format, '')) NOT IN ('sprint', 'target', 'team') THEN 1 ELSE 0 END)
+                FROM problems p
+            ''')).fetchone()
+            summary["total"] = [int(row_tot[0] or 0), int(row_tot[1] or 0), int(row_tot[2] or 0)]
+
+            row_unassigned = conn.execute(sqlalchemy.text('''
+                SELECT
+                    SUM(CASE WHEN prim.cnt IS NULL OR prim.cnt = 0 THEN 1 ELSE 0 END),
+                    SUM(CASE WHEN (prim.cnt IS NULL OR prim.cnt = 0) AND is_mc = 1 THEN 1 ELSE 0 END),
+                    SUM(CASE WHEN (prim.cnt IS NULL OR prim.cnt = 0) AND is_mc = 0 THEN 1 ELSE 0 END),
+                    SUM(CASE WHEN sec.cnt IS NULL OR sec.cnt = 0 THEN 1 ELSE 0 END),
+                    SUM(CASE WHEN (sec.cnt IS NULL OR sec.cnt = 0) AND is_mc = 1 THEN 1 ELSE 0 END),
+                    SUM(CASE WHEN (sec.cnt IS NULL OR sec.cnt = 0) AND is_mc = 0 THEN 1 ELSE 0 END),
+                    SUM(CASE WHEN (prim.cnt IS NULL OR prim.cnt = 0) AND (sec.cnt IS NULL OR sec.cnt = 0) THEN 1 ELSE 0 END),
+                    SUM(CASE WHEN (prim.cnt IS NULL OR prim.cnt = 0) AND (sec.cnt IS NULL OR sec.cnt = 0) AND is_mc = 1 THEN 1 ELSE 0 END),
+                    SUM(CASE WHEN (prim.cnt IS NULL OR prim.cnt = 0) AND (sec.cnt IS NULL OR sec.cnt = 0) AND is_mc = 0 THEN 1 ELSE 0 END)
+                FROM (
+                    SELECT
+                        id,
+                        CASE WHEN LOWER(COALESCE(format, '')) IN ('sprint', 'target', 'team') THEN 1 ELSE 0 END AS is_mc
+                    FROM problems
+                ) p
+                LEFT JOIN (
+                    SELECT problem_id, COUNT(*) AS cnt FROM problem_topics WHERE is_primary = 1 GROUP BY problem_id
+                ) prim ON prim.problem_id = p.id
+                LEFT JOIN (
+                    SELECT problem_id, COUNT(*) AS cnt FROM problem_topics WHERE is_primary = 0 GROUP BY problem_id
+                ) sec ON sec.problem_id = p.id
+            ''')).fetchone()
+            summary["no_primary"] = [int(row_unassigned[0] or 0), int(row_unassigned[1] or 0), int(row_unassigned[2] or 0)]
+            summary["no_secondary"] = [int(row_unassigned[3] or 0), int(row_unassigned[4] or 0), int(row_unassigned[5] or 0)]
+            summary["no_any"] = [int(row_unassigned[6] or 0), int(row_unassigned[7] or 0), int(row_unassigned[8] or 0)]
+
+            # 2) Per-leaf primary & secondary counts
+            leaf_rows = conn.execute(sqlalchemy.text('''
+                SELECT
+                    pt.topic_id,
+                    SUM(CASE WHEN pt.is_primary = 1 THEN 1 ELSE 0 END) AS p_all,
+                    SUM(CASE WHEN pt.is_primary = 1 AND LOWER(COALESCE(p.format, '')) IN ('sprint', 'target', 'team') THEN 1 ELSE 0 END) AS p_mc,
+                    SUM(CASE WHEN pt.is_primary = 1 AND LOWER(COALESCE(p.format, '')) NOT IN ('sprint', 'target', 'team') THEN 1 ELSE 0 END) AS p_non,
+                    SUM(CASE WHEN pt.is_primary = 0 THEN 1 ELSE 0 END) AS s_all,
+                    SUM(CASE WHEN pt.is_primary = 0 AND LOWER(COALESCE(p.format, '')) IN ('sprint', 'target', 'team') THEN 1 ELSE 0 END) AS s_mc,
+                    SUM(CASE WHEN pt.is_primary = 0 AND LOWER(COALESCE(p.format, '')) NOT IN ('sprint', 'target', 'team') THEN 1 ELSE 0 END) AS s_non
+                FROM problem_topics pt
+                JOIN problems p ON p.id = pt.problem_id
+                GROUP BY pt.topic_id
+            ''')).fetchall()
+            for r in leaf_rows:
+                stats_by_leaf[r[0]] = tuple(int(x or 0) for x in r[1:])
+    except Exception as e:
+        print(f"Error computing topic coverage: {e}")
+        return f"An error occurred while computing topic coverage: {e}", 500
+
+    # Build ordered table rows (all known tree leaves + any unknown IDs found in DB)
+    ordered_ids = list(leaf_ids)
+    for tid in sorted(stats_by_leaf):
+        if tid not in by_id:
+            ordered_ids.append(tid)
+
+    rows = []
+    for tid in ordered_ids:
+        meta = by_id.get(tid, {})
+        top_id = leaf_to_top.get(tid)
+        top_meta = by_id.get(top_id, {}) if top_id else {}
+        category = top_meta.get("display_name") or top_meta.get("name") or ("Unknown" if tid not in by_id else "")
+        leaf_name = meta.get("name") or meta.get("display_name") or tid
+        p_all, p_mc, p_non, s_all, s_mc, s_non = stats_by_leaf.get(tid, (0, 0, 0, 0, 0, 0))
+        rows.append({
+            "category": category,
+            "id": tid,
+            "name": leaf_name,
+            "p_all": p_all, "p_mc": p_mc, "p_non": p_non,
+            "s_all": s_all, "s_mc": s_mc, "s_non": s_non,
+            "t_all": p_all + s_all,
+            "t_mc": p_mc + s_mc,
+            "t_non": p_non + s_non,
+        })
+
+    return render_template_string('''
+        <!doctype html>
+        <html lang="en">
+        <head>
+            <meta charset="utf-8">
+            <title>Topic Leaf Coverage</title>
+            <style>
+                body { font-family: Arial, sans-serif; margin: 20px; background: #f8fafc; color: #1e293b; }
+                h1, h2 { margin-bottom: 8px; }
+                table { border-collapse: collapse; width: 100%; background: #fff; margin-bottom: 24px; font-size: 13px; }
+                th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: right; }
+                th { background: #e2e8f0; text-align: center; }
+                td.left { text-align: left; }
+                td.zero { background: #fef2f2; color: #991b1b; }
+                tr:nth-child(even) td { background-color: #f8fafc; }
+                tr:nth-child(even) td.zero { background-color: #fee2e2; }
+                .summary-table { max-width: 720px; }
+                .btn { padding: 7px 14px; border-radius: 5px; border: 1px solid #475569; background: #475569; color: #fff; cursor: pointer; text-decoration: none; display: inline-block; margin-bottom: 16px; }
+                code { font-size: 11px; color: #475569; }
+            </style>
+        </head>
+        <body>
+            <h1>Topic Leaf Coverage</h1>
+            <a class="btn" href="/landing">&larr; Back to Admin Landing</a>
+
+            <h2>Summary &amp; Unassigned Problems</h2>
+            <table class="summary-table">
+                <thead>
+                    <tr>
+                        <th style="text-align:left;">Metric</th>
+                        <th>Total</th>
+                        <th>Mathcounts</th>
+                        <th>Non-Mathcounts</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="left"><strong>Total Problems</strong></td>
+                        <td><strong>{{ summary.total[0] }}</strong></td>
+                        <td>{{ summary.total[1] }}</td>
+                        <td>{{ summary.total[2] }}</td>
+                    </tr>
+                    <tr>
+                        <td class="left">Unassigned Primary</td>
+                        <td class="{{ 'zero' if summary.no_primary[0] > 0 else '' }}">{{ summary.no_primary[0] }}</td>
+                        <td>{{ summary.no_primary[1] }}</td>
+                        <td>{{ summary.no_primary[2] }}</td>
+                    </tr>
+                    <tr>
+                        <td class="left">Unassigned Secondary</td>
+                        <td>{{ summary.no_secondary[0] }}</td>
+                        <td>{{ summary.no_secondary[1] }}</td>
+                        <td>{{ summary.no_secondary[2] }}</td>
+                    </tr>
+                    <tr>
+                        <td class="left">Unassigned Both (Primary &amp; Secondary)</td>
+                        <td class="{{ 'zero' if summary.no_any[0] > 0 else '' }}">{{ summary.no_any[0] }}</td>
+                        <td>{{ summary.no_any[1] }}</td>
+                        <td>{{ summary.no_any[2] }}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2>Per-Leaf Breakdown ({{ rows|length }} leaves)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th rowspan="2" style="text-align:left;">Category</th>
+                        <th rowspan="2" style="text-align:left;">Leaf</th>
+                        <th colspan="3">Primary</th>
+                        <th colspan="3">Secondary</th>
+                        <th colspan="3">Total (P + S)</th>
+                    </tr>
+                    <tr>
+                        <th>All</th><th>MC</th><th>Non-MC</th>
+                        <th>All</th><th>MC</th><th>Non-MC</th>
+                        <th>All</th><th>MC</th><th>Non-MC</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in rows %}
+                    <tr>
+                        <td class="left">{{ r.category }}</td>
+                        <td class="left">{{ r.name }} <br><code>{{ r.id }}</code></td>
+                        <td class="{{ 'zero' if r.p_all == 0 else '' }}">{{ r.p_all }}</td>
+                        <td class="{{ 'zero' if r.p_mc == 0 else '' }}">{{ r.p_mc }}</td>
+                        <td class="{{ 'zero' if r.p_non == 0 else '' }}">{{ r.p_non }}</td>
+                        <td class="{{ 'zero' if r.s_all == 0 else '' }}">{{ r.s_all }}</td>
+                        <td class="{{ 'zero' if r.s_mc == 0 else '' }}">{{ r.s_mc }}</td>
+                        <td class="{{ 'zero' if r.s_non == 0 else '' }}">{{ r.s_non }}</td>
+                        <td class="{{ 'zero' if r.t_all == 0 else '' }}"><strong>{{ r.t_all }}</strong></td>
+                        <td>{{ r.t_mc }}</td>
+                        <td class="{{ 'zero' if r.t_non == 0 else '' }}">{{ r.t_non }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </body>
+        </html>
+    ''', summary=summary, rows=rows)

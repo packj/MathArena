@@ -989,12 +989,30 @@ def _get_topic_candidate_ids(conn, cfg: Dict[str, Any], meta: Dict[str, Any], to
     return candidate_ids
 
 
+def _filter_out_mathcounts(conn, candidate_ids: List[int]) -> List[int]:
+    """Remove MATHCOUNTS (sprint, target, team) problem IDs from candidate_ids."""
+    if not candidate_ids:
+        return []
+    placeholders = ", ".join(f":mc_{i}" for i in range(len(candidate_ids)))
+    params = {f"mc_{i}": pid for i, pid in enumerate(candidate_ids)}
+    rows = conn.execute(
+        sqlalchemy.text(
+            f"SELECT id FROM problems WHERE id IN ({placeholders}) "
+            "AND LOWER(COALESCE(format, '')) NOT IN ('sprint', 'target', 'team')"
+        ),
+        params,
+    ).fetchall()
+    allowed = {int(r[0]) for r in rows}
+    return [pid for pid in candidate_ids if pid in allowed]
+
+
 def fetch_problems_for_topic(
     conn,
     topic_id: str,
     username: Optional[str] = None,
     limit: int = 50,
     tree_path: Path = DEFAULT_TREE_PATH,
+    exclude_mathcounts: bool = False,
 ) -> Tuple[Optional[str], List[int]]:
     """
     Fetch problem IDs for a Level-1 or Level-2 `topic_id`, prioritizing unseen problems
@@ -1011,6 +1029,8 @@ def fetch_problems_for_topic(
 
     seen_ids = _get_seen_ids(conn, inspector, username)
     candidate_ids = _get_topic_candidate_ids(conn, cfg, meta, topic_id, has_pt)
+    if exclude_mathcounts:
+        candidate_ids = _filter_out_mathcounts(conn, candidate_ids)
 
     unseen = [pid for pid in candidate_ids if pid not in seen_ids]
     seen = [pid for pid in candidate_ids if pid in seen_ids]
@@ -1025,6 +1045,7 @@ def fetch_problems_for_topic_customized(
     slider_val: float = 50.0,
     limit: int = 50,
     tree_path: Path = DEFAULT_TREE_PATH,
+    exclude_mathcounts: bool = False,
 ) -> Dict[str, Any]:
     """
     Fetch problem IDs for `topic_id` centered around a customized mid-hardness derived
@@ -1050,6 +1071,8 @@ def fetch_problems_for_topic_customized(
     has_pt = inspector.has_table("problem_topics")
 
     candidate_ids = _get_topic_candidate_ids(conn, cfg, meta, topic_id, has_pt)
+    if exclude_mathcounts:
+        candidate_ids = _filter_out_mathcounts(conn, candidate_ids)
     if not candidate_ids:
         return {
             "topic_name": display_name,

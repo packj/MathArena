@@ -2133,7 +2133,8 @@ def launch_topic_practice(topic_id):
 
         with sql_db.connect() as conn:
             res = fetch_problems_for_topic_customized(
-                conn, topic_id, username=username, slider_val=slider_val, limit=50
+                conn, topic_id, username=username, slider_val=slider_val, limit=50,
+                exclude_mathcounts=is_public_user(sql_db),
             )
         if not res["topic_name"]:
             if check_only:
@@ -2169,7 +2170,10 @@ def launch_topic_practice(topic_id):
         problem_ids = res["problem_ids"]
     else:
         with sql_db.connect() as conn:
-            topic_name, problem_ids = fetch_problems_for_topic(conn, topic_id, username=username, limit=50)
+            topic_name, problem_ids = fetch_problems_for_topic(
+                conn, topic_id, username=username, limit=50,
+                exclude_mathcounts=is_public_user(sql_db),
+            )
         if not topic_name:
             if check_only:
                 return jsonify({"ok": False, "message": "Unknown topic."}), 404
