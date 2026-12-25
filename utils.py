@@ -121,6 +121,32 @@ def is_coach_or_admin(sql_db=None, username=None):
     return (session.get('user_type') or 'public') in ('coach', 'admin')
 
 
+def ensure_playlist_visibility_schema(conn_or_engine):
+    """Ensure playlists.is_public exists. Defaults to 1 so existing playlists stay public."""
+    def _ensure(conn):
+        col = conn.execute(sqlalchemy.text("SHOW COLUMNS FROM playlists LIKE 'is_public'")).fetchone()
+        if not col:
+            conn.execute(sqlalchemy.text("ALTER TABLE playlists ADD COLUMN is_public TINYINT(1) NOT NULL DEFAULT 1"))
+            conn.commit()
+    try:
+        if hasattr(conn_or_engine, 'connect'):
+            with conn_or_engine.connect() as conn:
+                _ensure(conn)
+        else:
+            _ensure(conn_or_engine)
+    except Exception as e:
+        print(f"Error ensuring playlists.is_public column: {e}")
+
+
+def can_view_playlist(viewer_username, created_by, is_public):
+    """Return True if viewer may see/load a playlist (public, owner, or admin)."""
+    if viewer_username == 'admin':
+        return True
+    if viewer_username and created_by == viewer_username:
+        return True
+    return bool(is_public)
+
+
 def non_mathcounts_sql(alias=''):
     """SQL predicate excluding MATHCOUNTS formats (sprint, target, team)."""
     prefix = f"{alias}." if alias else ""

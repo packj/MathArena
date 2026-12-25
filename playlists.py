@@ -10,6 +10,7 @@ from flask import Blueprint, request, redirect, url_for, session, render_templat
 import sqlalchemy
 from utils import (
     login_required, get_problem_filter_options, is_public_user,
+    is_coach_or_admin, ensure_playlist_visibility_schema, can_view_playlist,
     problem_ids_have_mathcounts, non_mathcounts_sql,
 )
 from db_aws import sql_db, get_max_problem_year
@@ -36,14 +37,17 @@ def list_playlists():
     playlists = []
     try:
         with sql_db.connect() as conn:
+            ensure_playlist_visibility_schema(conn)
             rows = conn.execute(sqlalchemy.text('''
                 SELECT id, name, description, created_by,
                        (LENGTH(problem_ids) - LENGTH(REPLACE(problem_ids, ',', '')) + 1) AS problem_count,
-                       created_at, problem_ids
+                       created_at, problem_ids, is_public
                 FROM playlists
                 ORDER BY created_by = :username DESC, name ASC
             '''), {'username': username}).fetchall()
             for row in rows:
+                if not can_view_playlist(username, row[3], row[7]):
+                    continue
                 if exclude_mc:
                     pids = [int(i) for i in (row[6] or '').split(',') if i.strip().isdigit()]
                     if problem_ids_have_mathcounts(conn, pids):
@@ -80,18 +84,21 @@ def new_playlist():
                                            problems=[], playlist=None, username=username)
         try:
             with sql_db.connect() as conn:
+                ensure_playlist_visibility_schema(conn)
                 if is_public_user(sql_db) and problem_ids_have_mathcounts(conn, [int(i) for i in ids]):
                     return _render_playlist_editor(
                         error="Public accounts cannot add MATHCOUNTS problems to a playlist.",
                         problems=[], playlist=None, username=username)
+                is_pub = 1 if is_coach_or_admin(conn, username) else 0
                 conn.execute(sqlalchemy.text('''
-                    INSERT INTO playlists (name, description, created_by, problem_ids)
-                    VALUES (:name, :description, :created_by, :problem_ids)
+                    INSERT INTO playlists (name, description, created_by, problem_ids, is_public)
+                    VALUES (:name, :description, :created_by, :problem_ids, :is_public)
                 '''), {
                     'name': name,
                     'description': description,
                     'created_by': username,
-                    'problem_ids': ','.join(ids)
+                    'problem_ids': ','.join(ids),
+                    'is_public': is_pub,
                 })
                 conn.commit()
         except sqlalchemy.exc.IntegrityError:
@@ -191,10 +198,12 @@ def load_playlist(playlist_id):
     Load a playlist into the session as the active problem list.
     Works from both the Arena Setup page and from the main training view.
     """
+    username = session.get('username')
     try:
         with sql_db.connect() as conn:
+            ensure_playlist_visibility_schema(conn)
             row = conn.execute(sqlalchemy.text('''
-                SELECT id, name, problem_ids FROM playlists WHERE id = :id
+                SELECT id, name, problem_ids, created_by, is_public FROM playlists WHERE id = :id
             '''), {'id': playlist_id}).fetchone()
     except Exception as e:
         print(f"Error loading playlist {playlist_id}: {e}")
@@ -202,6 +211,9 @@ def load_playlist(playlist_id):
 
     if not row:
         return redirect(request.referrer or url_for('playlists.list_playlists'))
+
+    if not can_view_playlist(username, row[3], row[4]):
+        return "This playlist is private.", 403
 
     ids = [int(i) for i in row[2].split(',') if i.strip().isdigit()]
     if is_public_user(sql_db):

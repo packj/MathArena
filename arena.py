@@ -6,6 +6,7 @@ from utils import (
     login_required, fetch_problems_by_filter, get_all_filters,
     check_answer_match, calculate_regular_points, is_unambiguous_math_answer, is_auto_gradable_answer, evaluate_submission,
     is_public_user, problem_ids_have_mathcounts, is_problem_mathcounts,
+    ensure_playlist_visibility_schema, can_view_playlist,
 )
 import json
 from db_aws import sql_db
@@ -112,9 +113,8 @@ def _stamp_state_change(conn, room_id):
 @login_required
 def math_arena():
     # make a list of any rooms that have been busy for more than 70 minutes
-    # determine the codename from the form info passed in
-    codename = request.args.get('codename', '').strip() or session.get('username')
-    session['codename'] = codename
+    # Always use the authenticated username on scoreboards
+    session['codename'] = session.get('username')
     try:
         with sql_db.connect() as conn:
             dead_rooms = conn.execute(sqlalchemy.text('''
@@ -528,14 +528,17 @@ def arena_setup():
     playlists = []
     try:
         with sql_db.connect() as conn:
+            ensure_playlist_visibility_schema(conn)
             rows = conn.execute(sqlalchemy.text('''
                 SELECT id, name, description, created_by,
                        (LENGTH(problem_ids) - LENGTH(REPLACE(problem_ids, ',', '')) + 1) AS problem_count,
-                       problem_ids
+                       problem_ids, is_public
                 FROM playlists
                 ORDER BY name ASC
             ''')).fetchall()
             for r in rows:
+                if not can_view_playlist(session.get('username'), r[3], r[6]):
+                    continue
                 if exclude_mc:
                     pids = [int(i) for i in (r[5] or '').split(',') if i.strip().isdigit()]
                     if problem_ids_have_mathcounts(conn, pids):

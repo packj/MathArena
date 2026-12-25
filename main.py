@@ -23,6 +23,7 @@ from utils import (
     calculate_regular_points, ensure_contribution_tables,
     ensure_user_type_schema, get_max_public_accounts, count_public_accounts,
     is_public_user, is_coach_or_admin, is_problem_mathcounts, problem_ids_have_mathcounts, MATHCOUNTS_FORMATS,
+    contains_inappropriate_language,
 )  # Import from utils
 from badges import get_user_stats, evaluate_all_badges, ALL_BADGE_DEFINITIONS
 from db_aws import sql_db, get_max_problem_year  # Import the SQLAlchemy engine
@@ -137,6 +138,12 @@ def register():
             return render_register_form(
                 error_message=f'The username "{username}" contains invalid characters or is empty. Please use only letters and numbers.',
                 username=username if username is not None else ""
+            )
+
+        if contains_inappropriate_language(username):
+            return render_register_form(
+                error_message='Please choose a different, appropriate username.',
+                username=''
             )
 
         is_iroquois_student = request.form.get('is_iroquois_student') in ('1', 'on', 'true', 'yes')
@@ -1008,9 +1015,6 @@ def assessment_summary():
 def launch_adaptive():
     """Start dynamic stretch-zone adaptive practice near the user's current rating."""
     username = session.get('username')
-    codename = request.args.get('codename', '').strip()
-    if codename:
-        session['codename'] = codename
 
     exclude_mc = is_public_user(sql_db)
     with sql_db.connect() as conn:
@@ -1149,6 +1153,7 @@ def display_problem():
             # Fetch hints and solutions for this problem along with rating stats
             ensure_contribution_tables(conn)
             current_username = session.get('username')
+            viewer_is_coach_or_admin = 1 if is_coach_or_admin(conn, current_username) else 0
             contrib_rows = conn.execute(sqlalchemy.text('''
                 SELECT
                     pc.id,
@@ -1161,10 +1166,23 @@ def display_problem():
                     MAX(CASE WHEN cr.username = :current_user THEN cr.rating ELSE NULL END) AS user_rating
                 FROM problem_contributions pc
                 LEFT JOIN contribution_ratings cr ON cr.contribution_id = pc.id
+                LEFT JOIN users u ON u.username = pc.username
                 WHERE pc.problem_id = :problem_id
+                  AND (
+                      COALESCE(pc.coach_reviewed, 0) = 1
+                      OR pc.username = :current_user
+                      OR :viewer_is_coach_or_admin = 1
+                      OR pc.username = 'MathArena_AI'
+                      OR pc.username = 'admin'
+                      OR COALESCE(u.user_type, 'public') IN ('student', 'coach', 'admin')
+                  )
                 GROUP BY pc.id, pc.username, pc.contribution_type, pc.content, pc.created_at
                 ORDER BY avg_rating DESC, rating_count DESC, pc.created_at ASC
-            '''), {'problem_id': my_id, 'current_user': current_username}).fetchall()
+            '''), {
+                'problem_id': my_id,
+                'current_user': current_username,
+                'viewer_is_coach_or_admin': viewer_is_coach_or_admin,
+            }).fetchall()
 
             hints = []
             solutions = []
@@ -1539,7 +1557,7 @@ def award_points(button_factor, advance=True):
                                 ON DUPLICATE KEY UPDATE points = :points
                             '''), {
                                 'username': session.get('username'),
-                                'codename': session.get('codename', session.get('username')),
+                                'codename': session.get('username'),
                                 'points': session['points']
                             })
 

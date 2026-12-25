@@ -8,6 +8,7 @@ from utils import (
     contains_inappropriate_language,
     ensure_contribution_tables,
     is_coach_or_admin,
+    is_public_user,
     CONTRIBUTION_SCALING_FACTOR,
 )
 from db_aws import sql_db
@@ -294,10 +295,16 @@ def _handle_add_contribution(problem_id, contrib_type):
                         })
                         conn.commit()
                         award_contribution_points(sql_db, username, potential_points)
-                        session['contrib_success_message'] = (
-                            f"Thank you! Your {contrib_type} has been posted and you earned "
-                            f"{potential_points} contribution points."
-                        )
+                        if is_public_user(conn, username):
+                            session['contrib_success_message'] = (
+                                f"Thank you! Your {contrib_type} has been submitted for coach review "
+                                f"and will become visible to other users once approved."
+                            )
+                        else:
+                            session['contrib_success_message'] = (
+                                f"Thank you! Your {contrib_type} has been posted and you earned "
+                                f"{potential_points} contribution points."
+                            )
                         return redirect(url_for('display_problem'))
     except Exception as e:
         print(f"Error saving {contrib_type}: {e}")
