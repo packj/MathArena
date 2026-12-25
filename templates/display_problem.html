@@ -357,6 +357,20 @@
             {% if practice_mode == 'assessment' and assessment_step >= assessment_total %}Finish Assessment{% else %}Next Problem{% endif %}
         </button>
     </div>
+    <script>
+        document.addEventListener('keydown', function(event) {
+            if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+            const el = event.target;
+            if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) return;
+            if (event.key === 'ArrowLeft' && document.getElementById('prev-problem')) {
+                event.preventDefault();
+                window.location.href = '/decrement_problem';
+            } else if (event.key === 'ArrowRight' && document.getElementById('next-problem')) {
+                event.preventDefault();
+                window.location.href = '/increment_problem';
+            }
+        });
+    </script>
     {% if current_tags and current_tags != '[]' and current_tags.strip() %}
     <div class="tags-button">
         <button onclick="window.location.href='/toggle_tags'">{{ 'Hide Tags' if display_tags else 'Show Tags' }}</button>

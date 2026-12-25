@@ -175,6 +175,20 @@
         <button id="prev-problem" onclick="window.location.href='/decrement_problem'">Previous Problem</button>
         <button id="next-problem" onclick="window.location.href='/increment_problem'">Next Problem</button>
     </div>
+    <script>
+        document.addEventListener('keydown', function(event) {
+            if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+            const el = event.target;
+            if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) return;
+            if (event.key === 'ArrowLeft' && document.getElementById('prev-problem')) {
+                event.preventDefault();
+                window.location.href = '/decrement_problem';
+            } else if (event.key === 'ArrowRight' && document.getElementById('next-problem')) {
+                event.preventDefault();
+                window.location.href = '/increment_problem';
+            }
+        });
+    </script>
 
     {% if mode == 'collaborative' %}
     <div id="collaborative-panel" style="max-width: 1100px; margin: 25px auto; padding: 15px 20px; background: #ffffff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.12);">
