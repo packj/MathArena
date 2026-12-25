@@ -65,6 +65,61 @@
         .filter-button.sprint { background-color: #ffcccb; }
         .filter-button.target { background-color: #add8e6; }
         .filter-button.other  { background-color: #90ee90; }
+        .topic-button {
+            background-color: #7c3aed;
+        }
+        .topic-button:hover {
+            background-color: #6d28d9;
+        }
+        .rating-slider-wrap {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid #e2e8f0;
+            width: 100%;
+        }
+        .slider-readout {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-size: 13px;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+        .slider-readout strong {
+            color: #1976d2;
+            font-size: 15px;
+        }
+        .hardness-slider {
+            width: 100%;
+            accent-color: #1976d2;
+            cursor: pointer;
+            margin: 4px 0;
+        }
+        .slider-labels {
+            position: relative;
+            height: 20px;
+            font-size: 11px;
+            color: #64748b;
+        }
+        .slider-labels span {
+            position: absolute;
+            top: 2px;
+            white-space: nowrap;
+        }
+        .slider-labels .lbl-low {
+            left: 0;
+            color: #15803d;
+        }
+        .slider-labels .lbl-learn {
+            left: 50%;
+            transform: translateX(-50%);
+            color: #1976d2;
+            font-weight: bold;
+        }
+        .slider-labels .lbl-top {
+            right: 0;
+            color: #b91c1c;
+        }
     </style>
 </head>
 <body>
@@ -82,25 +137,55 @@
         <p style="color: green; text-align: center; font-weight: bold;">{{ filter_loaded_message }}</p>
         {% endif %}
 
-        <!-- Option 1: Adaptive Training -->
+        {% set current_rating = user_rating_info.rating if user_rating_info else 50 %}
+        {% set initial_slider = adaptive_slider if adaptive_slider is defined else 50 %}
+
+        <!-- Option 1: Train by Rating -->
+        <div class="train-panel">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+                <div>
+                    <h2 style="margin: 0 0 6px;">Train by Rating</h2>
+                    <p style="margin: 0; color: #475569;">
+                        Adapts problems to your current skill rating
+                        (<strong>{{ "%.0f"|format(current_rating) }}</strong>) with your chosen difficulty offset.
+                    </p>
+                </div>
+                <button type="button" id="launch-rating-btn" class="launch-button adaptive-button" onclick="launchByRating()">
+                    Launch Train by Rating
+                </button>
+            </div>
+            <div class="rating-slider-wrap">
+                <div class="slider-readout">
+                    <span>Target Difficulty: <strong id="rating-target-val">{{ "%.0f"|format(current_rating) }}</strong></span>
+                    <span id="rating-prob-val">Est. solve rate: 58%</span>
+                </div>
+                <input type="range" id="rating-difficulty-slider" class="hardness-slider" min="0" max="100" step="1" value="{{ initial_slider }}">
+                <div class="slider-labels">
+                    <span class="lbl-low">Feel Good</span>
+                    <span class="lbl-learn">Learn</span>
+                    <span class="lbl-top">Rage Quit</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Option 2: Train by Topic -->
         <div class="train-panel" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
             <div>
-                <h2 style="margin: 0 0 6px;">Adaptive Training</h2>
+                <h2 style="margin: 0 0 6px;">Train by Topic</h2>
                 <p style="margin: 0; color: #475569;">
-                    Automatically serves problems matched to your current skill rating
-                    (<strong>{{ "%.0f"|format(user_rating_info.rating if user_rating_info else 50) }}</strong>).
+                    Explore skills and practice specific topics on the interactive Math Tree.
                 </p>
             </div>
-            <button type="button" class="launch-button adaptive-button" onclick="window.location.href='/launch_adaptive'">
-                Launch Adaptive Training
+            <button type="button" class="launch-button topic-button" onclick="window.location.href='/math_tree'">
+                Open Math Tree
             </button>
         </div>
 
-        <!-- Option 2: Solo Training -->
+        <!-- Option 3: Custom Training -->
         <div class="train-panel">
             <div style="display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 20px;">
                 <div style="flex: 1 1 360px;">
-                    <h2 style="margin-top: 0;">Solo Training</h2>
+                    <h2 style="margin-top: 0;">Custom Training</h2>
                     {% if playlist_name %}
                         <div style="margin-bottom: 12px; padding: 10px; background: #eaf4e8; border: 1px solid #a5d6a7; border-radius: 6px;">
                             📋 Active Playlist: <strong>{{ playlist_name }}</strong>
@@ -127,7 +212,7 @@
                 </div>
                 <div style="display: flex; align-items: center;">
                     <button type="button" class="launch-button" onclick="window.location.href='/launch_training'" {% if question_count == 0 %}disabled{% endif %}>
-                        Launch Solo Training
+                        Launch Custom Training
                     </button>
                 </div>
             </div>
@@ -147,5 +232,38 @@
             {% endfor %}
         </div>
     </div>
+    <script>
+        const USER_RATING = {{ "%.2f"|format(current_rating) }};
+        const ratingSlider = document.getElementById('rating-difficulty-slider');
+        const targetValEl = document.getElementById('rating-target-val');
+        const probValEl = document.getElementById('rating-prob-val');
+
+        function sliderToOffset(s) {
+            const clamped = Math.max(0, Math.min(100, s));
+            const p = 0.95 - 0.0075 * clamped;
+            return 50 * Math.log10((1 - p) / p);
+        }
+
+        function expectedProbPct(rating, hardness) {
+            const exp = Math.max(-50, Math.min(50, (hardness - rating) / 50));
+            return Math.round(100 / (1 + Math.pow(10, exp)));
+        }
+
+        function syncRatingSlider() {
+            const sVal = Number(ratingSlider.value);
+            const targetH = Math.max(1, Math.round(USER_RATING + sliderToOffset(sVal)));
+            const prob = expectedProbPct(USER_RATING, targetH);
+            targetValEl.textContent = targetH;
+            probValEl.textContent = `Est. solve rate: ${prob}%`;
+        }
+
+        function launchByRating() {
+            const sVal = Number(ratingSlider.value);
+            window.location.href = `/launch_adaptive?slider=${encodeURIComponent(sVal)}`;
+        }
+
+        ratingSlider.addEventListener('input', syncRatingSlider);
+        syncRatingSlider();
+    </script>
 </body>
 </html>

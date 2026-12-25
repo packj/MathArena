@@ -47,6 +47,7 @@ from math_tree import (
     has_topic_lesson,
     load_topic_lesson,
     set_user_lesson_rating,
+    slider_to_hardness_offset,
 )
 import weekly_manager
 
@@ -658,6 +659,7 @@ def train_setup():
         filter_criteria=filter_criteria,
         playlist_name=playlist_name if (playlist_id and not filter_criteria) else None,
         question_count=question_count,
+        adaptive_slider=session.get('adaptive_difficulty_slider', 50),
         filters=filters,
         filter_loaded_message=filter_loaded_message,
         user_rating_info=user_rating_info,
@@ -1013,18 +1015,29 @@ def assessment_summary():
 @app.route('/launch_adaptive')
 @login_required
 def launch_adaptive():
-    """Start dynamic stretch-zone adaptive practice near the user's current rating."""
+    """Start dynamic adaptive practice matched to the user's rating plus a difficulty slider offset."""
     username = session.get('username')
+    raw_slider = request.args.get('slider')
+    if raw_slider is not None:
+        try:
+            slider_val = max(0, min(100, int(round(float(raw_slider)))))
+        except (TypeError, ValueError):
+            slider_val = 50
+    else:
+        slider_val = int(session.get('adaptive_difficulty_slider', 50))
+    session['adaptive_difficulty_slider'] = slider_val
+    offset = slider_to_hardness_offset(slider_val)
 
     exclude_mc = is_public_user(sql_db)
     with sql_db.connect() as conn:
         info = get_user_rating_info(conn, username)
         r_u = info['rating']
+        target_h = max(1.0, r_u + offset)
         first_pid = select_next_problem_by_target(
             conn,
             username,
-            r_u,
-            tolerance_window=(r_u - STRETCH_LOW_OFFSET, r_u + STRETCH_HIGH_OFFSET),
+            target_h,
+            tolerance_window=(target_h - STRETCH_LOW_OFFSET, target_h + STRETCH_HIGH_OFFSET),
             exclude_mathcounts=exclude_mc,
         )
     if not first_pid:
@@ -1396,15 +1409,18 @@ def _advance_dynamic_problem():
 
     if practice_mode == 'adaptive':
         if problem_index + 1 >= len(problem_ids):
+            slider_val = session.get('adaptive_difficulty_slider', 50)
+            offset = slider_to_hardness_offset(slider_val)
             with sql_db.connect() as conn:
                 info = get_user_rating_info(conn, username)
                 r_u = info['rating']
+                target_h = max(1.0, r_u + offset)
                 next_pid = select_next_problem_by_target(
                     conn,
                     username,
-                    r_u,
+                    target_h,
                     exclude_ids=problem_ids[-20:],
-                    tolerance_window=(r_u - STRETCH_LOW_OFFSET, r_u + STRETCH_HIGH_OFFSET),
+                    tolerance_window=(target_h - STRETCH_LOW_OFFSET, target_h + STRETCH_HIGH_OFFSET),
                     exclude_mathcounts=is_public_user(sql_db),
                 )
             if next_pid:
