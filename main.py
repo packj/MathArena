@@ -18,7 +18,7 @@ from contributions import contrib_bp
 from playlists import playlists_bp  # Import the playlists Blueprint
 from utils import (
     login_required, fetch_problems_by_filter, get_all_filters, get_sorted_tag_set,
-    get_problem_filter_options, check_answer_match, is_unambiguous_math_answer, is_auto_gradable_answer, evaluate_submission, get_user_daily_stats,
+    get_problem_filter_options, get_available_exams, check_answer_match, is_unambiguous_math_answer, is_auto_gradable_answer, evaluate_submission, get_user_daily_stats,
     calculate_regular_points, ensure_contribution_tables,
     ensure_user_type_schema, get_max_public_accounts, count_public_accounts,
     is_public_user, is_coach_or_admin, is_problem_mathcounts, problem_ids_have_mathcounts, MATHCOUNTS_FORMATS,
@@ -830,7 +830,9 @@ def setup_filter():
         session['show_tags'] = False
     #test
     years = range(2000, max_year + 1)
-    formats, levels = get_problem_filter_options(sql_db, exclude_mathcounts=is_public_user(sql_db))
+    exclude_mc = is_public_user(sql_db)
+    formats, levels = get_problem_filter_options(sql_db, exclude_mathcounts=exclude_mc)
+    available_exams = get_available_exams(sql_db, exclude_mathcounts=exclude_mc)
     classifications = ['Arithmetic', 'Statistics', 'Number Theory', 'Algebra', 'Probability and Counting', 'Geometry', 'None']
 
     tags = get_sorted_tag_set(sql_db)
@@ -838,7 +840,7 @@ def setup_filter():
     question_count = session.get('question_count', 0)
     print("filter_criteria2: ", filter_criteria)
 
-    return render_template('setup_filter.html', years=years, formats=formats, levels=levels, classifications=classifications, tags=tags, filter_criteria=filter_criteria, question_count=question_count)
+    return render_template('setup_filter.html', years=years, formats=formats, levels=levels, classifications=classifications, tags=tags, filter_criteria=filter_criteria, question_count=question_count, available_exams=available_exams)
 
 @app.route('/toggle_tags_visibility', methods=['POST'])
 @login_required

@@ -755,6 +755,92 @@ def get_problem_filter_options(sql_db, exclude_mathcounts=False):
         return default_formats, default_levels
 
 
+def get_available_exams(sql_db, exclude_mathcounts=False):
+    """Return grouped available exams (format, level, year, count) from `problems`."""
+    mc_clause = f" AND {non_mathcounts_sql()}" if exclude_mathcounts else ""
+    fmt_labels = {
+        'mock': 'Iroquois Mock',
+        'sprint': 'Mathcounts Sprint',
+        'target': 'Mathcounts Target',
+        'team': 'Mathcounts Team',
+        'amc': 'AMC',
+        'aime': 'AIME',
+    }
+    lvl_labels = {
+        'school': 'School',
+        'chapter': 'Chapter',
+        'state': 'State',
+        'national': 'National',
+        '1': 'I',
+        '2': 'II',
+        '8': '8',
+        '10a': '10A',
+        '10b': '10B',
+        '12a': '12A',
+        '12b': '12B',
+    }
+    fmt_order = {'amc': 0, 'aime': 1, 'sprint': 2, 'target': 3, 'team': 4, 'mock': 5}
+    lvl_order = {
+        '8': 0, '10a': 1, '10b': 2, '12a': 3, '12b': 4,
+        '1': 0, '2': 1,
+        'school': 0, 'chapter': 1, 'state': 2, 'national': 3,
+    }
+    try:
+        with sql_db.connect() as conn:
+            rows = conn.execute(sqlalchemy.text(f'''
+                SELECT TRIM(format), COALESCE(TRIM(level), ''), year, COUNT(*) AS cnt
+                FROM problems
+                WHERE format IS NOT NULL AND TRIM(format) != ''
+                  AND year IS NOT NULL{mc_clause}
+                GROUP BY TRIM(format), COALESCE(TRIM(level), ''), year
+                ORDER BY TRIM(format) ASC, COALESCE(TRIM(level), '') ASC, year DESC
+            ''')).fetchall()
+
+        groups = {}
+        for fmt, lvl, yr, cnt in rows:
+            fmt_s = str(fmt).strip()
+            lvl_s = str(lvl).strip()
+            try:
+                yr_int = int(yr)
+            except (TypeError, ValueError):
+                continue
+            key = (fmt_s.lower(), lvl_s.lower())
+            if key not in groups:
+                f_name = fmt_labels.get(fmt_s.lower(), fmt_s.capitalize())
+                l_name = lvl_labels.get(lvl_s.lower(), lvl_s.capitalize()) if lvl_s else ''
+                if fmt_s.lower() in ('amc', 'aime') and l_name:
+                    label = f"{f_name} {l_name}"
+                elif l_name:
+                    label = f"{f_name} — {l_name}"
+                else:
+                    label = f_name
+                groups[key] = {
+                    'format': fmt_s,
+                    'level': lvl_s,
+                    'label': label,
+                    'years': [],
+                    'exam_count': 0,
+                    'problem_count': 0,
+                }
+            groups[key]['years'].append({'year': yr_int, 'count': int(cnt)})
+            groups[key]['exam_count'] += 1
+            groups[key]['problem_count'] += int(cnt)
+
+        result = list(groups.values())
+        for g in result:
+            g['years'].sort(key=lambda y: y['year'], reverse=True)
+        result.sort(key=lambda g: (
+            fmt_order.get(g['format'].lower(), 99),
+            g['format'].lower(),
+            lvl_order.get(g['level'].lower(), 99),
+            g['level'].lower(),
+        ))
+        return result
+    except Exception as e:
+        print(f"Error fetching available exams: {e}")
+        return []
+
+
 def get_all_filters(sql_db):
     try:
         with sql_db.connect() as conn:

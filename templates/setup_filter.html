@@ -18,6 +18,81 @@
             padding: 10px;
             min-width: 300px; /* Adjust as needed */
         }
+
+        .available-exams-section {
+            max-width: 1100px;
+            margin: 32px auto 40px auto;
+            padding: 20px 24px;
+            background-color: #ffffff;
+            border: 1px solid #b8c9dc;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        .available-exams-section h2 {
+            margin: 0 0 6px 0;
+            font-size: 1.35rem;
+            color: #1f3349;
+        }
+
+        .available-exams-subtitle {
+            margin: 0 0 16px 0;
+            font-size: 0.92rem;
+            color: #556677;
+        }
+
+        .available-exams-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .available-exams-table th,
+        .available-exams-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e3ebf3;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .available-exams-table th {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #4a5d70;
+            background-color: #f3f7fb;
+        }
+
+        .available-exams-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .exam-label-cell {
+            font-weight: 600;
+            color: #1f3349;
+            white-space: nowrap;
+        }
+
+        .exam-count-cell {
+            font-size: 0.9rem;
+            color: #4a5d70;
+            white-space: nowrap;
+        }
+
+        .exam-years-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .exam-year-pill {
+            display: inline-block;
+            padding: 3px 9px;
+            font-size: 0.85rem;
+            background-color: #eaf1f8;
+            color: #213a56;
+            border: 1px solid #c6d7e8;
+            border-radius: 999px;
+        }
     </style>
 {% endblock %}
 {% block banner %}
@@ -178,6 +253,36 @@
         <button type="button" class="prominent-button" onclick="refreshCount()">Refresh Count</button>
         <span id="question-count">Question Count: {{ question_count }}</span>
     </div>
+    {% if available_exams %}
+    <div class="available-exams-section">
+        <h2>Available Exams</h2>
+        <p class="available-exams-subtitle">Exams currently in the database that you can include in your filter. Hover over a year to see the problem count.</p>
+        <table class="available-exams-table">
+            <thead>
+                <tr>
+                    <th>Exam Series</th>
+                    <th>Count</th>
+                    <th>Available Years</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for group in available_exams %}
+                <tr>
+                    <td class="exam-label-cell">{{ group.label }}</td>
+                    <td class="exam-count-cell">{{ group.exam_count }} exam{{ '' if group.exam_count == 1 else 's' }} ({{ group.problem_count }} problems)</td>
+                    <td>
+                        <div class="exam-years-list">
+                            {% for yr in group.years %}
+                            <span class="exam-year-pill" title="{{ yr.count }} problem{{ '' if yr.count == 1 else 's' }}">{{ yr.year }}</span>
+                            {% endfor %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
     <script>
         function refreshCount() {
             const form = document.querySelector('form');
