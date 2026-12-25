@@ -182,7 +182,7 @@
             {% if A_url %}
             <img id="Aimage" src="{{ A_url }}" alt="AImage" style="max-height: 100%; max-width: 100%; margin-top: 10px;">
             {% elif true_answer %}
-            <p id="Atext" style="text-align: center; font-size: 28px; font-weight: bold; color: #27ae60; margin: 10px 0;">{{ true_answer }}</p>
+            <p id="Atext" style="text-align: center; font-size: 28px; font-weight: bold; color: #27ae60; margin: 10px 0;">{{ true_answer | format_answer_math }}</p>
             {% endif %}
         {% endif %}
     </div>

@@ -5,6 +5,15 @@
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
     <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any">
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            }
+        };
+    </script>
+    <script src="{{ url_for('static', filename='mathjax/es5/tex-mml-chtml.js') }}" defer></script>
     <style>
 .arena-button {
     width: 150px;
@@ -115,7 +124,7 @@ th {
                     <td><strong>{{ r.final_answer }}</strong></td>
                     <td>
                         {% if r.true_answer %}
-                            <div>{{ r.true_answer }}</div>
+                            <div>{{ r.true_answer | format_answer_math }}</div>
                         {% endif %}
                         {% if r.needs_self_grade and r.A_url %}
                             <div style="margin-top: 4px;">

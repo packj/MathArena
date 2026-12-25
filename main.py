@@ -3,6 +3,7 @@ from datetime import timedelta
 from io import BytesIO
 import json
 import os
+import re
 import sqlalchemy
 import random
 import yaml # Import yaml
@@ -88,6 +89,19 @@ app.register_blueprint(arena_bp, url_prefix='/arena')
 app.register_blueprint(contrib_bp, url_prefix='/contrib')
 app.register_blueprint(user_logs_bp)
 app.register_blueprint(playlists_bp)  # Registers /playlists/* and /api/problems/search
+
+
+@app.template_filter('format_answer_math')
+def format_answer_math(value):
+    """Wrap LaTeX answers (e.g. \\frac{25}{34}, 147\\pi) in \\(...\\) for MathJax rendering."""
+    if not value:
+        return ''
+    s = str(value).strip()
+    if (s.startswith('\\(') and s.endswith('\\)')) or (s.startswith('$') and s.endswith('$')):
+        return s
+    if re.search(r'\\[a-zA-Z]+', s):
+        return f'\\({s}\\)'
+    return s
 
 
 @app.route('/favicon.ico')
