@@ -120,6 +120,88 @@
             right: 0;
             color: #b91c1c;
         }
+        /* Tabs & playlist list (matches arena_setup.html) */
+        .custom-split {
+            display: flex;
+            align-items: flex-start;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+        .custom-left {
+            flex: 1 1 520px;
+            min-width: 280px;
+        }
+        .custom-right {
+            flex: 0 0 260px;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+            padding: 16px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #cbd5e1;
+            margin-bottom: 12px;
+        }
+        .tab-btn {
+            padding: 8px 16px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: #64748b;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+        }
+        .tab-btn.active {
+            color: #1976d2;
+            border-bottom-color: #1976d2;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .playlist-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            margin-bottom: 6px;
+            background: #ffffff;
+        }
+        .playlist-item-name { font-weight: bold; font-size: 14px; color: #1e293b; }
+        .playlist-item-meta { font-size: 12px; color: #64748b; }
+        .load-pl-btn {
+            padding: 5px 12px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+        .load-pl-btn:hover { background: #2980b9; }
+        .active-indicator {
+            font-size: 12px;
+            color: #15803d;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .active-source-box {
+            padding: 10px 12px;
+            background: #eaf4e8;
+            border: 1px solid #a5d6a7;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #1e293b;
+        }
     </style>
 </head>
 <body>
@@ -183,56 +265,113 @@
 
         <!-- Option 3: Custom Training -->
         <div class="train-panel">
-            <div style="display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 20px;">
-                <div style="flex: 1 1 360px;">
-                    <h2 style="margin-top: 0;">Custom Training</h2>
-                    {% if playlist_name %}
-                        <div style="margin-bottom: 12px; padding: 10px; background: #eaf4e8; border: 1px solid #a5d6a7; border-radius: 6px;">
-                            📋 Active Playlist: <strong>{{ playlist_name }}</strong>
-                            <p style="margin: 6px 0 0;"><strong>Number of Questions:</strong> {{ question_count }}</p>
-                        </div>
-                    {% elif filter_criteria %}
-                        <ul style="margin-top: 0;">
-                            <li><strong>Year Range:</strong> {{ filter_criteria['start_year'] }} - {{ filter_criteria['end_year'] }}</li>
-                            <li><strong>Formats:</strong> {{ ', '.join(filter_criteria['formats']) }}</li>
-                            <li><strong>Levels:</strong> {{ ', '.join(filter_criteria['levels']) }}</li>
-                            <li><strong>Classifications:</strong> {{ ', '.join(filter_criteria['classifications']) }}</li>
-                            <li><strong>Tags:</strong> {{ ', '.join(filter_criteria['tags']) }}</li>
-                            <li><strong>Question Range:</strong> {{ filter_criteria['start_question'] }} - {{ filter_criteria['end_question'] }}</li>
-                            <li><strong>Shuffle:</strong> {{ 'Yes' if filter_criteria['shuffle'] else 'No' }}</li>
-                        </ul>
-                        <p><strong>Number of Questions:</strong> {{ question_count }}</p>
-                    {% else %}
-                        <p>No filter or playlist selected.</p>
-                    {% endif %}
-                    <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px;">
-                        <button class="top-button" onclick="window.location.href='/setup_filter'">Custom Filter</button>
-                        <button class="top-button" style="background-color: #27ae60; color: white;" onclick="window.location.href='/playlists'">Select / Create Playlist</button>
+            <h2 style="margin-top: 0;">Custom Training</h2>
+            <div class="custom-split">
+                <div class="custom-left">
+                    <div class="tabs">
+                        <button type="button" class="tab-btn active" onclick="switchTab('named-filters', this)">Named Filters</button>
+                        <button type="button" class="tab-btn" onclick="switchTab('playlists', this)">Playlists</button>
+                        <button type="button" class="tab-btn" onclick="switchTab('custom', this)">Custom Filter</button>
+                    </div>
+
+                    <!-- Tab: Named Filters -->
+                    <div id="tab-named-filters" class="tab-content active">
+                        {% if filters %}
+                            {% for filter in filters %}
+                                {% set category = 'other' %}
+                                {% if 'sprint' in filter[0].lower() %}
+                                    {% set category = 'sprint' %}
+                                {% elif 'target' in filter[0].lower() %}
+                                    {% set category = 'target' %}
+                                {% elif 'team' in filter[0].lower() %}
+                                    {% set category = 'team' %}
+                                {% endif %}
+                                <button type="button" class="filter-button {{ category }}" onclick="window.location.href='/load_filter/{{ filter[0] }}'">{{ filter[0][1:] }}</button>
+                            {% endfor %}
+                        {% else %}
+                            <p style="color: #94a3b8; font-style: italic;">No named filters available.</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Tab: Playlists -->
+                    <div id="tab-playlists" class="tab-content">
+                        {% if playlists %}
+                            {% for pl in playlists %}
+                            <div class="playlist-item">
+                                <div class="playlist-item-info">
+                                    <div class="playlist-item-name">
+                                        {{ pl[1] }}
+                                        {% if not pl[6] %}<span style="font-size: 11px; font-weight: normal; color: #475569;">🔒</span>{% endif %}
+                                    </div>
+                                    <div class="playlist-item-meta">
+                                        {{ pl[4] }} problem{{ 's' if pl[4] != 1 else '' }}
+                                        &nbsp;·&nbsp; by {{ pl[3] }}
+                                        {% if pl[2] %}&nbsp;·&nbsp; {{ pl[2][:60] }}{% if pl[2]|length > 60 %}…{% endif %}{% endif %}
+                                    </div>
+                                </div>
+                                {% if session.get('playlist_id') == pl[0] and not filter_criteria %}
+                                    <span class="active-indicator">✓ Active</span>
+                                {% else %}
+                                    <button type="button" class="load-pl-btn" onclick="window.location.href='{{ url_for('playlists.load_playlist', playlist_id=pl[0]) }}'">Load</button>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                            <p style="margin-top: 10px; font-size: 13px;">
+                                <a href="{{ url_for('playlists.list_playlists') }}">Manage playlists →</a>
+                            </p>
+                        {% else %}
+                            <p style="color: #94a3b8; font-style: italic;">No playlists yet.</p>
+                            <a href="{{ url_for('playlists.new_playlist') }}" style="display: inline-block; margin-top: 8px; padding: 8px 16px; background: #27ae60; color: white; border-radius: 5px; text-decoration: none;">+ Create a Playlist</a>
+                        {% endif %}
+                    </div>
+
+                    <!-- Tab: Custom Filter -->
+                    <div id="tab-custom" class="tab-content">
+                        {% if filter_criteria %}
+                            <ul style="margin: 0 0 12px; padding-left: 18px; font-size: 14px;">
+                                <li><strong>Year Range:</strong> {{ filter_criteria['start_year'] }} - {{ filter_criteria['end_year'] }}</li>
+                                <li><strong>Formats:</strong> {{ ', '.join(filter_criteria['formats']) }}</li>
+                                <li><strong>Levels:</strong> {{ ', '.join(filter_criteria['levels']) }}</li>
+                                <li><strong>Classifications:</strong> {{ ', '.join(filter_criteria['classifications']) }}</li>
+                                <li><strong>Tags:</strong> {{ ', '.join(filter_criteria['tags']) }}</li>
+                                <li><strong>Question Range:</strong> {{ filter_criteria['start_question'] }} - {{ filter_criteria['end_question'] }}</li>
+                                <li><strong>Shuffle:</strong> {{ 'Yes' if filter_criteria['shuffle'] else 'No' }}</li>
+                            </ul>
+                        {% else %}
+                            <p style="color: #94a3b8; font-style: italic;">No custom filter set.</p>
+                        {% endif %}
+                        <button type="button" class="top-button" onclick="window.location.href='/setup_filter'">Edit Custom Filter</button>
                     </div>
                 </div>
-                <div style="display: flex; align-items: center;">
+
+                <div class="custom-right">
+                    {% if playlist_name %}
+                        <div class="active-source-box">
+                            📋 <strong>{{ playlist_name }}</strong>
+                            <div style="margin-top: 4px;">{{ question_count }} question{{ '' if question_count == 1 else 's' }}</div>
+                        </div>
+                    {% elif filter_criteria %}
+                        <div class="active-source-box">
+                            <strong>Active Filter</strong>
+                            <div style="margin-top: 4px;">{{ question_count }} question{{ '' if question_count == 1 else 's' }}</div>
+                        </div>
+                    {% else %}
+                        <div style="color: #64748b; font-style: italic; font-size: 14px;">No problem source selected yet.</div>
+                    {% endif %}
                     <button type="button" class="launch-button" onclick="window.location.href='/launch_training'" {% if question_count == 0 %}disabled{% endif %}>
-                        Launch Custom Training
+                        Launch Training
                     </button>
                 </div>
             </div>
-
-            <hr style="margin: 22px 0; border: none; border-top: 1px solid #e2e8f0;">
-            <h3 style="margin-top: 0;">Load Preset Filters</h3>
-            {% for filter in filters %}
-            {% set category = 'other' %}
-            {% if 'sprint' in filter[0].lower() %}
-                {% set category = 'sprint' %}
-            {% elif 'target' in filter[0].lower() %}
-                {% set category = 'target' %}
-            {% elif 'team' in filter[0].lower() %}
-                {% set category = 'team' %}
-            {% endif %}
-            <button class="filter-button {{ category }}" onclick="window.location.href='/load_filter/{{ filter[0] }}'">{{ filter[0][1:] }}</button>
-            {% endfor %}
         </div>
     </div>
     <script>
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + tabId).classList.add('active');
+            btn.classList.add('active');
+        }
         const USER_RATING = {{ "%.2f"|format(current_rating) }};
         const ratingSlider = document.getElementById('rating-difficulty-slider');
         const targetValEl = document.getElementById('rating-target-val');

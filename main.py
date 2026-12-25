@@ -24,6 +24,7 @@ from utils import (
     ensure_user_type_schema, get_max_public_accounts, count_public_accounts,
     is_public_user, is_coach_or_admin, is_problem_mathcounts, problem_ids_have_mathcounts, MATHCOUNTS_FORMATS,
     contains_inappropriate_username,
+    ensure_playlist_visibility_schema, can_view_playlist,
 )  # Import from utils
 from badges import get_user_stats, evaluate_all_badges, ALL_BADGE_DEFINITIONS
 from db_aws import sql_db, get_max_problem_year  # Import the SQLAlchemy engine
@@ -648,11 +649,29 @@ def train_setup():
     star_notification = session.pop('star_notification', None)
 
     user_rating_info = {'rating': 50.0, 'rating_attempts': 0, 'assessment_completed': False}
+    exclude_mc = is_public_user(sql_db)
+    playlists = []
     try:
         with sql_db.connect() as conn:
             user_rating_info = get_user_rating_info(conn, username)
+            ensure_playlist_visibility_schema(conn)
+            rows = conn.execute(sqlalchemy.text('''
+                SELECT id, name, description, created_by,
+                       (LENGTH(problem_ids) - LENGTH(REPLACE(problem_ids, ',', '')) + 1) AS problem_count,
+                       problem_ids, is_public
+                FROM playlists
+                ORDER BY name ASC
+            ''')).fetchall()
+            for r in rows:
+                if not can_view_playlist(username, r[3], r[6]):
+                    continue
+                if exclude_mc:
+                    pids = [int(i) for i in (r[5] or '').split(',') if i.strip().isdigit()]
+                    if problem_ids_have_mathcounts(conn, pids):
+                        continue
+                playlists.append(r)
     except Exception as e:
-        print(f"Error fetching user rating info for main_landing: {e}")
+        print(f"Error fetching user rating/playlists for train_setup: {e}")
 
     return render_template(
         'train_setup.html',
@@ -661,6 +680,7 @@ def train_setup():
         question_count=question_count,
         adaptive_slider=session.get('adaptive_difficulty_slider', 50),
         filters=filters,
+        playlists=playlists,
         filter_loaded_message=filter_loaded_message,
         user_rating_info=user_rating_info,
     )
