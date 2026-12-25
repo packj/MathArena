@@ -391,6 +391,21 @@ def normalize_math_answer(ans: str) -> str:
     s = re.sub(r'(?<![a-z])([ap])\.m\.?', r'\1m', s)
 
     # Canonicalize common LaTeX and Unicode math symbols
+    s = s.replace(r'\left', '').replace(r'\right', '')
+    s = s.replace(r'\dfrac', r'\frac').replace(r'\tfrac', r'\frac')
+    # Convert \sqrt{...} -> sqrt(...) before removing braces
+    s = re.sub(r'\\sqrt\s*\{([^{}]+)\}', r'sqrt(\1)', s)
+    # Convert \frac{num}{den} -> num/den (parenthesized if compound)
+    for _ in range(3):
+        def _frac_repl(m):
+            num, den = m.group(1).strip(), m.group(2).strip()
+            num_s = num if re.fullmatch(r'-?\d+(?:\.\d+)?', num) else f"({num})"
+            den_s = den if re.fullmatch(r'-?\d+(?:\.\d+)?', den) else f"({den})"
+            return f"{num_s}/{den_s}"
+        new_s = re.sub(r'\\frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}', _frac_repl, s)
+        if new_s == s:
+            break
+        s = new_s
     s = s.replace(r'\pi', 'pi')
     s = s.replace('π', 'pi')
     s = s.replace(r'\sqrt', 'sqrt')
