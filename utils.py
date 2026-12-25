@@ -296,6 +296,40 @@ def contains_inappropriate_language(text):
 
     return False
 
+
+_SAFE_USERNAME_SUBSTRINGS = (
+    'michelle', 'mitchell', 'marshall', 'shelly', 'shell', 'hello',
+    'scrap', 'scrape', 'scunthorpe', 'cocktail', 'cockpit', 'hancock',
+    'peacock', 'dickson',
+    # Harmless English words/stems for 3-letter prefix checks
+    'assembly', 'assemble', 'assert', 'assess', 'assign', 'assist',
+    'associate', 'assoc', 'assort', 'assume', 'assure', 'asset', 'assay',
+    'assassin', 'assault', 'title', 'titanic', 'titan', 'tito', 'titter',
+    'cumul', 'cumber',
+)
+
+
+def contains_inappropriate_username(username):
+    """Stricter check for usernames: catches concatenated words and leetspeak substrings."""
+    if not username:
+        return False
+    if contains_inappropriate_language(username):
+        return True
+
+    cleaned = username.lower()
+    for safe in _SAFE_USERNAME_SUBSTRINGS:
+        cleaned = cleaned.replace(safe, ' ')
+
+    norm_alpha = re.sub(r'[^a-z]', '', cleaned.translate(_LEET_MAP))
+    collapsed = _collapse_repeats(norm_alpha)
+
+    for w in _BLACKLISTED_WORDS:
+        if len(w) >= 4 and (w in norm_alpha or w in collapsed):
+            return True
+        if len(w) == 3 and (norm_alpha.startswith(w) or collapsed.startswith(w)):
+            return True
+    return False
+
 def login_required(f):
     def wrapper(*args, **kwargs):
         if 'username' not in session:

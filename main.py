@@ -23,7 +23,7 @@ from utils import (
     calculate_regular_points, ensure_contribution_tables,
     ensure_user_type_schema, get_max_public_accounts, count_public_accounts,
     is_public_user, is_coach_or_admin, is_problem_mathcounts, problem_ids_have_mathcounts, MATHCOUNTS_FORMATS,
-    contains_inappropriate_language,
+    contains_inappropriate_username,
 )  # Import from utils
 from badges import get_user_stats, evaluate_all_badges, ALL_BADGE_DEFINITIONS
 from db_aws import sql_db, get_max_problem_year  # Import the SQLAlchemy engine
@@ -140,7 +140,7 @@ def register():
                 username=username if username is not None else ""
             )
 
-        if contains_inappropriate_language(username):
+        if contains_inappropriate_username(username):
             return render_register_form(
                 error_message='Please choose a different, appropriate username.',
                 username=''
