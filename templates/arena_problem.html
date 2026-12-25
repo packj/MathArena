@@ -113,7 +113,7 @@
         <button class="right" onclick="window.location.href='/award_points/2'">I got it right</button>
     </div>
     {% elif not show_answer %}
-    {% if (current_format or '')|lower == 'amc' %}
+    {% if 'amc' in (current_format or '')|lower %}
     <form method="post" action="/submit_answer" style="text-align: center; margin: 18px 0;">
         <p style="font-weight: bold; margin: 0 0 12px;">Select Your Answer:</p>
         <div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;">
