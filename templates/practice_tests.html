@@ -1,0 +1,221 @@
+<!doctype html>
+<html>
+<head>
+    <title>{{ category_label }} Practice Tests — Math Arena</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='arena_setup.css') }}">
+    <style>
+        body {
+            background-color: #dce6f1;
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+        .pt-container {
+            max-width: 960px;
+            margin: 24px auto 48px;
+            padding: 0 20px;
+        }
+        .pt-panel {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 20px 24px;
+            margin-bottom: 18px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .timer-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+        .timer-controls {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .timer-controls label {
+            font-weight: 600;
+            color: #1e293b;
+            cursor: pointer;
+        }
+        .timer-input {
+            width: 80px;
+            padding: 6px 10px;
+            font-size: 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            text-align: center;
+        }
+        .timer-input:disabled {
+            background: #f1f5f9;
+            color: #94a3b8;
+        }
+        .series-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .series-header h2 {
+            margin: 0;
+            color: #1f3349;
+            font-size: 1.25rem;
+        }
+        .series-default-btn {
+            background: #eef6ff;
+            color: #1565c0;
+            border: 1px solid #bfdbfe;
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .series-default-btn:hover {
+            background: #dbeafe;
+        }
+        .year-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .year-btn {
+            padding: 10px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #f8fafc;
+            color: #1e293b;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+        }
+        .year-btn:hover {
+            background: #1976d2;
+            color: #ffffff;
+            border-color: #1976d2;
+            transform: translateY(-1px);
+        }
+        .year-btn span {
+            display: block;
+            font-size: 11px;
+            font-weight: normal;
+            color: #64748b;
+            margin-top: 2px;
+        }
+        .year-btn:hover span {
+            color: #dbeafe;
+        }
+        .empty-state {
+            text-align: center;
+            color: #64748b;
+            padding: 28px 0;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 12px;
+            color: #1a5276;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    {% from '_nav_icons.html' import home_icon, leaderboard_icon, user_menu %}
+    <div class="banner" style="display: flex; width: 100%; height: 50px; background-color: #333; color: white; align-items: center;">
+        <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/main_landing'" title="Home" aria-label="Home">{{ home_icon() }}</div>
+        <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/leaderboard'" title="Leaderboards" aria-label="Leaderboards">{{ leaderboard_icon() }}</div>
+        {{ user_menu(session.get('username', '')) }}
+    </div>
+
+    <div class="pt-container">
+        <a href="/train_setup" class="back-link">&larr; Back to Train</a>
+        <h1 style="text-align: center; margin-top: 4px;">{{ category_label }} Practice Tests</h1>
+
+        <div class="pt-panel">
+            <div class="timer-bar">
+                <div class="timer-controls">
+                    <input type="checkbox" id="use_timer" checked onchange="toggleTimerInput()">
+                    <label for="use_timer">Enable Time Limit</label>
+                    <input type="number" id="time_limit_minutes" class="timer-input" min="1" max="300" value="{{ default_minutes }}">
+                    <span style="color: #475569;">minutes</span>
+                </div>
+                <span id="timer-hint" style="font-size: 13px; color: #64748b;">
+                    Default: <strong>{{ default_minutes }} min</strong>
+                </span>
+            </div>
+        </div>
+
+        {% if error_message %}
+        <div class="pt-panel" style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; text-align: center;">
+            {{ error_message }}
+        </div>
+        {% endif %}
+
+        {% if exam_groups %}
+            {% for group in exam_groups %}
+            <div class="pt-panel">
+                <div class="series-header">
+                    <h2>{{ group.label }}</h2>
+                    <button type="button" class="series-default-btn" onclick="setTimerDefault({{ group.default_minutes }}, {{ group.label | tojson }})">
+                        Use default: {{ group.default_minutes }} min
+                    </button>
+                </div>
+                <div class="year-grid">
+                    {% for yr in group.years %}
+                    <form method="post" action="/start_practice_test" style="margin: 0;" onsubmit="return attachTimer(this)">
+                        <input type="hidden" name="format" value="{{ group.format }}">
+                        <input type="hidden" name="level" value="{{ group.level }}">
+                        <input type="hidden" name="year" value="{{ yr.year }}">
+                        <input type="hidden" name="label" value="{{ group.label }}">
+                        <input type="hidden" name="use_timer" value="1">
+                        <input type="hidden" name="time_limit_minutes" value="{{ group.default_minutes }}">
+                        <button type="submit" class="year-btn"
+                                data-default-minutes="{{ group.default_minutes }}"
+                                data-series-label="{{ group.label }}">
+                            {{ yr.year }}
+                            <span>{{ yr.count }} problem{{ '' if yr.count == 1 else 's' }}</span>
+                        </button>
+                    </form>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="pt-panel empty-state">
+                <p>No {{ category_label }} tests are available yet.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        const useTimerEl = document.getElementById('use_timer');
+        const minutesEl = document.getElementById('time_limit_minutes');
+        const hintEl = document.getElementById('timer-hint');
+
+        function toggleTimerInput() {
+            minutesEl.disabled = !useTimerEl.checked;
+        }
+
+        function setTimerDefault(mins, label) {
+            minutesEl.value = mins;
+            hintEl.innerHTML = 'Default for ' + label + ': <strong>' + mins + ' min</strong>';
+        }
+
+        function attachTimer(form) {
+            form.querySelector('input[name="use_timer"]').value = useTimerEl.checked ? '1' : '0';
+            form.querySelector('input[name="time_limit_minutes"]').value = minutesEl.value;
+            return true;
+        }
+    </script>
+</body>
+</html>

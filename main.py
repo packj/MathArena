@@ -4,6 +4,7 @@ from io import BytesIO
 import json
 import os
 import re
+import time
 import sqlalchemy
 import random
 import yaml # Import yaml
@@ -683,7 +684,148 @@ def train_setup():
         playlists=playlists,
         filter_loaded_message=filter_loaded_message,
         user_rating_info=user_rating_info,
+        is_public=exclude_mc,
     )
+
+
+PRACTICE_TEST_CATEGORIES = {
+    'mathcounts': {
+        'label': 'Mathcounts',
+        'formats': {'sprint', 'target', 'team'},
+        'default_minutes': 40,
+    },
+    'amc': {
+        'label': 'AMC',
+        'formats': {'amc'},
+        'default_minutes': 40,
+    },
+    'mock': {
+        'label': 'Iroquois Mock',
+        'formats': {'mock'},
+        'default_minutes': 60,
+    },
+    'vamo': {
+        'label': 'VAMO',
+        'formats': {'vamo_individual', 'vamo_team', 'vamo'},
+        'default_minutes': 30,
+    },
+    'aime': {
+        'label': 'AIME',
+        'formats': {'aime'},
+        'default_minutes': 180,
+    },
+}
+
+
+def _default_minutes_for_exam(fmt, level=''):
+    f = (fmt or '').strip().lower()
+    l = (level or '').strip().lower()
+    if f == 'sprint':
+        return 40
+    if f == 'target':
+        return 24
+    if f == 'team':
+        return 20
+    if f == 'amc':
+        return 40 if l == '8' else 75
+    if f == 'aime':
+        return 180
+    if f == 'vamo_team':
+        return 50
+    if f in ('vamo_individual', 'vamo'):
+        return 30
+    if f == 'mock':
+        return 60
+    return 40
+
+
+@app.route('/practice_tests/<category>')
+@login_required
+def practice_tests(category):
+    """List available full practice tests for a chosen competition category."""
+    cat = (category or '').strip().lower()
+    meta = PRACTICE_TEST_CATEGORIES.get(cat)
+    if not meta:
+        return redirect(url_for('train_setup'))
+
+    exclude_mc = is_public_user(sql_db)
+    if cat == 'mathcounts' and exclude_mc:
+        return "Mathcounts practice tests are restricted to Iroquois Mathcounts members.", 403
+
+    all_groups = get_available_exams(sql_db, exclude_mathcounts=exclude_mc)
+    exam_groups = []
+    for g in all_groups:
+        if g['format'].strip().lower() in meta['formats']:
+            g_copy = dict(g)
+            g_copy['default_minutes'] = _default_minutes_for_exam(g['format'], g['level'])
+            exam_groups.append(g_copy)
+
+    default_minutes = exam_groups[0]['default_minutes'] if exam_groups else meta['default_minutes']
+    return render_template(
+        'practice_tests.html',
+        category=cat,
+        category_label=meta['label'],
+        exam_groups=exam_groups,
+        default_minutes=default_minutes,
+        error_message=request.args.get('error'),
+    )
+
+
+@app.route('/start_practice_test', methods=['POST'])
+@login_required
+def start_practice_test():
+    """Start a full practice test with an optional countdown timer."""
+    fmt = (request.form.get('format') or '').strip()
+    level = (request.form.get('level') or '').strip()
+    year = (request.form.get('year') or '').strip()
+    label = (request.form.get('label') or fmt.capitalize()).strip()
+    use_timer = request.form.get('use_timer') == '1'
+
+    exclude_mc = is_public_user(sql_db)
+    if exclude_mc and fmt.lower() in MATHCOUNTS_FORMATS:
+        return "Mathcounts practice tests are restricted to Iroquois Mathcounts members.", 403
+
+    try:
+        with sql_db.connect() as conn:
+            rows = conn.execute(sqlalchemy.text('''
+                SELECT id FROM problems
+                WHERE TRIM(format) = :fmt
+                  AND COALESCE(TRIM(level), '') = :lvl
+                  AND year = :year
+                ORDER BY question_number ASC, id ASC
+            '''), {'fmt': fmt, 'lvl': level, 'year': year}).fetchall()
+        problem_ids = [r[0] for r in rows]
+    except Exception as e:
+        print(f"Error starting practice test: {e}")
+        return redirect(url_for('train_setup'))
+
+    if not problem_ids:
+        return redirect(url_for('train_setup'))
+
+    session['problem_ids'] = problem_ids
+    session['problem_index'] = 0
+    session['show_answer'] = False
+    session['display_tags'] = False
+    session['points'] = 0
+    session['practice_mode'] = 'practice_test'
+    session['practice_test_label'] = f"{label} {year}".strip()
+    session['allow_self_grade'] = False
+    session.pop('filter_criteria', None)
+    session.pop('playlist_id', None)
+    session.pop('playlist_name', None)
+
+    if use_timer:
+        try:
+            mins = max(1, min(300, int(request.form.get('time_limit_minutes') or _default_minutes_for_exam(fmt, level))))
+        except (TypeError, ValueError):
+            mins = _default_minutes_for_exam(fmt, level)
+        session['practice_timer_end'] = time.time() + mins * 60
+        session['practice_timer_minutes'] = mins
+    else:
+        session.pop('practice_timer_end', None)
+        session.pop('practice_timer_minutes', None)
+
+    return redirect(url_for('display_problem'))
 
 @app.route('/load_filter/<path:username>')
 @login_required
@@ -1250,6 +1392,9 @@ def display_problem():
             active_solution = next((s for s in solutions if s['id'] == active_solution_id), None)
 
             allow_self_grade = session.get('allow_self_grade', False)
+            practice_timer_remaining = None
+            if practice_mode == 'practice_test' and session.get('practice_timer_end'):
+                practice_timer_remaining = max(0, int(session['practice_timer_end'] - time.time()))
 
             return render_template(
                 'display_problem.html',
@@ -1286,6 +1431,8 @@ def display_problem():
                 viewed_solution=viewed_solution,
                 viewed_answer=viewed_answer,
                 practice_mode=practice_mode,
+                practice_test_label=session.get('practice_test_label'),
+                practice_timer_remaining=practice_timer_remaining,
                 user_rating=user_rating_info['rating'],
                 assessment_total=ASSESSMENT_LENGTH,
                 assessment_step=problem_index + 1,

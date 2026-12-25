@@ -157,6 +157,48 @@
 <div style="background: #eef6ff; color: #1565c0; border-bottom: 1px solid #bbdefb; padding: 8px 20px; text-align: center; font-weight: bold;">
     ⚡ Adaptive Practice (Stretch Zone) — Your Rating: {{ "%.1f"|format(user_rating|default(50.0)) }}
 </div>
+{% elif practice_mode == 'practice_test' %}
+<div id="practice-test-banner" style="background: #f0fdf4; color: #166534; border-bottom: 1px solid #bbf7d0; padding: 8px 20px; text-align: center; font-weight: bold;">
+    📝 {{ practice_test_label or 'Practice Test' }}
+    {% if practice_timer_remaining is not none %}
+        &nbsp;·&nbsp; <span id="practice-timer-display">Time Left: --:--</span>
+        <script>
+            (function () {
+                let remaining = {{ practice_timer_remaining | int }};
+                const el = document.getElementById('practice-timer-display');
+                const banner = document.getElementById('practice-test-banner');
+                function render() {
+                    if (remaining <= 0) {
+                        el.textContent = "Time's up!";
+                        banner.style.background = '#fef2f2';
+                        banner.style.color = '#991b1b';
+                        banner.style.borderBottomColor = '#fecaca';
+                        return;
+                    }
+                    const hrs = Math.floor(remaining / 3600);
+                    const mins = Math.floor((remaining % 3600) / 60);
+                    const secs = remaining % 60;
+                    const mm = String(mins).padStart(2, '0');
+                    const ss = String(secs).padStart(2, '0');
+                    el.textContent = hrs > 0 ? `Time Left: ${hrs}:${mm}:${ss}` : `Time Left: ${mm}:${ss}`;
+                    if (remaining <= 300) {
+                        banner.style.background = '#fffbeb';
+                        banner.style.color = '#92400e';
+                        banner.style.borderBottomColor = '#fde68a';
+                    }
+                }
+                render();
+                if (remaining > 0) {
+                    const iv = setInterval(() => {
+                        remaining--;
+                        render();
+                        if (remaining <= 0) clearInterval(iv);
+                    }, 1000);
+                }
+            })();
+        </script>
+    {% endif %}
+</div>
 {% endif %}
 <div class="top-buttons">
         <span style="display:flex; align-items: center;">

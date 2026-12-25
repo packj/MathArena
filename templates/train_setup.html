@@ -202,6 +202,34 @@
             font-size: 14px;
             color: #1e293b;
         }
+        .practice-test-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .practice-test-btn {
+            flex: 1 1 150px;
+            padding: 14px 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #ffffff;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        .practice-test-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+        }
+        .pt-mc   { background-color: #0f766e; }
+        .pt-amc  { background-color: #1d4ed8; }
+        .pt-mock { background-color: #b45309; }
+        .pt-vamo { background-color: #7c3aed; }
+        .pt-aime { background-color: #be123c; }
     </style>
 </head>
 <body>
@@ -362,6 +390,23 @@
                         Launch Training
                     </button>
                 </div>
+            </div>
+        </div>
+
+        <!-- Option 4: Do a Practice Test -->
+        <div class="train-panel">
+            <h2 style="margin: 0 0 6px;">Do a Practice Test</h2>
+            <p style="margin: 0; color: #475569;">
+                Pick a full competition exam and optionally run it with a countdown timer.
+            </p>
+            <div class="practice-test-grid">
+                {% if not is_public %}
+                <a href="/practice_tests/mathcounts" class="practice-test-btn pt-mc">Mathcounts</a>
+                {% endif %}
+                <a href="/practice_tests/amc" class="practice-test-btn pt-amc">AMC</a>
+                <a href="/practice_tests/mock" class="practice-test-btn pt-mock">Iroquois Mock</a>
+                <a href="/practice_tests/vamo" class="practice-test-btn pt-vamo">VAMO</a>
+                <a href="/practice_tests/aime" class="practice-test-btn pt-aime">AIME</a>
             </div>
         </div>
     </div>
