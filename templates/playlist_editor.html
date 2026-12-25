@@ -158,7 +158,7 @@
                 </select>
                 <select id="f-format">
                     <option value="">Any format</option>
-                    {% set fmt_labels = {'mock': 'Iroquois Mock', 'sprint': 'Mathcounts Sprint', 'target': 'Mathcounts Target', 'team': 'Mathcounts Team', 'amc': 'AMC', 'aime': 'AIME'} %}
+                    {% set fmt_labels = {'mock': 'Iroquois Mock', 'sprint': 'Mathcounts Sprint', 'target': 'Mathcounts Target', 'team': 'Mathcounts Team', 'amc': 'AMC', 'aime': 'AIME', 'vamo_individual': 'VAMO Individual', 'vamo_team': 'VAMO Team'} %}
                     {% for fmt in formats|default(['sprint', 'target', 'team']) %}
                         <option value="{{ fmt }}">{{ fmt_labels.get(fmt|lower, fmt) }}</option>
                     {% endfor %}

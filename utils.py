@@ -780,6 +780,8 @@ def get_available_exams(sql_db, exclude_mathcounts=False):
         'team': 'Mathcounts Team',
         'amc': 'AMC',
         'aime': 'AIME',
+        'vamo_individual': 'VAMO Individual',
+        'vamo_team': 'VAMO Team',
     }
     lvl_labels = {
         'school': 'School',
@@ -794,7 +796,7 @@ def get_available_exams(sql_db, exclude_mathcounts=False):
         '12a': '12A',
         '12b': '12B',
     }
-    fmt_order = {'amc': 0, 'aime': 1, 'sprint': 2, 'target': 3, 'team': 4, 'mock': 5}
+    fmt_order = {'amc': 0, 'aime': 1, 'vamo_individual': 2, 'vamo_team': 3, 'sprint': 4, 'target': 5, 'team': 6, 'mock': 7}
     lvl_order = {
         '8': 0, '10a': 1, '10b': 2, '12a': 3, '12b': 4,
         '1': 0, '2': 1,

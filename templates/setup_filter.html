@@ -128,7 +128,7 @@
                 </select><br><br>
 
                 <label>Formats:</label><br>
-                {% set fmt_labels = {'mock': 'Iroquois Mock', 'sprint': 'Mathcounts Sprint', 'target': 'Mathcounts Target', 'team': 'Mathcounts Team', 'amc': 'AMC', 'aime': 'AIME'} %}
+                {% set fmt_labels = {'mock': 'Iroquois Mock', 'sprint': 'Mathcounts Sprint', 'target': 'Mathcounts Target', 'team': 'Mathcounts Team', 'amc': 'AMC', 'aime': 'AIME', 'vamo_individual': 'VAMO Individual', 'vamo_team': 'VAMO Team'} %}
                 {% for fmt in formats %}
                 <input type="checkbox" name="formats" value="{{ fmt }}" {% if fmt in filter_criteria['formats'] %}checked{% endif %}> {{ fmt_labels.get(fmt|lower, fmt.capitalize()) }}<br>
                 {% endfor %}<br>
