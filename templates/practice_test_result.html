@@ -1,0 +1,105 @@
+<!doctype html>
+<html>
+<head>
+    <title>{{ result.test_label }} — Results</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='arena_setup.css') }}">
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            }
+        };
+    </script>
+    <script src="{{ url_for('static', filename='mathjax/es5/tex-mml-chtml.js') }}" defer></script>
+    <style>
+        body { background-color: #dce6f1; font-family: Arial, sans-serif; margin: 0; }
+        .res-container { max-width: 960px; margin: 24px auto 48px; padding: 0 20px; }
+        .res-card {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 22px 24px;
+            margin-bottom: 18px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .score-summary {
+            text-align: center;
+        }
+        .score-big {
+            font-size: 40px;
+            font-weight: bold;
+            color: #166534;
+            margin: 8px 0;
+        }
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+        th { background: #f3f7fb; color: #334155; font-size: 13px; text-transform: uppercase; letter-spacing: 0.03em; }
+        tr:last-child td { border-bottom: none; }
+        .status-correct { color: #166534; font-weight: bold; }
+        .status-wrong { color: #b91c1c; font-weight: bold; }
+        .status-blank { color: #64748b; font-style: italic; }
+        .back-link { display: inline-block; margin-bottom: 12px; color: #1a5276; text-decoration: none; font-weight: 600; margin-right: 18px; }
+        .back-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    {% from '_nav_icons.html' import home_icon, leaderboard_icon, user_menu %}
+    <div class="banner" style="display: flex; width: 100%; height: 50px; background-color: #333; color: white; align-items: center;">
+        <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/main_landing'" title="Home" aria-label="Home">{{ home_icon() }}</div>
+        <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/leaderboard'" title="Leaderboards" aria-label="Leaderboards">{{ leaderboard_icon() }}</div>
+        {{ user_menu(session.get('username', '')) }}
+    </div>
+
+    <div class="res-container">
+        <div>
+            <a href="/practice_test_history" class="back-link">&larr; Practice Test History</a>
+            <a href="/train_setup" class="back-link">&larr; Back to Train</a>
+        </div>
+
+        <div class="res-card score-summary">
+            <h1 style="margin: 0 0 6px;">{{ result.test_label }}</h1>
+            <div class="score-big">{{ result.correct_count }} / {{ result.total_problems }} ({{ result.pct }}%)</div>
+            <p style="margin: 4px 0 0; color: #64748b;">
+                Completed {{ result.completed_at }}
+                &nbsp;·&nbsp;
+                {% if result.time_limit_minutes %}Time Limit: {{ result.time_limit_minutes }} min{% else %}Untimed{% endif %}
+            </p>
+        </div>
+
+        <div class="res-card">
+            <h2 style="margin-top: 0;">Question Breakdown</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Your Answer</th>
+                        <th>Correct Answer</th>
+                        <th>Result</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in details %}
+                    <tr>
+                        <td><strong>{{ item.question_number }}</strong></td>
+                        <td>{% if item.user_answer %}{{ item.user_answer }}{% else %}<span class="status-blank">Blank</span>{% endif %}</td>
+                        <td>{% if item.true_answer %}{{ item.true_answer | format_answer_math }}{% else %}<span class="status-blank">—</span>{% endif %}</td>
+                        <td>
+                            {% if item.is_correct %}
+                                <span class="status-correct">✓ Correct</span>
+                            {% elif not item.user_answer %}
+                                <span class="status-blank">Unanswered</span>
+                            {% else %}
+                                <span class="status-wrong">✗ Incorrect</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

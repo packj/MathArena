@@ -809,7 +809,10 @@ def start_practice_test():
     session['points'] = 0
     session['practice_mode'] = 'practice_test'
     session['practice_test_label'] = f"{label} {year}".strip()
+    session['practice_test_meta'] = {'format': fmt, 'level': level, 'year': year, 'label': f"{label} {year}".strip()}
+    session['practice_test_answers'] = {}
     session['allow_self_grade'] = False
+    session.pop('practice_saved_notice', None)
     session.pop('filter_criteria', None)
     session.pop('playlist_id', None)
     session.pop('playlist_name', None)
@@ -826,6 +829,197 @@ def start_practice_test():
         session.pop('practice_timer_minutes', None)
 
     return redirect(url_for('display_problem'))
+
+
+def ensure_practice_test_results_table(conn):
+    """Ensure the practice_test_results table exists."""
+    conn.execute(sqlalchemy.text('''
+        CREATE TABLE IF NOT EXISTS practice_test_results (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            username VARCHAR(255) NOT NULL,
+            test_label VARCHAR(255) NOT NULL,
+            format VARCHAR(64) DEFAULT '',
+            level VARCHAR(64) DEFAULT '',
+            year VARCHAR(16) DEFAULT '',
+            score DOUBLE NOT NULL DEFAULT 0,
+            correct_count INT NOT NULL DEFAULT 0,
+            total_problems INT NOT NULL DEFAULT 0,
+            time_limit_minutes INT DEFAULT NULL,
+            details_json TEXT,
+            completed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_ptr_user (username, completed_at)
+        )
+    '''))
+
+
+def _fetch_practice_test_results(conn, username, limit=50):
+    ensure_practice_test_results_table(conn)
+    rows = conn.execute(sqlalchemy.text('''
+        SELECT id, username, test_label, format, level, year,
+               score, correct_count, total_problems, time_limit_minutes, completed_at
+        FROM practice_test_results
+        WHERE username = :u
+        ORDER BY completed_at DESC, id DESC
+        LIMIT :lim
+    '''), {'u': username, 'lim': limit}).fetchall()
+    out = []
+    for r in rows:
+        tot = int(r[8] or 0)
+        cor = int(r[7] or 0)
+        pct = round(100 * cor / tot) if tot > 0 else 0
+        out.append({
+            'id': r[0],
+            'username': r[1],
+            'test_label': r[2],
+            'format': r[3],
+            'level': r[4],
+            'year': r[5],
+            'score': r[6],
+            'correct_count': cor,
+            'total_problems': tot,
+            'pct': pct,
+            'time_limit_minutes': r[9],
+            'completed_at': r[10].strftime('%Y-%m-%d %H:%M') if r[10] else '',
+        })
+    return out
+
+
+@app.route('/finish_practice_test', methods=['GET', 'POST'])
+@login_required
+def finish_practice_test():
+    """Grade all saved draft answers for the active practice test and log the result."""
+    if session.get('practice_mode') != 'practice_test':
+        return redirect(url_for('practice_test_history'))
+
+    username = session.get('username')
+    problem_ids = session.get('problem_ids', [])
+    saved_answers = session.get('practice_test_answers', {}) or {}
+    meta = session.get('practice_test_meta') or {}
+    test_label = session.get('practice_test_label') or meta.get('label') or 'Practice Test'
+    time_limit_minutes = session.get('practice_timer_minutes')
+
+    details = []
+    correct_count = 0
+    result_id = None
+    try:
+        with sql_db.connect() as conn:
+            ensure_practice_test_results_table(conn)
+            for idx, pid in enumerate(problem_ids, 1):
+                prob = conn.execute(sqlalchemy.text('''
+                    SELECT question_number, true_answer, accepted_answers
+                    FROM problems WHERE id = :id
+                '''), {'id': pid}).fetchone()
+                q_num = prob[0] if prob and prob[0] is not None else idx
+                true_ans = (prob[1] or '') if prob else ''
+                acc_json = prob[2] if prob else None
+                u_ans = str(saved_answers.get(str(pid), '') or '').strip()
+                is_corr = False
+                if u_ans and prob:
+                    eval_res = evaluate_submission(u_ans, true_ans, acc_json)
+                    is_corr = bool(eval_res.get('matched'))
+                if is_corr:
+                    correct_count += 1
+                details.append({
+                    'problem_id': pid,
+                    'question_number': q_num,
+                    'user_answer': u_ans,
+                    'true_answer': true_ans,
+                    'is_correct': is_corr,
+                })
+
+            total = len(problem_ids)
+            score_val = float(correct_count)
+            res = conn.execute(sqlalchemy.text('''
+                INSERT INTO practice_test_results
+                    (username, test_label, format, level, year, score, correct_count, total_problems, time_limit_minutes, details_json)
+                VALUES
+                    (:username, :test_label, :format, :level, :year, :score, :correct_count, :total_problems, :time_limit_minutes, :details_json)
+            '''), {
+                'username': username,
+                'test_label': test_label,
+                'format': meta.get('format', ''),
+                'level': meta.get('level', ''),
+                'year': meta.get('year', ''),
+                'score': score_val,
+                'correct_count': correct_count,
+                'total_problems': total,
+                'time_limit_minutes': time_limit_minutes,
+                'details_json': json.dumps(details),
+            })
+            result_id = res.lastrowid
+            conn.commit()
+    except Exception as e:
+        print(f"Error finishing practice test: {e}")
+
+    # Clear active practice test state
+    for key in ('practice_mode', 'practice_test_label', 'practice_test_meta',
+                'practice_test_answers', 'practice_timer_end', 'practice_timer_minutes',
+                'practice_saved_notice'):
+        session.pop(key, None)
+
+    if result_id:
+        return redirect(url_for('practice_test_result', result_id=result_id))
+    return redirect(url_for('practice_test_history'))
+
+
+@app.route('/practice_test_history')
+@app.route('/practice_test_history/<username>')
+@login_required
+def practice_test_history(username=None):
+    """Display practice test score history for the user."""
+    viewer = session.get('username')
+    target_user = username or viewer
+    if target_user != viewer and not is_coach_or_admin(sql_db, viewer):
+        return "Forbidden", 403
+    try:
+        with sql_db.connect() as conn:
+            results = _fetch_practice_test_results(conn, target_user, limit=100)
+    except Exception as e:
+        print(f"Error loading practice test history: {e}")
+        results = []
+    return render_template('practice_test_history.html', target_user=target_user, results=results)
+
+
+@app.route('/practice_test_result/<int:result_id>')
+@login_required
+def practice_test_result(result_id):
+    """Display per-question breakdown for a completed practice test."""
+    viewer = session.get('username')
+    try:
+        with sql_db.connect() as conn:
+            ensure_practice_test_results_table(conn)
+            row = conn.execute(sqlalchemy.text('''
+                SELECT id, username, test_label, format, level, year,
+                       score, correct_count, total_problems, time_limit_minutes, details_json, completed_at
+                FROM practice_test_results WHERE id = :id
+            '''), {'id': result_id}).fetchone()
+    except Exception as e:
+        print(f"Error loading practice test result {result_id}: {e}")
+        row = None
+
+    if not row:
+        return redirect(url_for('practice_test_history'))
+    if row[1] != viewer and not is_coach_or_admin(sql_db, viewer):
+        return "Forbidden", 403
+
+    tot = int(row[8] or 0)
+    cor = int(row[7] or 0)
+    pct = round(100 * cor / tot) if tot > 0 else 0
+    result = {
+        'id': row[0],
+        'username': row[1],
+        'test_label': row[2],
+        'correct_count': cor,
+        'total_problems': tot,
+        'pct': pct,
+        'time_limit_minutes': row[9],
+        'completed_at': row[11].strftime('%Y-%m-%d %H:%M') if row[11] else '',
+    }
+    try:
+        details = json.loads(row[10] or '[]')
+    except Exception:
+        details = []
+    return render_template('practice_test_result.html', result=result, details=details)
 
 @app.route('/load_filter/<path:username>')
 @login_required
@@ -1393,8 +1587,20 @@ def display_problem():
 
             allow_self_grade = session.get('allow_self_grade', False)
             practice_timer_remaining = None
-            if practice_mode == 'practice_test' and session.get('practice_timer_end'):
-                practice_timer_remaining = max(0, int(session['practice_timer_end'] - time.time()))
+            saved_answer = ''
+            practice_saved_count = 0
+            practice_total_count = len(problem_ids)
+            practice_saved_notice = session.pop('practice_saved_notice', None)
+            if practice_mode == 'practice_test':
+                if session.get('practice_timer_end'):
+                    practice_timer_remaining = max(0, int(session['practice_timer_end'] - time.time()))
+                    if practice_timer_remaining <= 0:
+                        return redirect(url_for('finish_practice_test'))
+                pt_answers = session.get('practice_test_answers', {}) or {}
+                saved_answer = str(pt_answers.get(str(my_id), '') or '')
+                practice_saved_count = sum(1 for pid in problem_ids if str(pt_answers.get(str(pid), '') or '').strip())
+                show_answer = False
+                allow_self_grade = False
 
             return render_template(
                 'display_problem.html',
@@ -1433,6 +1639,10 @@ def display_problem():
                 practice_mode=practice_mode,
                 practice_test_label=session.get('practice_test_label'),
                 practice_timer_remaining=practice_timer_remaining,
+                saved_answer=saved_answer,
+                practice_saved_count=practice_saved_count,
+                practice_total_count=practice_total_count,
+                practice_saved_notice=practice_saved_notice,
                 user_rating=user_rating_info['rating'],
                 assessment_total=ASSESSMENT_LENGTH,
                 assessment_step=problem_index + 1,
@@ -1462,6 +1672,20 @@ def submit_answer():
         return redirect(next_question_url())
 
     session['user_answer'] = user_answer  # Store the user's answer in the session
+
+    # Practice test mode: save draft answer without grading until the test ends
+    if session.get('practice_mode') == 'practice_test':
+        if session.get('practice_timer_end') and time.time() >= session['practice_timer_end']:
+            return redirect(url_for('finish_practice_test'))
+        problem_ids = session.get('problem_ids', [])
+        problem_index = session.get('problem_index', 0)
+        if problem_ids and problem_index < len(problem_ids):
+            pid_key = str(problem_ids[problem_index])
+            pt_answers = dict(session.get('practice_test_answers', {}) or {})
+            pt_answers[pid_key] = user_answer
+            session['practice_test_answers'] = pt_answers
+            session['practice_saved_notice'] = f"Saved answer: {user_answer}" if user_answer else "Answer cleared."
+        return redirect(url_for('display_problem'))
 
     # Check if this answer matches any accepted/true answers in the database
     problem_ids = session.get('problem_ids', [])
@@ -2163,6 +2387,7 @@ def view_profile(username=None):
             points = user_stats.get('practice_points', 0.0)
             contrib_points = user_stats.get('contribution_points', 0)
             badges, earned_count, highest_tier = evaluate_all_badges(user_stats)
+            practice_test_results = _fetch_practice_test_results(conn, username, limit=15)
     except Exception as e:
         print(f"Error fetching profile points for {username}: {e}")
         points = 0.0
@@ -2171,6 +2396,7 @@ def view_profile(username=None):
         badges = []
         earned_count = 0
         highest_tier = None
+        practice_test_results = []
 
     return render_template(
         'profile.html',
@@ -2181,7 +2407,8 @@ def view_profile(username=None):
         badges=badges,
         earned_count=earned_count,
         total_count=len(badges),
-        highest_tier=highest_tier
+        highest_tier=highest_tier,
+        practice_test_results=practice_test_results,
     )
 
 

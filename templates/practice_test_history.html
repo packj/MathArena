@@ -1,0 +1,79 @@
+<!doctype html>
+<html>
+<head>
+    <title>{{ target_user }}'s Practice Test History — Math Arena</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='arena_setup.css') }}">
+    <style>
+        body { background-color: #dce6f1; font-family: Arial, sans-serif; margin: 0; }
+        .hist-container { max-width: 960px; margin: 24px auto 48px; padding: 0 20px; }
+        .hist-card {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 20px 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+        th { background: #f3f7fb; color: #334155; font-size: 13px; text-transform: uppercase; letter-spacing: 0.03em; }
+        tr:last-child td { border-bottom: none; }
+        .score-pill {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-weight: bold;
+            font-size: 13px;
+            background: #eaf4e8;
+            color: #166534;
+        }
+        .back-link { display: inline-block; margin-bottom: 12px; color: #1a5276; text-decoration: none; font-weight: 600; }
+        .back-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    {% from '_nav_icons.html' import home_icon, leaderboard_icon, user_menu %}
+    <div class="banner" style="display: flex; width: 100%; height: 50px; background-color: #333; color: white; align-items: center;">
+        <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/main_landing'" title="Home" aria-label="Home">{{ home_icon() }}</div>
+        <div class="banner-section" style="flex: 1; text-align: center; cursor: pointer;" onclick="window.location.href='/leaderboard'" title="Leaderboards" aria-label="Leaderboards">{{ leaderboard_icon() }}</div>
+        {{ user_menu(session.get('username', '')) }}
+    </div>
+
+    <div class="hist-container">
+        <a href="/train_setup" class="back-link">&larr; Back to Train</a>
+        <h1 style="text-align: center; margin-top: 4px;">Practice Test History{% if target_user != session.get('username') %} — {{ target_user }}{% endif %}</h1>
+
+        <div class="hist-card">
+            {% if results %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Test</th>
+                        <th>Completed</th>
+                        <th>Score</th>
+                        <th>Time Limit</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in results %}
+                    <tr>
+                        <td><strong>{{ r.test_label }}</strong></td>
+                        <td>{{ r.completed_at }}</td>
+                        <td><span class="score-pill">{{ r.correct_count }} / {{ r.total_problems }} ({{ r.pct }}%)</span></td>
+                        <td>{% if r.time_limit_minutes %}{{ r.time_limit_minutes }} min{% else %}Untimed{% endif %}</td>
+                        <td style="text-align: right;">
+                            <a href="/practice_test_result/{{ r.id }}" style="color: #1565c0; font-weight: 600; text-decoration: none;">View Details &rarr;</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="text-align: center; color: #64748b; padding: 24px 0;">No completed practice tests yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

@@ -395,10 +395,17 @@
 
         <!-- Option 4: Do a Practice Test -->
         <div class="train-panel">
-            <h2 style="margin: 0 0 6px;">Do a Practice Test</h2>
-            <p style="margin: 0; color: #475569;">
-                Pick a full competition exam and optionally run it with a countdown timer.
-            </p>
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+                <div>
+                    <h2 style="margin: 0 0 6px;">Do a Practice Test</h2>
+                    <p style="margin: 0; color: #475569;">
+                        Pick a full competition exam and optionally run it with a countdown timer.
+                    </p>
+                </div>
+                <a href="/practice_test_history" class="top-button" style="background-color: #334155; color: #ffffff; text-decoration: none; padding: 8px 16px; border-radius: 6px; font-weight: 600;">
+                    📊 Practice Test History
+                </a>
+            </div>
             <div class="practice-test-grid">
                 {% if not is_public %}
                 <a href="/practice_tests/mathcounts" class="practice-test-btn pt-mc">Mathcounts</a>

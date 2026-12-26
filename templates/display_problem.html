@@ -158,18 +158,22 @@
     ⚡ Adaptive Practice (Stretch Zone) — Your Rating: {{ "%.1f"|format(user_rating|default(50.0)) }}
 </div>
 {% elif practice_mode == 'practice_test' %}
-<div id="practice-test-banner" style="background: #f0fdf4; color: #166534; border-bottom: 1px solid #bbf7d0; padding: 8px 20px; text-align: center; font-weight: bold;">
-    📝 {{ practice_test_label or 'Practice Test' }}
+<div id="practice-test-banner" style="background: #f0fdf4; color: #166534; border-bottom: 1px solid #bbf7d0; padding: 8px 20px; text-align: center; font-weight: bold; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 16px;">
+    <span>📝 {{ practice_test_label or 'Practice Test' }}</span>
+    <span>Saved: {{ practice_saved_count|default(0) }} / {{ practice_total_count|default(0) }}</span>
     {% if practice_timer_remaining is not none %}
-        &nbsp;·&nbsp; <span id="practice-timer-display">Time Left: --:--</span>
+        <span id="practice-timer-display">Time Left: --:--</span>
         <script>
             (function () {
                 let remaining = {{ practice_timer_remaining | int }};
+                let warned300 = remaining <= 300;
+                let warned60 = remaining <= 60;
+                let warned20 = remaining <= 20;
                 const el = document.getElementById('practice-timer-display');
                 const banner = document.getElementById('practice-test-banner');
                 function render() {
                     if (remaining <= 0) {
-                        el.textContent = "Time's up!";
+                        el.textContent = "Time's up! Scoring...";
                         banner.style.background = '#fef2f2';
                         banner.style.color = '#991b1b';
                         banner.style.borderBottomColor = '#fecaca';
@@ -181,7 +185,11 @@
                     const mm = String(mins).padStart(2, '0');
                     const ss = String(secs).padStart(2, '0');
                     el.textContent = hrs > 0 ? `Time Left: ${hrs}:${mm}:${ss}` : `Time Left: ${mm}:${ss}`;
-                    if (remaining <= 300) {
+                    if (remaining <= 20) {
+                        banner.style.background = '#fef2f2';
+                        banner.style.color = '#991b1b';
+                        banner.style.borderBottomColor = '#fecaca';
+                    } else if (remaining <= 60) {
                         banner.style.background = '#fffbeb';
                         banner.style.color = '#92400e';
                         banner.style.borderBottomColor = '#fde68a';
@@ -191,13 +199,37 @@
                 if (remaining > 0) {
                     const iv = setInterval(() => {
                         remaining--;
+                        if (!warned300 && remaining === 300) {
+                            warned300 = true;
+                            if (window.MathArenaSounds && window.MathArenaSounds.playTimerFiveMin) {
+                                window.MathArenaSounds.playTimerFiveMin();
+                            }
+                        }
+                        if (!warned60 && remaining === 60) {
+                            warned60 = true;
+                            if (window.MathArenaSounds && window.MathArenaSounds.playTimerWarning) {
+                                window.MathArenaSounds.playTimerWarning();
+                            }
+                        }
+                        if (!warned20 && remaining === 20) {
+                            warned20 = true;
+                            if (window.MathArenaSounds && window.MathArenaSounds.playTimerUrgent) {
+                                window.MathArenaSounds.playTimerUrgent();
+                            }
+                        }
                         render();
-                        if (remaining <= 0) clearInterval(iv);
+                        if (remaining <= 0) {
+                            clearInterval(iv);
+                            window.location.href = '/finish_practice_test';
+                        }
                     }, 1000);
                 }
             })();
         </script>
     {% endif %}
+    <form method="post" action="/finish_practice_test" style="margin: 0;" onsubmit="return confirm('Finish and score this practice test now?');">
+        <button type="submit" style="padding: 5px 12px; background: #166534; color: #fff; border: none; border-radius: 5px; font-size: 13px; font-weight: bold; cursor: pointer;">Finish &amp; Score Test</button>
+    </form>
 </div>
 {% endif %}
 <div class="top-buttons">
@@ -335,6 +367,43 @@
         <button class="right" onclick="window.location.href='/award_points/2'">I got it right</button>
     </div>
     <br>
+    {% elif practice_mode == 'practice_test' %}
+    <div style="text-align: center; margin: 10px 0 6px; font-size: 16px; color: #1e293b;">
+        Saved Answer: <strong id="saved-answer-display" style="color: #1565c0;">{{ saved_answer }}</strong>
+    </div>
+    {% if practice_saved_notice %}
+    <p style="text-align: center; color: #166534; font-weight: bold; margin: 4px 0 10px;">✓ {{ practice_saved_notice }}</p>
+    {% endif %}
+    {% if 'amc' in (current_format or '')|lower %}
+    <form method="post" action="/submit_answer" style="text-align: center; margin: 14px 0;">
+        <p style="font-weight: bold; margin: 0 0 12px;">Select &amp; Save Your Answer:</p>
+        <div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;">
+            {% for opt in ['A', 'B', 'C', 'D', 'E'] %}
+            <button type="submit" name="user_answer" value="{{ opt }}" class="prominent-button"
+                    style="min-width: 64px; padding: 14px 22px; font-size: 20px; font-weight: bold; border-radius: 8px; cursor: pointer; {% if saved_answer|upper == opt %}background-color: #166534; color: #fff; border: 2px solid #14532d;{% endif %}">{{ opt }}</button>
+            {% endfor %}
+        </div>
+    </form>
+    {% else %}
+    <form method="post" action="/submit_answer" style="text-align: center;">
+        <label for="user-answer">Your Answer:</label>
+        <input type="text" id="user-answer" name="user_answer" value="{{ saved_answer }}" placeholder="Enter draft answer">
+        <button type="submit" id="save-answer" class="prominent-button" style="background-color: #1976d2; color: white;">Save</button>
+    </form>
+    {{ answer_live_preview('user-answer') }}
+    {{ answer_entry_tips() }}
+    <script>
+        const userAnswerInput = document.getElementById('user-answer');
+        if (userAnswerInput) {
+            const isDesktopPointer = window.matchMedia
+                ? window.matchMedia('(hover: hover) and (pointer: fine)').matches
+                : true;
+            if (isDesktopPointer) {
+                userAnswerInput.focus();
+            }
+        }
+    </script>
+    {% endif %}
     {% elif not show_answer %}
     {% if 'amc' in (current_format or '')|lower %}
     <form method="post" action="/submit_answer" style="text-align: center; margin: 18px 0;">

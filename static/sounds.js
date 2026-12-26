@@ -75,6 +75,33 @@
         playTone(ctx, 1318.51, 0.30, 0.55, 'sine', 0.09);
     }
 
+    function playTimerFiveMin() {
+        if (isMuted()) return;
+        const ctx = getContext();
+        if (!ctx) return;
+        // 5-minute warning: single soft chime
+        playTone(ctx, 523.25, 0.00, 0.28, 'sine', 0.14);
+    }
+
+    function playTimerWarning() {
+        if (isMuted()) return;
+        const ctx = getContext();
+        if (!ctx) return;
+        // 1-minute warning: clear double beep
+        playTone(ctx, 660.00, 0.00, 0.14, 'sine', 0.18);
+        playTone(ctx, 660.00, 0.22, 0.14, 'sine', 0.18);
+    }
+
+    function playTimerUrgent() {
+        if (isMuted()) return;
+        const ctx = getContext();
+        if (!ctx) return;
+        // 20-second urgent warning: rapid ascending triple beep
+        playTone(ctx, 880.00, 0.00, 0.10, 'square', 0.10);
+        playTone(ctx, 987.77, 0.14, 0.10, 'square', 0.10);
+        playTone(ctx, 1174.66, 0.28, 0.16, 'square', 0.12);
+    }
+
     function playFeedback(opts) {
         opts = opts || {};
         if (opts.correct) {
@@ -121,6 +148,9 @@
         playCorrect: playCorrect,
         playWrong: playWrong,
         playBadge: playBadge,
+        playTimerFiveMin: playTimerFiveMin,
+        playTimerWarning: playTimerWarning,
+        playTimerUrgent: playTimerUrgent,
         playFeedback: playFeedback,
     };
 
