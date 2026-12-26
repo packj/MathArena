@@ -41,7 +41,11 @@
     </div>
 
     <div class="hist-container">
+        {% if from_profile %}
+        <a href="/profile/{{ target_user }}" class="back-link">&larr; Back to Profile</a>
+        {% else %}
         <a href="/train" class="back-link">&larr; Back to Train</a>
+        {% endif %}
         <h1 style="text-align: center; margin-top: 4px;">Practice Test History{% if target_user != session.get('username') %} — {{ target_user }}{% endif %}</h1>
 
         <div class="hist-card">

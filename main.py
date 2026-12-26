@@ -977,7 +977,12 @@ def practice_test_history(username=None):
     except Exception as e:
         print(f"Error loading practice test history: {e}")
         results = []
-    return render_template('practice_test_history.html', target_user=target_user, results=results)
+    return render_template(
+        'practice_test_history.html',
+        target_user=target_user,
+        results=results,
+        from_profile=(request.args.get('from') == 'profile'),
+    )
 
 
 @app.route('/practice_test_result/<int:result_id>')
