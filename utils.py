@@ -341,39 +341,69 @@ def login_required(f):
 def get_user_daily_stats(conn, username: str, today=None) -> dict:
     """
     Compute a user's 'problems solved today' (result == 2) and 'current day streak'
-    (consecutive days with at least one logged attempt ending today or yesterday).
+    (consecutive days in US Eastern Time with at least one logged attempt or
+    completed practice test ending today or yesterday).
     Works with both MySQL and SQLite.
     """
     import datetime as _dt
+    from zoneinfo import ZoneInfo
+
+    et = ZoneInfo('America/New_York')
+
+    def _to_et_date(ts):
+        if ts is None:
+            return None
+        if isinstance(ts, _dt.datetime):
+            if ts.tzinfo is None:
+                ts = ts.replace(tzinfo=_dt.timezone.utc)
+            return ts.astimezone(et).date()
+        if isinstance(ts, _dt.date):
+            return ts
+        if isinstance(ts, str) and len(ts) >= 10:
+            try:
+                if len(ts) >= 19:
+                    parsed = _dt.datetime.fromisoformat(ts[:19].replace(' ', 'T'))
+                    return parsed.replace(tzinfo=_dt.timezone.utc).astimezone(et).date()
+                return _dt.date.fromisoformat(ts[:10])
+            except ValueError:
+                return None
+        return None
 
     stats = {'solved_today': 0, 'current_day_streak': 0}
     if not username:
         return stats
-    today = today or _dt.date.today()
+    today = today or _dt.datetime.now(et).date()
     tbl_name = f"results_{username}"
     try:
         inspector = sqlalchemy.inspect(conn)
-        if not inspector.has_table(tbl_name):
-            return stats
-        rows = conn.execute(
-            sqlalchemy.text(f"SELECT result, time FROM `{tbl_name}` WHERE time IS NOT NULL")
-        ).fetchall()
         active_dates = set()
         solved_today = 0
-        for res, ts in rows:
-            d = None
-            if hasattr(ts, 'date'):
-                d = ts.date()
-            elif isinstance(ts, str) and len(ts) >= 10:
-                try:
-                    d = _dt.date.fromisoformat(ts[:10])
-                except ValueError:
-                    d = None
-            if d is None:
-                continue
-            active_dates.add(d)
-            if d == today and res == 2:
-                solved_today += 1
+
+        if inspector.has_table(tbl_name):
+            rows = conn.execute(
+                sqlalchemy.text(f"SELECT result, time FROM `{tbl_name}` WHERE time IS NOT NULL")
+            ).fetchall()
+            for res, ts in rows:
+                d = _to_et_date(ts)
+                if d is None:
+                    continue
+                active_dates.add(d)
+                if d == today and res == 2:
+                    solved_today += 1
+
+        if inspector.has_table('practice_test_results'):
+            pt_rows = conn.execute(
+                sqlalchemy.text(
+                    "SELECT completed_at FROM practice_test_results "
+                    "WHERE username = :u AND completed_at IS NOT NULL"
+                ),
+                {'u': username},
+            ).fetchall()
+            for (ts,) in pt_rows:
+                d = _to_et_date(ts)
+                if d is not None:
+                    active_dates.add(d)
+
         stats['solved_today'] = solved_today
 
         # Streak counts consecutive active days ending today (or yesterday if not yet active today)

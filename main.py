@@ -1038,6 +1038,26 @@ def finish_practice_test():
                 'details_json': json.dumps(details),
             })
             result_id = res.lastrowid
+
+            # Log answered practice test problems into results_<username> so they count
+            # toward daily stats, streaks, and problem history.
+            if username:
+                res_table = f"results_{username}"
+                inspector = sqlalchemy.inspect(conn)
+                if inspector.has_table(res_table):
+                    for item in details:
+                        if not item['user_answer']:
+                            continue
+                        conn.execute(sqlalchemy.text(f'''
+                            INSERT INTO `{res_table}` (problem_id, username, result, user_answer)
+                            VALUES (:problem_id, :username, :result, :user_answer)
+                        '''), {
+                            'problem_id': item['problem_id'],
+                            'username': username,
+                            'result': 2 if item['is_correct'] else 0,
+                            'user_answer': item['user_answer'],
+                        })
+
             conn.commit()
     except Exception as e:
         print(f"Error finishing practice test: {e}")
