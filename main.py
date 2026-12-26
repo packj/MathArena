@@ -284,7 +284,7 @@ def login():
                     else:
                         return redirect(url_for('landing'))  # Redirect to landing page
                 else:
-                    return 'Invalid credentials or account not approved'
+                    return render_template('login.html', error_message='Invalid credentials.', username=username), 401
         except Exception as e:
             # Debugging: Log any errors
             print(f"Error during login: {e}")
