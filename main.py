@@ -81,6 +81,34 @@ def _get_secret_key() -> str:
 
 app.secret_key = _get_secret_key()
 
+_RATE_LIMIT_BUCKETS = {}
+
+
+def _get_client_ip() -> str:
+    fwd = request.headers.get('X-Forwarded-For', '')
+    if fwd:
+        return fwd.split(',')[0].strip()
+    return request.remote_addr or 'unknown'
+
+
+def _is_rate_limited(bucket: str, limit: int, window_sec: int) -> bool:
+    """Simple per-IP sliding-window rate limiter (in-memory, single-worker safe)."""
+    now = time.time()
+    key = (bucket, _get_client_ip())
+    hits = [t for t in _RATE_LIMIT_BUCKETS.get(key, []) if now - t < window_sec]
+    if len(hits) >= limit:
+        _RATE_LIMIT_BUCKETS[key] = hits
+        return True
+    hits.append(now)
+    _RATE_LIMIT_BUCKETS[key] = hits
+    # Periodic lightweight cleanup so the dict stays bounded
+    if len(_RATE_LIMIT_BUCKETS) > 2000:
+        cutoff = now - max(window_sec, 900)
+        stale = [k for k, ts in _RATE_LIMIT_BUCKETS.items() if not ts or ts[-1] < cutoff]
+        for k in stale:
+            _RATE_LIMIT_BUCKETS.pop(k, None)
+    return False
+
 @app.before_request
 def init_sql_db() -> None:
     """Initiates connection to database and its structure."""
@@ -125,6 +153,11 @@ def render_register_form(error_message=None, username=""):
 @app.route('/register', methods=['GET', 'POST'])
 def register():
     if request.method == 'POST':
+        if _is_rate_limited('register', limit=10, window_sec=900):
+            return render_register_form(
+                error_message='Too many registration attempts. Please try again later.',
+                username=''
+            ), 429
         username = request.form.get('username')
         password = request.form['password']
         grade = request.form['grade']
@@ -138,7 +171,7 @@ def register():
                 username=username if username is not None else ""
             )
 
-        if not username or not username.isalnum():
+        if not username or not re.fullmatch(r'[A-Za-z0-9]+', username):
             return render_register_form(
                 error_message=f'The username "{username}" contains invalid characters or is empty. Please use only letters and numbers.',
                 username=username if username is not None else ""
@@ -239,6 +272,8 @@ def register():
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
+        if _is_rate_limited('login', limit=15, window_sec=300):
+            return render_template('login.html', error_message='Too many login attempts. Please wait a few minutes and try again.'), 429
         username = request.form['username'].strip()
         password = request.form['password']
         try:
@@ -329,23 +364,30 @@ def logout():
 @app.route('/forgot_password', methods=['GET', 'POST'])
 def forgot_password():
     if request.method == 'POST':
-        username = request.form['username']
-        email = request.form['email']
+        if _is_rate_limited('forgot_password', limit=5, window_sec=900):
+            return 'Too many password reset requests. Please try again later.', 429
+        username = request.form['username'].strip()
+        email = request.form['email'].strip()
+        generic_response = render_template_string('''
+            <!doctype html>
+            <title>Password Reset</title>
+            <h1>Password Reset Initiated</h1>
+            <p>If an account matching that username and email exists, a temporary password has been generated.</p>
+            <p>You will eventually receive an email from the website admin with this temporary password.</p>
+            <p>If you are in a hurry, you may want to email the admin and ask him to check on this.</p>
+            <p>Alternatively, you can just create a new account and try not to forget your password this time.</p>
+            <a href="/login">Return to Login</a>
+        ''')
+        if username.lower() == 'admin':
+            return generic_response
         try:
             with sql_db.connect() as conn:
-                # Check if the username and email match
+                # Check if the username and email match (without leaking existence to the caller)
                 user = conn.execute(sqlalchemy.text('''
-                    SELECT * FROM users WHERE username = :username
+                    SELECT id, email FROM users WHERE username = :username
                 '''), {'username': username}).fetchone()
-                print(user)  # Debugging line to check user details
-                if user is None or user[8] != email:  # Assuming email is the 9th column (index 8)
-                    return render_template_string('''
-                        <!doctype html>
-                        <title>Password Reset Failed</title>
-                        <h1>Password Reset Failed</h1>
-                        <p>Username and email do not match.</p>
-                        <a href="/forgot_password">Try Again</a>
-                    ''')
+                if user is None or (user._mapping.get('email') or '').strip().lower() != email.lower():
+                    return generic_response
 
                 # Generate a temporary password
                 temp_password = secrets.token_urlsafe(16)
@@ -368,17 +410,7 @@ def forgot_password():
                     'temp_password': temp_password
                 })
                 conn.commit()
-                # Display a success message
-                return render_template_string('''
-                    <!doctype html>
-                    <title>Password Reset</title>
-                    <h1>Password Reset Initiated</h1>
-                    <p>A temporary password has been generated for your account.</p>
-                    <p>You will eventually receive an email from the website admin with this temporary password.</p>
-                    <p>If you are in a hurry, you may want to email the admin and ask him to check on this.</p>
-                    <p>Alternatively, you can just create a new account and try not to forget your password this time.</p>
-                    <a href="/login">Return to Login</a>
-                ''')
+                return generic_response
         except Exception as e:
             print(f"Error updating password: {e}")
             return 'An error occurred while resetting the password.'
@@ -390,6 +422,10 @@ def serve_image(image_type, image_name):
     """
     Serve images (questions or answers) from AWS S3 to avoid CORB issues.
     """
+    if image_type not in ('Questions', 'Answers'):
+        return abort(404)
+    if '..' in image_name or image_name.startswith('/') or '\\' in image_name:
+        return abort(404)
     aws_bucket_name = "math-arena-bucket" # Your S3 bucket name
     s3_client = boto3.client('s3')
 
