@@ -23,6 +23,7 @@ from utils import (
     get_problem_filter_options, get_available_exams, check_answer_match, is_unambiguous_math_answer, is_auto_gradable_answer, evaluate_submission, get_user_daily_stats,
     calculate_regular_points, ensure_contribution_tables,
     ensure_user_type_schema, get_max_public_accounts, count_public_accounts,
+    ensure_password_hash_schema, hash_password, verify_password,
     is_public_user, is_coach_or_admin, is_problem_mathcounts, problem_ids_have_mathcounts, MATHCOUNTS_FORMATS,
     contains_inappropriate_username,
     ensure_playlist_visibility_schema, can_view_playlist,
@@ -155,6 +156,7 @@ def register():
         try:
             with sql_db.connect() as conn:
                 ensure_user_type_schema(conn)
+                ensure_password_hash_schema(conn)
 
                 # Check if the username already exists
                 existing_user = conn.execute(sqlalchemy.text('''
@@ -189,12 +191,14 @@ def register():
                     '''))
 
                 # New accounts start as approved 'public' accounts; student/parent requests are queued for admin activation
+                pw_hash = hash_password(password)
                 conn.execute(sqlalchemy.text('''
-                    INSERT INTO users (username, password, approved, first_name, last_name, grade, school, email, note, user_type, requested_student)
-                    VALUES (:username, :password, 1, 'Not collected', 'Not collected', :grade, 'Not collected', :email, :note, 'public', :requested_student)
+                    INSERT INTO users (username, password, password_hash, approved, first_name, last_name, grade, school, email, note, user_type, requested_student)
+                    VALUES (:username, :password, :password_hash, 1, 'Not collected', 'Not collected', :grade, 'Not collected', :email, :note, 'public', :requested_student)
                 '''), {
                     'username': username,
                     'password': password,
+                    'password_hash': pw_hash,
                     'grade': grade,
                     'email': email,
                     'note': note,
@@ -239,24 +243,43 @@ def login():
         password = request.form['password']
         try:
             with sql_db.connect() as conn:
-                # Query the database for the user
+                ensure_password_hash_schema(conn)
+                # Query the database for the user by username and approved status
                 result = conn.execute(sqlalchemy.text('''
-                    SELECT * FROM users WHERE username = :username AND (password = :password OR temp_password = :password) AND approved = 1
+                    SELECT * FROM users WHERE username = :username AND approved = 1
                 '''), {
-                    'username': username,
-                    'password': password
+                    'username': username
                 }).fetchone()
 
+                authenticated = False
+                used_temp = False
                 if result:
+                    m = result._mapping
+                    stored_hash = m.get('password_hash')
+                    temp_pw = m.get('temp_password')
+                    if stored_hash and verify_password(password, stored_hash):
+                        authenticated = True
+                    elif not stored_hash and m.get('password') == password:
+                        # Legacy fallback: lazily backfill bcrypt hash without touching plaintext password
+                        authenticated = True
+                        conn.execute(sqlalchemy.text('''
+                            UPDATE users SET password_hash = :pw_hash WHERE id = :id
+                        '''), {'pw_hash': hash_password(password), 'id': m['id']})
+                        conn.commit()
+                    elif temp_pw is not None and temp_pw == password:
+                        authenticated = True
+                        used_temp = True
+
+                if authenticated:
+                    m = result._mapping
                     session['logged_in'] = True
-                    session['username'] = result._mapping['username']  # Store the canonical DB username in the session
+                    session['username'] = m['username']  # Store the canonical DB username in the session
                     canonical_u = session['username']
-                    session['user_type'] = 'admin' if canonical_u == 'admin' else (result._mapping.get('user_type') or 'public')
+                    session['user_type'] = 'admin' if canonical_u == 'admin' else (m.get('user_type') or 'public')
                     session['filter_criteria'] = None  # Reset filter criteria in the session
-                    
-                    print(result[10])  # Debugging line to check temp_password value
-                    # Redirect to change_password to change password if logged in with temp_password
-                    if result[10] is not None:  # Assuming temp_password is the 7th column in the users table
+
+                    # Redirect to change_password if logged in with temp_password (or temp_password is set)
+                    if used_temp or m.get('temp_password') is not None:
                         return redirect(url_for('change_password'))
                     else:
                         return redirect(url_for('landing'))  # Redirect to landing page
@@ -426,15 +449,26 @@ def change_password():
         new_password = request.form['new_password']
         try:
             with sql_db.connect() as conn:
-                # Verify the old password
+                ensure_password_hash_schema(conn)
+                # Verify the old password against bcrypt hash (falling back to legacy plaintext or temp_password)
                 result = conn.execute(sqlalchemy.text('''
-                    SELECT * FROM users WHERE username = :username AND (password = :old_password OR temp_password = :old_password)
+                    SELECT * FROM users WHERE username = :username
                 '''), {
                     'username': username,
-                    'old_password': old_password
                 }).fetchone()
 
-                if not result:
+                old_ok = False
+                if result:
+                    m = result._mapping
+                    stored_hash = m.get('password_hash')
+                    if stored_hash and verify_password(old_password, stored_hash):
+                        old_ok = True
+                    elif not stored_hash and m.get('password') == old_password:
+                        old_ok = True
+                    elif m.get('temp_password') is not None and m.get('temp_password') == old_password:
+                        old_ok = True
+
+                if not old_ok:
                     return render_template_string('''
                         <!doctype html>
                         <title>My Account</title>
@@ -443,12 +477,14 @@ def change_password():
                         <button onclick="window.location.href='/change_password'">Try Again</button>
                     ''')
 
-                # Update the password
+                # Update both plaintext (kept temporarily) and bcrypt hash
+                new_hash = hash_password(new_password)
                 conn.execute(sqlalchemy.text('''
-                    UPDATE users SET password = :new_password WHERE username = :username
+                    UPDATE users SET password = :new_password, password_hash = :new_hash WHERE username = :username
                 '''), {
                     'username': username,
-                    'new_password': new_password
+                    'new_password': new_password,
+                    'new_hash': new_hash,
                 })
 
                 # Clear the temporary password if it was used

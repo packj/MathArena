@@ -1,5 +1,6 @@
 from flask import session, redirect, url_for, render_template_string
 import base64
+import bcrypt
 import os
 import random
 import re
@@ -11,6 +12,29 @@ CONTRIBUTION_SCALING_FACTOR = 0.25
 MATHCOUNTS_FORMATS = ('sprint', 'target', 'team')
 VALID_USER_TYPES = ('public', 'my_student', 'coach')
 DEFAULT_MAX_PUBLIC_ACCOUNTS = 200
+
+
+def ensure_password_hash_schema(conn):
+    """Ensure users.password_hash exists (keeps legacy plaintext password column untouched)."""
+    col = conn.execute(sqlalchemy.text("SHOW COLUMNS FROM users LIKE 'password_hash'")).fetchone()
+    if not col:
+        conn.execute(sqlalchemy.text("ALTER TABLE users ADD COLUMN password_hash VARCHAR(255) DEFAULT NULL"))
+        conn.commit()
+
+
+def hash_password(plain: str) -> str:
+    """Hash a plaintext password using bcrypt with a random per-password salt."""
+    return bcrypt.hashpw(str(plain).encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+
+
+def verify_password(plain: str, hashed: str) -> bool:
+    """Verify a plaintext password against a stored bcrypt hash."""
+    if not plain or not hashed:
+        return False
+    try:
+        return bcrypt.checkpw(str(plain).encode('utf-8'), str(hashed).encode('utf-8'))
+    except (ValueError, TypeError):
+        return False
 
 
 def ensure_user_type_schema(conn):
