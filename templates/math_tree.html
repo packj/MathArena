@@ -1455,6 +1455,17 @@
             highlightedGroups.forEach(g => svg.appendChild(g));
         }
 
+        function findPathToNode(nodes, targetId, path = []) {
+            for (const n of (nodes || [])) {
+                if (n.id === targetId) return path;
+                if (n.children && n.children.length > 0) {
+                    const found = findPathToNode(n.children, targetId, path.concat(n));
+                    if (found) return found;
+                }
+            }
+            return null;
+        }
+
         function setViewMode(mode) {
             if (mode !== 'canopy' && mode !== 'tree') return;
             viewMode = mode;
@@ -1477,6 +1488,11 @@
                 lblTree.classList.remove('active');
                 if (selectedNodeId === '__root__') {
                     selectedNodeId = null;
+                } else if (selectedNodeId) {
+                    const path = findPathToNode(TREE_DATA.topics || [], selectedNodeId);
+                    if (path !== null) {
+                        navStack = path;
+                    }
                 }
                 renderCurrentLevel(selectedNodeId);
             }
