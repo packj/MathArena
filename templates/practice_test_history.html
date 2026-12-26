@@ -66,7 +66,10 @@
                     <tr>
                         <td><strong>{{ r.test_label }}</strong></td>
                         <td>{{ r.completed_at }}</td>
-                        <td><span class="score-pill">{{ r.correct_count }} / {{ r.total_problems }} ({{ r.pct }}%)</span></td>
+                        <td>
+                            <span class="score-pill">{{ r.score_display }} ({{ r.pct }}%)</span>
+                            {% if r.is_amc_10_12 %}<span style="color:#64748b; font-size: 12px; margin-left: 4px;">{{ r.correct_count }}/{{ r.total_problems }} correct</span>{% endif %}
+                        </td>
                         <td>{% if r.time_taken_display %}{{ r.time_taken_display }}{% else %}—{% endif %}</td>
                         <td>{% if r.time_limit_minutes %}{{ r.time_limit_minutes }} min{% else %}Untimed{% endif %}</td>
                         <td style="text-align: right;">

@@ -848,6 +848,24 @@ def start_practice_test():
     return redirect(url_for('display_problem'))
 
 
+def _is_amc_10_12(fmt, level=''):
+    f = (fmt or '').strip().lower()
+    l = (level or '').strip().lower()
+    if f == 'amc' and (l.startswith('10') or l.startswith('12')):
+        return True
+    if f.startswith('amc10') or f.startswith('amc12'):
+        return True
+    return False
+
+
+def _format_score_value(val):
+    """Format numeric score cleanly without trailing .0."""
+    num = float(val or 0)
+    if abs(num - round(num)) < 1e-9:
+        return str(int(round(num)))
+    return f"{num:.1f}"
+
+
 def _format_duration(seconds):
     """Format elapsed seconds as MM:SS or H:MM:SS, or None if unavailable."""
     if seconds is None:
@@ -907,7 +925,16 @@ def _fetch_practice_test_results(conn, username, limit=50):
     for r in rows:
         tot = int(r[8] or 0)
         cor = int(r[7] or 0)
-        pct = round(100 * cor / tot) if tot > 0 else 0
+        score_num = float(r[6] or 0)
+        is_amc_10_12 = _is_amc_10_12(r[3], r[4])
+        if is_amc_10_12:
+            max_score = tot * 6
+            score_display = f"{_format_score_value(score_num)} / {max_score}"
+            pct = round(100 * score_num / max_score) if max_score > 0 else 0
+        else:
+            max_score = tot
+            score_display = f"{cor} / {tot}"
+            pct = round(100 * cor / tot) if tot > 0 else 0
         out.append({
             'id': r[0],
             'username': r[1],
@@ -915,7 +942,10 @@ def _fetch_practice_test_results(conn, username, limit=50):
             'format': r[3],
             'level': r[4],
             'year': r[5],
-            'score': r[6],
+            'score': score_num,
+            'score_display': score_display,
+            'max_score': max_score,
+            'is_amc_10_12': is_amc_10_12,
             'correct_count': cor,
             'total_problems': tot,
             'pct': pct,
@@ -950,6 +980,8 @@ def finish_practice_test():
 
     details = []
     correct_count = 0
+    blank_count = 0
+    incorrect_count = 0
     result_id = None
     try:
         with sql_db.connect() as conn:
@@ -964,11 +996,16 @@ def finish_practice_test():
                 acc_json = prob[2] if prob else None
                 u_ans = str(saved_answers.get(str(pid), '') or '').strip()
                 is_corr = False
-                if u_ans and prob:
-                    eval_res = evaluate_submission(u_ans, true_ans, acc_json)
-                    is_corr = bool(eval_res.get('matched'))
-                if is_corr:
-                    correct_count += 1
+                if not u_ans:
+                    blank_count += 1
+                else:
+                    if prob:
+                        eval_res = evaluate_submission(u_ans, true_ans, acc_json)
+                        is_corr = bool(eval_res.get('matched'))
+                    if is_corr:
+                        correct_count += 1
+                    else:
+                        incorrect_count += 1
                 details.append({
                     'problem_id': pid,
                     'question_number': q_num,
@@ -978,7 +1015,10 @@ def finish_practice_test():
                 })
 
             total = len(problem_ids)
-            score_val = float(correct_count)
+            if _is_amc_10_12(meta.get('format', ''), meta.get('level', '')):
+                score_val = correct_count * 6.0 + blank_count * 1.5
+            else:
+                score_val = float(correct_count)
             res = conn.execute(sqlalchemy.text('''
                 INSERT INTO practice_test_results
                     (username, test_label, format, level, year, score, correct_count, total_problems, time_limit_minutes, time_taken_seconds, details_json)
@@ -1061,12 +1101,33 @@ def practice_test_result(result_id):
 
     tot = int(row[8] or 0)
     cor = int(row[7] or 0)
-    pct = round(100 * cor / tot) if tot > 0 else 0
+    score_num = float(row[6] or 0)
+    is_amc_10_12 = _is_amc_10_12(row[3], row[4])
+    try:
+        details = json.loads(row[11] or '[]')
+    except Exception:
+        details = []
+    blank_count = sum(1 for item in details if not str(item.get('user_answer') or '').strip())
+    incorrect_count = sum(1 for item in details if str(item.get('user_answer') or '').strip() and not item.get('is_correct'))
+    if is_amc_10_12:
+        max_score = tot * 6
+        score_display = f"{_format_score_value(score_num)} / {max_score}"
+        pct = round(100 * score_num / max_score) if max_score > 0 else 0
+    else:
+        max_score = tot
+        score_display = f"{cor} / {tot}"
+        pct = round(100 * cor / tot) if tot > 0 else 0
     result = {
         'id': row[0],
         'username': row[1],
         'test_label': row[2],
+        'score': score_num,
+        'score_display': score_display,
+        'max_score': max_score,
+        'is_amc_10_12': is_amc_10_12,
         'correct_count': cor,
+        'blank_count': blank_count,
+        'incorrect_count': incorrect_count,
         'total_problems': tot,
         'pct': pct,
         'time_limit_minutes': row[9],
@@ -1074,10 +1135,6 @@ def practice_test_result(result_id):
         'time_taken_display': _format_duration(row[10]),
         'completed_at': row[12].strftime('%Y-%m-%d %H:%M') if row[12] else '',
     }
-    try:
-        details = json.loads(row[11] or '[]')
-    except Exception:
-        details = []
 
     pids = [item['problem_id'] for item in details if item.get('problem_id')]
     if pids:

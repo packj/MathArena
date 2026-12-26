@@ -86,7 +86,12 @@
 
         <div class="res-card score-summary">
             <h1 style="margin: 0 0 6px;">{{ result.test_label }}</h1>
-            <div class="score-big">{{ result.correct_count }} / {{ result.total_problems }} ({{ result.pct }}%)</div>
+            <div class="score-big">{{ result.score_display }} ({{ result.pct }}%)</div>
+            {% if result.is_amc_10_12 %}
+            <p style="margin: 4px 0 6px; color: #334155; font-size: 14px;">
+                {{ result.correct_count }} correct (&times; 6) + {{ result.blank_count }} blank (&times; 1.5) + {{ result.incorrect_count }} incorrect (&times; 0)
+            </p>
+            {% endif %}
             <p style="margin: 4px 0 0; color: #64748b;">
                 Completed {{ result.completed_at }}
                 &nbsp;·&nbsp;

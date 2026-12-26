@@ -355,7 +355,10 @@
                     <tr>
                         <td style="padding: 8px 10px; border-bottom: 1px solid #eef2f7;"><strong>{{ r.test_label }}</strong></td>
                         <td style="padding: 8px 10px; border-bottom: 1px solid #eef2f7; color: #666;">{{ r.completed_at }}</td>
-                        <td style="padding: 8px 10px; border-bottom: 1px solid #eef2f7;"><strong>{{ r.correct_count }} / {{ r.total_problems }}</strong> ({{ r.pct }}%)</td>
+                        <td style="padding: 8px 10px; border-bottom: 1px solid #eef2f7;">
+                            <strong>{{ r.score_display }}</strong> ({{ r.pct }}%)
+                            {% if r.is_amc_10_12 %}<span style="color:#64748b; font-size: 12px; margin-left: 4px;">{{ r.correct_count }}/{{ r.total_problems }} correct</span>{% endif %}
+                        </td>
                         <td style="padding: 8px 10px; border-bottom: 1px solid #eef2f7; color: #555;">{% if r.time_taken_display %}{{ r.time_taken_display }}{% else %}—{% endif %}</td>
                         <td style="padding: 8px 10px; border-bottom: 1px solid #eef2f7; text-align: right;">
                             <a href="/practice_test_result/{{ r.id }}" style="color: #2980b9; text-decoration: none; font-weight: bold;">Details &rarr;</a>
