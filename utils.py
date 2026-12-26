@@ -948,17 +948,33 @@ def get_available_exams(sql_db, exclude_mathcounts=False):
         return []
 
 
-def get_all_filters(sql_db):
+def get_all_filters(sql_db, exclude_mathcounts=False):
     try:
         with sql_db.connect() as conn:
             # Fetch all usernames from the filters table that start with an underscore and sort them alphabetically
-            all_filters = conn.execute(sqlalchemy.text('''
+            rows = conn.execute(sqlalchemy.text('''
                 SELECT DISTINCT username FROM filters WHERE username LIKE '\\_%' ORDER BY username ASC
             ''')).fetchall()
+            if not exclude_mathcounts:
+                return rows
+            filtered = []
+            for row in rows:
+                fname = row[0]
+                frow = conn.execute(sqlalchemy.text('''
+                    SELECT formats FROM filters
+                    WHERE TRIM(username) = TRIM(:u)
+                    ORDER BY id DESC LIMIT 1
+                '''), {'u': fname}).fetchone()
+                raw_fmts = (frow[0] or '').strip() if frow else ''
+                fmts = [f.strip().lower() for f in raw_fmts.split(',') if f.strip()]
+                # Exclude if empty (all formats) or includes any Mathcounts format
+                if not fmts or any(f in MATHCOUNTS_FORMATS for f in fmts):
+                    continue
+                filtered.append(row)
+            return filtered
     except Exception as e:
         print(f"Error fetching filters: {e}")
-        all_filters = []
-    return all_filters
+        return []
 
 def get_sorted_tag_set1(conn):
     # Fetch all unique tags from the database

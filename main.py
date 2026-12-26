@@ -644,7 +644,8 @@ def train_setup():
         else:
             question_count = 0
 
-    filters = get_all_filters(sql_db)
+    exclude_mc = is_public_user(sql_db)
+    filters = get_all_filters(sql_db, exclude_mathcounts=exclude_mc)
     filter_loaded_message = session.pop('filter_loaded_message', None)  # Retrieve and clear the success message
     badge_notification = session.pop('badge_notification', None)
     star_notification = session.pop('star_notification', None)
@@ -1200,6 +1201,11 @@ def load_filter(username):
             '''), {'username': username}).fetchone()
 
             if result:
+                raw_fmts = (result[2] or '').strip()
+                fmts = [f.strip().lower() for f in raw_fmts.split(',') if f.strip()]
+                if is_public_user(sql_db) and (not fmts or any(f in MATHCOUNTS_FORMATS for f in fmts)):
+                    session.pop('filter_name', None)
+                    return "This filter includes MATHCOUNTS problems and is restricted to Iroquois Mathcounts members.", 403
                 # Update session with the loaded filter settings
                 session['filter_criteria'] = {
                     'start_year': result[0],

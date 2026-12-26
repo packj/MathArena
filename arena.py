@@ -489,7 +489,7 @@ def arena_setup():
         print(f"Error updating arena table: {e}")
 
     print("Room ID:", room_id)
-    all_filters = get_all_filters(sql_db)
+    all_filters = get_all_filters(sql_db, exclude_mathcounts=is_public_user(sql_db))
 
     # Filter out filters with more than 30 problems
     filters = []
