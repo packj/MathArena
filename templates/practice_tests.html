@@ -97,9 +97,9 @@
             transition: background-color 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
         }
         .year-btn:hover {
-            background: #1976d2;
-            color: #ffffff;
-            border-color: #1976d2;
+            background: #e0f2fe;
+            color: #0c4a6e;
+            border-color: #7dd3fc;
             transform: translateY(-1px);
         }
         .year-btn span {
@@ -109,8 +109,65 @@
             color: #64748b;
             margin-top: 2px;
         }
-        .year-btn:hover span {
+        .year-btn.completed {
+            background: #e2e8f0;
+            color: #64748b;
+            border-color: #cbd5e1;
+        }
+        .year-btn.completed span {
+            color: #64748b;
+        }
+        .year-btn.completed:hover {
+            background: #cbd5e1;
+            color: #334155;
+            border-color: #94a3b8;
+        }
+        .year-btn.selected,
+        .year-btn.completed.selected,
+        .year-btn.selected:hover,
+        .year-btn.completed.selected:hover {
+            background: #1976d2;
+            color: #ffffff;
+            border-color: #1565c0;
+            box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.25);
+        }
+        .year-btn.selected span,
+        .year-btn.completed.selected span {
             color: #dbeafe;
+        }
+        .start-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .start-now-btn {
+            padding: 10px 24px;
+            background: #16a34a;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.15s ease;
+        }
+        .start-now-btn:hover:not(:disabled) {
+            background: #15803d;
+            transform: translateY(-1px);
+        }
+        .start-now-btn:disabled {
+            background: #cbd5e1;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+        .selected-test-label {
+            font-size: 14px;
+            color: #334155;
         }
         .empty-state {
             text-align: center;
@@ -153,6 +210,18 @@
                     Default: <strong>{{ default_minutes }} min</strong>
                 </span>
             </div>
+            <form id="start-test-form" method="post" action="/start_practice_test" class="start-bar" onsubmit="return submitSelectedTest(this)">
+                <input type="hidden" name="format" id="sel_format" value="">
+                <input type="hidden" name="level" id="sel_level" value="">
+                <input type="hidden" name="year" id="sel_year" value="">
+                <input type="hidden" name="label" id="sel_label" value="">
+                <input type="hidden" name="use_timer" id="sel_use_timer" value="1">
+                <input type="hidden" name="time_limit_minutes" id="sel_time_limit_minutes" value="{{ default_minutes }}">
+                <span id="selected-test-label" class="selected-test-label">
+                    Click a test below to select it, adjust the time limit if desired, then click <strong>Start Now</strong>.
+                </span>
+                <button type="submit" id="start-now-btn" class="start-now-btn" disabled>Start Now</button>
+            </form>
         </div>
 
         {% if error_message %}
@@ -172,20 +241,19 @@
                 </div>
                 <div class="year-grid">
                     {% for yr in group.years %}
-                    <form method="post" action="/start_practice_test" style="margin: 0;" onsubmit="return attachTimer(this)">
-                        <input type="hidden" name="format" value="{{ group.format }}">
-                        <input type="hidden" name="level" value="{{ group.level }}">
-                        <input type="hidden" name="year" value="{{ yr.year }}">
-                        <input type="hidden" name="label" value="{{ group.label }}">
-                        <input type="hidden" name="use_timer" value="1">
-                        <input type="hidden" name="time_limit_minutes" value="{{ group.default_minutes }}">
-                        <button type="submit" class="year-btn"
-                                data-default-minutes="{{ group.default_minutes }}"
-                                data-series-label="{{ group.label }}">
-                            {{ yr.year }}
-                            <span>{{ yr.count }} problem{{ '' if yr.count == 1 else 's' }}</span>
-                        </button>
-                    </form>
+                    {% set test_key = (group.format|trim|lower) ~ '|' ~ (group.level|trim|lower) ~ '|' ~ (yr.year|string|trim) %}
+                    {% set is_done = test_key in completed_keys %}
+                    <button type="button"
+                            class="year-btn{{ ' completed' if is_done else '' }}"
+                            data-format="{{ group.format }}"
+                            data-level="{{ group.level }}"
+                            data-year="{{ yr.year }}"
+                            data-label="{{ group.label }}"
+                            data-default-minutes="{{ group.default_minutes }}"
+                            onclick="selectTest(this)">
+                        {{ yr.year }}
+                        <span>{{ yr.count }} problem{{ '' if yr.count == 1 else 's' }}{% if is_done %} · Done{% endif %}</span>
+                    </button>
                     {% endfor %}
                 </div>
             </div>
@@ -201,6 +269,14 @@
         const useTimerEl = document.getElementById('use_timer');
         const minutesEl = document.getElementById('time_limit_minutes');
         const hintEl = document.getElementById('timer-hint');
+        const startBtn = document.getElementById('start-now-btn');
+        const selectedLabelEl = document.getElementById('selected-test-label');
+        const selFormat = document.getElementById('sel_format');
+        const selLevel = document.getElementById('sel_level');
+        const selYear = document.getElementById('sel_year');
+        const selLabel = document.getElementById('sel_label');
+        const selUseTimer = document.getElementById('sel_use_timer');
+        const selMinutes = document.getElementById('sel_time_limit_minutes');
 
         function toggleTimerInput() {
             minutesEl.disabled = !useTimerEl.checked;
@@ -211,9 +287,34 @@
             hintEl.innerHTML = 'Default for ' + label + ': <strong>' + mins + ' min</strong>';
         }
 
-        function attachTimer(form) {
-            form.querySelector('input[name="use_timer"]').value = useTimerEl.checked ? '1' : '0';
-            form.querySelector('input[name="time_limit_minutes"]').value = minutesEl.value;
+        function selectTest(btn) {
+            document.querySelectorAll('.year-btn.selected').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+
+            const fmt = btn.dataset.format;
+            const lvl = btn.dataset.level;
+            const yr = btn.dataset.year;
+            const lbl = btn.dataset.label;
+            const defMins = btn.dataset.defaultMinutes;
+
+            selFormat.value = fmt;
+            selLevel.value = lvl;
+            selYear.value = yr;
+            selLabel.value = lbl;
+
+            setTimerDefault(defMins, lbl);
+            const doneNote = btn.classList.contains('completed') ? ' <span style="color:#64748b;">(previously completed)</span>' : '';
+            selectedLabelEl.innerHTML = 'Selected: <strong>' + lbl + ' ' + yr + '</strong>' + doneNote;
+            startBtn.disabled = false;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function submitSelectedTest() {
+            if (!selYear.value || !selFormat.value) {
+                return false;
+            }
+            selUseTimer.value = useTimerEl.checked ? '1' : '0';
+            selMinutes.value = minutesEl.value;
             return true;
         }
     </script>

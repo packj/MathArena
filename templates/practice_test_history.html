@@ -56,6 +56,7 @@
                         <th>Test</th>
                         <th>Completed</th>
                         <th>Score</th>
+                        <th>Time Taken</th>
                         <th>Time Limit</th>
                         <th></th>
                     </tr>
@@ -66,6 +67,7 @@
                         <td><strong>{{ r.test_label }}</strong></td>
                         <td>{{ r.completed_at }}</td>
                         <td><span class="score-pill">{{ r.correct_count }} / {{ r.total_problems }} ({{ r.pct }}%)</span></td>
+                        <td>{% if r.time_taken_display %}{{ r.time_taken_display }}{% else %}—{% endif %}</td>
                         <td>{% if r.time_limit_minutes %}{{ r.time_limit_minutes }} min{% else %}Untimed{% endif %}</td>
                         <td style="text-align: right;">
                             <a href="/practice_test_result/{{ r.id }}" style="color: #1565c0; font-weight: 600; text-decoration: none;">View Details &rarr;</a>

@@ -333,6 +333,7 @@
             {% endfor %}
         </div>
 
+        {% if can_view_practice_log %}
         <div class="badges-card" style="margin-bottom: 24px;">
             <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
                 <h2 style="margin: 0; color: #2c3e50;">📝 Practice Test History</h2>
@@ -345,6 +346,7 @@
                         <th style="text-align: left; padding: 8px 10px; border-bottom: 2px solid #e2e8f0; font-size: 13px; color: #555;">Test</th>
                         <th style="text-align: left; padding: 8px 10px; border-bottom: 2px solid #e2e8f0; font-size: 13px; color: #555;">Date</th>
                         <th style="text-align: left; padding: 8px 10px; border-bottom: 2px solid #e2e8f0; font-size: 13px; color: #555;">Score</th>
+                        <th style="text-align: left; padding: 8px 10px; border-bottom: 2px solid #e2e8f0; font-size: 13px; color: #555;">Time Taken</th>
                         <th style="padding: 8px 10px; border-bottom: 2px solid #e2e8f0;"></th>
                     </tr>
                 </thead>
@@ -354,6 +356,7 @@
                         <td style="padding: 8px 10px; border-bottom: 1px solid #eef2f7;"><strong>{{ r.test_label }}</strong></td>
                         <td style="padding: 8px 10px; border-bottom: 1px solid #eef2f7; color: #666;">{{ r.completed_at }}</td>
                         <td style="padding: 8px 10px; border-bottom: 1px solid #eef2f7;"><strong>{{ r.correct_count }} / {{ r.total_problems }}</strong> ({{ r.pct }}%)</td>
+                        <td style="padding: 8px 10px; border-bottom: 1px solid #eef2f7; color: #555;">{% if r.time_taken_display %}{{ r.time_taken_display }}{% else %}—{% endif %}</td>
                         <td style="padding: 8px 10px; border-bottom: 1px solid #eef2f7; text-align: right;">
                             <a href="/practice_test_result/{{ r.id }}" style="color: #2980b9; text-decoration: none; font-weight: bold;">Details &rarr;</a>
                         </td>
@@ -365,6 +368,7 @@
             <p style="color: #777; margin: 4px 0;">No practice tests completed yet.</p>
             {% endif %}
         </div>
+        {% endif %}
 
         <div class="back-nav">
             <button class="top-button" onclick="window.location.href='/leaderboard'">← Back to Leaderboard</button>

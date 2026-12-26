@@ -43,6 +43,31 @@
         .status-blank { color: #64748b; font-style: italic; }
         .back-link { display: inline-block; margin-bottom: 12px; color: #1a5276; text-decoration: none; font-weight: 600; margin-right: 18px; }
         .back-link:hover { text-decoration: underline; }
+        .toggle-prob-btn {
+            padding: 5px 12px;
+            border: 1px solid #94a3b8;
+            border-radius: 6px;
+            background: #f8fafc;
+            color: #1e293b;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .toggle-prob-btn:hover {
+            background: #e2e8f0;
+        }
+        .problem-expand-row td {
+            background: #f8fafc;
+            text-align: center;
+            padding: 16px;
+        }
+        .problem-expand-row img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            background: #fff;
+        }
     </style>
 </head>
 <body>
@@ -65,6 +90,7 @@
             <p style="margin: 4px 0 0; color: #64748b;">
                 Completed {{ result.completed_at }}
                 &nbsp;·&nbsp;
+                {% if result.time_taken_display %}Time Taken: <strong>{{ result.time_taken_display }}</strong>&nbsp;·&nbsp;{% endif %}
                 {% if result.time_limit_minutes %}Time Limit: {{ result.time_limit_minutes }} min{% else %}Untimed{% endif %}
             </p>
         </div>
@@ -78,6 +104,7 @@
                         <th>Your Answer</th>
                         <th>Correct Answer</th>
                         <th>Result</th>
+                        <th style="text-align: right;">Problem</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -95,11 +122,43 @@
                                 <span class="status-wrong">✗ Incorrect</span>
                             {% endif %}
                         </td>
+                        <td style="text-align: right;">
+                            {% if item.q_url %}
+                            <button type="button" class="toggle-prob-btn" onclick="toggleProblemImage({{ loop.index0 }}, this)">Show Problem</button>
+                            {% else %}
+                            <span class="status-blank">—</span>
+                            {% endif %}
+                        </td>
                     </tr>
+                    {% if item.q_url %}
+                    <tr id="prob-row-{{ loop.index0 }}" class="problem-expand-row" style="display: none;">
+                        <td colspan="5">
+                            <img id="prob-img-{{ loop.index0 }}" data-src="{{ item.q_url }}" alt="Problem {{ item.question_number }}">
+                        </td>
+                    </tr>
+                    {% endif %}
                     {% endfor %}
                 </tbody>
             </table>
         </div>
     </div>
+    <script>
+        function toggleProblemImage(idx, btn) {
+            const row = document.getElementById('prob-row-' + idx);
+            const img = document.getElementById('prob-img-' + idx);
+            if (!row || !img) return;
+            const isHidden = row.style.display === 'none';
+            if (isHidden) {
+                if (!img.getAttribute('src') && img.dataset.src) {
+                    img.setAttribute('src', img.dataset.src);
+                }
+                row.style.display = 'table-row';
+                btn.textContent = 'Hide Problem';
+            } else {
+                row.style.display = 'none';
+                btn.textContent = 'Show Problem';
+            }
+        }
+    </script>
 </body>
 </html>

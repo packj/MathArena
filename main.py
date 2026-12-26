@@ -761,12 +761,28 @@ def practice_tests(category):
             exam_groups.append(g_copy)
 
     default_minutes = exam_groups[0]['default_minutes'] if exam_groups else meta['default_minutes']
+
+    completed_keys = set()
+    try:
+        with sql_db.connect() as conn:
+            ensure_practice_test_results_table(conn)
+            rows = conn.execute(sqlalchemy.text('''
+                SELECT DISTINCT format, level, year
+                FROM practice_test_results
+                WHERE username = :u
+            '''), {'u': session.get('username')}).fetchall()
+            for r in rows:
+                completed_keys.add(f"{(r[0] or '').strip().lower()}|{(r[1] or '').strip().lower()}|{str(r[2] or '').strip()}")
+    except Exception as e:
+        print(f"Error fetching completed practice tests: {e}")
+
     return render_template(
         'practice_tests.html',
         category=cat,
         category_label=meta['label'],
         exam_groups=exam_groups,
         default_minutes=default_minutes,
+        completed_keys=completed_keys,
         error_message=request.args.get('error'),
     )
 
@@ -811,6 +827,7 @@ def start_practice_test():
     session['practice_test_label'] = f"{label} {year}".strip()
     session['practice_test_meta'] = {'format': fmt, 'level': level, 'year': year, 'label': f"{label} {year}".strip()}
     session['practice_test_answers'] = {}
+    session['practice_start_time'] = time.time()
     session['allow_self_grade'] = False
     session.pop('practice_saved_notice', None)
     session.pop('filter_criteria', None)
@@ -831,8 +848,24 @@ def start_practice_test():
     return redirect(url_for('display_problem'))
 
 
+def _format_duration(seconds):
+    """Format elapsed seconds as MM:SS or H:MM:SS, or None if unavailable."""
+    if seconds is None:
+        return None
+    try:
+        secs = max(0, int(round(seconds)))
+    except (TypeError, ValueError):
+        return None
+    hrs = secs // 3600
+    mins = (secs % 3600) // 60
+    rem = secs % 60
+    if hrs > 0:
+        return f"{hrs}:{mins:02d}:{rem:02d}"
+    return f"{mins}:{rem:02d}"
+
+
 def ensure_practice_test_results_table(conn):
-    """Ensure the practice_test_results table exists."""
+    """Ensure the practice_test_results table and required columns exist."""
     conn.execute(sqlalchemy.text('''
         CREATE TABLE IF NOT EXISTS practice_test_results (
             id INT AUTO_INCREMENT PRIMARY KEY,
@@ -845,18 +878,26 @@ def ensure_practice_test_results_table(conn):
             correct_count INT NOT NULL DEFAULT 0,
             total_problems INT NOT NULL DEFAULT 0,
             time_limit_minutes INT DEFAULT NULL,
+            time_taken_seconds INT DEFAULT NULL,
             details_json TEXT,
             completed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             INDEX idx_ptr_user (username, completed_at)
         )
     '''))
+    try:
+        conn.execute(sqlalchemy.text(
+            'ALTER TABLE practice_test_results ADD COLUMN time_taken_seconds INT DEFAULT NULL'
+        ))
+    except Exception:
+        pass
 
 
 def _fetch_practice_test_results(conn, username, limit=50):
     ensure_practice_test_results_table(conn)
     rows = conn.execute(sqlalchemy.text('''
         SELECT id, username, test_label, format, level, year,
-               score, correct_count, total_problems, time_limit_minutes, completed_at
+               score, correct_count, total_problems, time_limit_minutes,
+               time_taken_seconds, completed_at
         FROM practice_test_results
         WHERE username = :u
         ORDER BY completed_at DESC, id DESC
@@ -879,7 +920,9 @@ def _fetch_practice_test_results(conn, username, limit=50):
             'total_problems': tot,
             'pct': pct,
             'time_limit_minutes': r[9],
-            'completed_at': r[10].strftime('%Y-%m-%d %H:%M') if r[10] else '',
+            'time_taken_seconds': r[10],
+            'time_taken_display': _format_duration(r[10]),
+            'completed_at': r[11].strftime('%Y-%m-%d %H:%M') if r[11] else '',
         })
     return out
 
@@ -897,6 +940,13 @@ def finish_practice_test():
     meta = session.get('practice_test_meta') or {}
     test_label = session.get('practice_test_label') or meta.get('label') or 'Practice Test'
     time_limit_minutes = session.get('practice_timer_minutes')
+    start_time = session.get('practice_start_time')
+    time_taken_seconds = None
+    if start_time is not None:
+        elapsed = max(0, int(round(time.time() - float(start_time))))
+        if time_limit_minutes:
+            elapsed = min(elapsed, int(time_limit_minutes) * 60)
+        time_taken_seconds = elapsed
 
     details = []
     correct_count = 0
@@ -931,9 +981,9 @@ def finish_practice_test():
             score_val = float(correct_count)
             res = conn.execute(sqlalchemy.text('''
                 INSERT INTO practice_test_results
-                    (username, test_label, format, level, year, score, correct_count, total_problems, time_limit_minutes, details_json)
+                    (username, test_label, format, level, year, score, correct_count, total_problems, time_limit_minutes, time_taken_seconds, details_json)
                 VALUES
-                    (:username, :test_label, :format, :level, :year, :score, :correct_count, :total_problems, :time_limit_minutes, :details_json)
+                    (:username, :test_label, :format, :level, :year, :score, :correct_count, :total_problems, :time_limit_minutes, :time_taken_seconds, :details_json)
             '''), {
                 'username': username,
                 'test_label': test_label,
@@ -944,6 +994,7 @@ def finish_practice_test():
                 'correct_count': correct_count,
                 'total_problems': total,
                 'time_limit_minutes': time_limit_minutes,
+                'time_taken_seconds': time_taken_seconds,
                 'details_json': json.dumps(details),
             })
             result_id = res.lastrowid
@@ -954,7 +1005,7 @@ def finish_practice_test():
     # Clear active practice test state
     for key in ('practice_mode', 'practice_test_label', 'practice_test_meta',
                 'practice_test_answers', 'practice_timer_end', 'practice_timer_minutes',
-                'practice_saved_notice'):
+                'practice_start_time', 'practice_saved_notice'):
         session.pop(key, None)
 
     if result_id:
@@ -995,7 +1046,8 @@ def practice_test_result(result_id):
             ensure_practice_test_results_table(conn)
             row = conn.execute(sqlalchemy.text('''
                 SELECT id, username, test_label, format, level, year,
-                       score, correct_count, total_problems, time_limit_minutes, details_json, completed_at
+                       score, correct_count, total_problems, time_limit_minutes,
+                       time_taken_seconds, details_json, completed_at
                 FROM practice_test_results WHERE id = :id
             '''), {'id': result_id}).fetchone()
     except Exception as e:
@@ -1018,12 +1070,35 @@ def practice_test_result(result_id):
         'total_problems': tot,
         'pct': pct,
         'time_limit_minutes': row[9],
-        'completed_at': row[11].strftime('%Y-%m-%d %H:%M') if row[11] else '',
+        'time_taken_seconds': row[10],
+        'time_taken_display': _format_duration(row[10]),
+        'completed_at': row[12].strftime('%Y-%m-%d %H:%M') if row[12] else '',
     }
     try:
-        details = json.loads(row[10] or '[]')
+        details = json.loads(row[11] or '[]')
     except Exception:
         details = []
+
+    pids = [item['problem_id'] for item in details if item.get('problem_id')]
+    if pids:
+        try:
+            with sql_db.connect() as conn:
+                placeholders = ','.join(f':p{i}' for i in range(len(pids)))
+                params = {f'p{i}': pid for i, pid in enumerate(pids)}
+                prob_rows = conn.execute(
+                    sqlalchemy.text(f'SELECT id, question_ref FROM problems WHERE id IN ({placeholders})'),
+                    params,
+                ).fetchall()
+                q_map = {
+                    pr[0]: pr[1].replace('Questions/', '') if pr[1] else ''
+                    for pr in prob_rows
+                }
+                for item in details:
+                    q_name = q_map.get(item.get('problem_id'), '')
+                    item['q_url'] = url_for('serve_image', image_type='Questions', image_name=q_name) if q_name else ''
+        except Exception as e:
+            print(f"Error loading problem images for result {result_id}: {e}")
+
     return render_template('practice_test_result.html', result=result, details=details)
 
 @app.route('/load_filter/<path:username>')
@@ -1596,6 +1671,7 @@ def display_problem():
             practice_saved_count = 0
             practice_total_count = len(problem_ids)
             practice_saved_notice = session.pop('practice_saved_notice', None)
+            practice_nav_items = []
             if practice_mode == 'practice_test':
                 if session.get('practice_timer_end'):
                     practice_timer_remaining = max(0, int(session['practice_timer_end'] - time.time()))
@@ -1604,6 +1680,15 @@ def display_problem():
                 pt_answers = session.get('practice_test_answers', {}) or {}
                 saved_answer = str(pt_answers.get(str(my_id), '') or '')
                 practice_saved_count = sum(1 for pid in problem_ids if str(pt_answers.get(str(pid), '') or '').strip())
+                practice_nav_items = [
+                    {
+                        'index': i,
+                        'number': i + 1,
+                        'answered': bool(str(pt_answers.get(str(pid), '') or '').strip()),
+                        'current': (i == problem_index),
+                    }
+                    for i, pid in enumerate(problem_ids)
+                ]
                 show_answer = False
                 allow_self_grade = False
 
@@ -1648,6 +1733,7 @@ def display_problem():
                 practice_saved_count=practice_saved_count,
                 practice_total_count=practice_total_count,
                 practice_saved_notice=practice_saved_notice,
+                practice_nav_items=practice_nav_items,
                 user_rating=user_rating_info['rating'],
                 assessment_total=ASSESSMENT_LENGTH,
                 assessment_step=problem_index + 1,
@@ -1689,7 +1775,14 @@ def submit_answer():
             pt_answers = dict(session.get('practice_test_answers', {}) or {})
             pt_answers[pid_key] = user_answer
             session['practice_test_answers'] = pt_answers
-            session['practice_saved_notice'] = f"Saved answer: {user_answer}" if user_answer else "Answer cleared."
+            q_label = problem_index + 1
+            session['practice_saved_notice'] = (
+                f"Saved answer for Problem {q_label}: {user_answer}"
+                if user_answer
+                else f"Cleared answer for Problem {q_label}."
+            )
+            if problem_index + 1 < len(problem_ids):
+                session['problem_index'] = problem_index + 1
         return redirect(url_for('display_problem'))
 
     # Check if this answer matches any accepted/true answers in the database
@@ -1766,6 +1859,20 @@ def decrement_problem():
         session['active_hint_id'] = None
         session['active_solution_id'] = None
     return redirect(request.referrer or next_question_url())
+
+
+@app.route('/jump_to_problem/<int:index>')
+@login_required
+def jump_to_problem(index):
+    problem_ids = session.get('problem_ids', [])
+    if problem_ids and 0 <= index < len(problem_ids):
+        session['problem_index'] = index
+        session['show_answer'] = False
+        session['allow_self_grade'] = False
+        session['display_tags'] = False
+        session['active_hint_id'] = None
+        session['active_solution_id'] = None
+    return redirect(url_for('display_problem'))
 
 def _advance_dynamic_problem():
     """Advance problem_index, dynamically picking the next problem for assessment/adaptive modes."""
@@ -2386,13 +2493,20 @@ def view_profile(username=None):
     if not username:
         username = session.get('username')
 
+    viewer = session.get('username')
+    can_view_practice_log = (username == viewer) or is_coach_or_admin(sql_db, viewer)
+
     try:
         with sql_db.connect() as conn:
             user_stats = get_user_stats(conn, username)
             points = user_stats.get('practice_points', 0.0)
             contrib_points = user_stats.get('contribution_points', 0)
             badges, earned_count, highest_tier = evaluate_all_badges(user_stats)
-            practice_test_results = _fetch_practice_test_results(conn, username, limit=15)
+            practice_test_results = (
+                _fetch_practice_test_results(conn, username, limit=15)
+                if can_view_practice_log
+                else []
+            )
     except Exception as e:
         print(f"Error fetching profile points for {username}: {e}")
         points = 0.0
@@ -2414,6 +2528,7 @@ def view_profile(username=None):
         total_count=len(badges),
         highest_tier=highest_tier,
         practice_test_results=practice_test_results,
+        can_view_practice_log=can_view_practice_log,
     )
 
 
