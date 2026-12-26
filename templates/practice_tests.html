@@ -169,6 +169,29 @@
             font-size: 14px;
             color: #334155;
         }
+        .team-mode-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 999px;
+            overflow: hidden;
+            background: #f8fafc;
+        }
+        .team-mode-btn {
+            border: none;
+            background: transparent;
+            color: #475569;
+            padding: 5px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .team-mode-btn.active {
+            background: #1976d2;
+            color: #ffffff;
+        }
         .empty-state {
             text-align: center;
             color: #64748b;
@@ -205,6 +228,10 @@
                     <label for="use_timer">Enable Time Limit</label>
                     <input type="number" id="time_limit_minutes" class="timer-input" min="1" max="300" value="{{ default_minutes }}">
                     <span style="color: #475569;">minutes</span>
+                    <div id="team-mode-toggle" class="team-mode-toggle" style="display: none;" role="group" aria-label="Team test time mode">
+                        <button type="button" id="team-mode-individual" class="team-mode-btn active" onclick="setTeamMode('individual')">Individual (60 min)</button>
+                        <button type="button" id="team-mode-team" class="team-mode-btn" onclick="setTeamMode('team')">Team (20 min)</button>
+                    </div>
                 </div>
                 <span id="timer-hint" style="font-size: 13px; color: #64748b;">
                     Default: <strong>{{ default_minutes }} min</strong>
@@ -235,9 +262,15 @@
             <div class="pt-panel">
                 <div class="series-header">
                     <h2>{{ group.label }}</h2>
+                    {% if group.format|trim|lower == 'team' %}
+                    <button type="button" class="series-default-btn" onclick="setTeamMode('individual')">
+                        Solo: 60 min &middot; Team: 20 min
+                    </button>
+                    {% else %}
                     <button type="button" class="series-default-btn" onclick="setTimerDefault({{ group.default_minutes }}, {{ group.label | tojson }})">
                         Use default: {{ group.default_minutes }} min
                     </button>
+                    {% endif %}
                 </div>
                 <div class="year-grid">
                     {% for yr in group.years %}
@@ -277,6 +310,10 @@
         const selLabel = document.getElementById('sel_label');
         const selUseTimer = document.getElementById('sel_use_timer');
         const selMinutes = document.getElementById('sel_time_limit_minutes');
+        const teamToggleEl = document.getElementById('team-mode-toggle');
+        const teamIndBtn = document.getElementById('team-mode-individual');
+        const teamTeamBtn = document.getElementById('team-mode-team');
+        let currentTeamMode = 'individual';
 
         function toggleTimerInput() {
             minutesEl.disabled = !useTimerEl.checked;
@@ -285,6 +322,17 @@
         function setTimerDefault(mins, label) {
             minutesEl.value = mins;
             hintEl.innerHTML = 'Default for ' + label + ': <strong>' + mins + ' min</strong>';
+        }
+
+        function setTeamMode(mode) {
+            currentTeamMode = mode === 'team' ? 'team' : 'individual';
+            teamToggleEl.style.display = 'inline-flex';
+            teamIndBtn.classList.toggle('active', currentTeamMode === 'individual');
+            teamTeamBtn.classList.toggle('active', currentTeamMode === 'team');
+            const mins = currentTeamMode === 'team' ? 20 : 60;
+            const modeLabel = currentTeamMode === 'team' ? 'Team (4-person)' : 'Individual';
+            minutesEl.value = mins;
+            hintEl.innerHTML = 'Default (' + modeLabel + '): <strong>' + mins + ' min</strong>';
         }
 
         function selectTest(btn) {
@@ -302,7 +350,12 @@
             selYear.value = yr;
             selLabel.value = lbl;
 
-            setTimerDefault(defMins, lbl);
+            if ((fmt || '').trim().toLowerCase() === 'team') {
+                setTeamMode(currentTeamMode);
+            } else {
+                teamToggleEl.style.display = 'none';
+                setTimerDefault(defMins, lbl);
+            }
             const doneNote = btn.classList.contains('completed') ? ' <span style="color:#64748b;">(previously completed)</span>' : '';
             selectedLabelEl.innerHTML = 'Selected: <strong>' + lbl + ' ' + yr + '</strong>' + doneNote;
             startBtn.disabled = false;
