@@ -425,6 +425,14 @@
             {% endfor %}
         </div>
     </form>
+    {% if saved_answer %}
+    <form method="post" action="/submit_answer" style="text-align: center; margin: 6px 0 14px;">
+        <input type="hidden" name="user_answer" value="">
+        <button type="submit" style="padding: 7px 14px; background: #ffffff; color: #475569; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; cursor: pointer;">
+            Clear Answer (Leave Blank)
+        </button>
+    </form>
+    {% endif %}
     {% else %}
     <form method="post" action="/submit_answer" style="text-align: center;">
         <label for="user-answer">Your Answer:</label>
