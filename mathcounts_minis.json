@@ -1,0 +1,577 @@
+{
+  "source": "MATHCOUNTS Minis",
+  "playlist_id": "PLF579ECF317F5DC48",
+  "playlist_url": "https://youtube.com/playlist?list=PLF579ECF317F5DC48",
+  "topics": {
+    "arith_decimals_repeating": [
+      {
+        "video_id": "65ESl1Kbfy4",
+        "title": "MATHCOUNTS Mini #10 - Squares of Binomials & Working with Repeating Decimals and Radical Expressions"
+      }
+    ],
+    "arith_simple_ratios": [
+      {
+        "video_id": "DXGLV8MVfjE",
+        "title": "Mini #59 - Ratios"
+      }
+    ],
+    "arith_direct_inverse_prop": [
+      {
+        "video_id": "T_dsqvKEw1c",
+        "title": "Mini #66 - Similarity and Proportional Reasoning"
+      },
+      {
+        "video_id": "UfxYpF7CYUs",
+        "title": "MATHCOUNTS Mini #30 - Similar Triangles and Proportional Reasoning"
+      }
+    ],
+    "arith_drt_basic": [
+      {
+        "video_id": "2g4vrrXHyrk",
+        "title": "MATHCOUNTS Mini #28 - New Approaches to Rate x Time = Distance"
+      },
+      {
+        "video_id": "QHce_s90Ivg",
+        "title": "MATHCOUNTS Mini #37 - Algebra Rates"
+      }
+    ],
+    "arith_seq_series": [
+      {
+        "video_id": "PB1yGL6Ev4U",
+        "title": "MATHCOUNTS Mini #98 - Even More Sequences, Series and Patterns"
+      },
+      {
+        "video_id": "ckjwrN6sadA",
+        "title": "MATHCOUNTS Mini #74 - More Patterns, Sequences and Series"
+      },
+      {
+        "video_id": "cKuOvesaoRo",
+        "title": "MATHCOUNTS Mini #70 - Patterns, Sequences and Series"
+      },
+      {
+        "video_id": "5FXItJvJGpM",
+        "title": "Mini #56 - Arithmetic Sequences"
+      },
+      {
+        "video_id": "1oHs0bR4lo0",
+        "title": "MATHCOUNTS Mini #46 -- More Sequences, Series and Patterns"
+      },
+      {
+        "video_id": "GS0x9JxVYzI",
+        "title": "MATHCOUNTS Mini #40 - Sum and Average of an Evenly Spaced List of Integers"
+      },
+      {
+        "video_id": "wsa5joMlF8c",
+        "title": "MATHCOUNTS Mini #29 - Sequences, Series and Patterns"
+      },
+      {
+        "video_id": "7r8_ebd8V78",
+        "title": "MATHCOUNTS Mini #25 - Sequences"
+      },
+      {
+        "video_id": "0b3w1VCERNY",
+        "title": "MATHCOUNTS Mini #17 - Relationships Between Arithmetic Sequences, Mean and Median"
+      },
+      {
+        "video_id": "cimctGgZr4E",
+        "title": "MATHCOUNTS Mini #12 - Arithmetic and Geometric Sequences"
+      }
+    ],
+    "arith_num_patterns": [
+      {
+        "video_id": "btc-c34xYSw",
+        "title": "MATHCOUNTS Mini #83 - Sequences of Numbers and Events"
+      },
+      {
+        "video_id": "cw9-UpB7Zz0",
+        "title": "Mini #57 - Number Sense: Looking for Patterns"
+      },
+      {
+        "video_id": "2nppVZTtlLM",
+        "title": "MATHCOUNTS Mini #9(Part1) - Seeing Patterns to Make Problems Easier"
+      },
+      {
+        "video_id": "TAuxjzOJqNI",
+        "title": "MATHCOUNTS Mini #9(Part 2) - Seeing Patterns to Make Problems Easier"
+      }
+    ],
+    "alg_single_linear": [
+      {
+        "video_id": "LY9e571DrrI",
+        "title": "MATHCOUNTS Mini #81 \u2013 More Complex Algebraic Equations"
+      },
+      {
+        "video_id": "5MB436O7Wic",
+        "title": "MINI #68 - SOLVING COMPLEX ALGEBRAIC EQUATIONS"
+      },
+      {
+        "video_id": "YkgC8CRBzGw",
+        "title": "MATHCOUNTS Mini #4(Part 1) - Algebra/Manipulating Equations"
+      },
+      {
+        "video_id": "uyRgf0jATn4",
+        "title": "MATHCOUNTS Mini #4(Part 2) - Algebra/Manipulating Equations"
+      }
+    ],
+    "alg_word_general": [
+      {
+        "video_id": "IekoBdCKkqY",
+        "title": "MATHCOUNTS Mini #82 - Using Algebra to Solve Word Problems"
+      },
+      {
+        "video_id": "q3PMAakyNF8",
+        "title": "Mini #55 - Algebraic Equations from Word Problems"
+      },
+      {
+        "video_id": "U91kLTVJTtE",
+        "title": "MATHCOUNTS Mini #19 - Turning Word Problems into Algebra Equations"
+      }
+    ],
+    "alg_systems_3plus": [
+      {
+        "video_id": "IvDasVP-who",
+        "title": "Mini #65 - Seeing Symmetry in Systems of Equations"
+      }
+    ],
+    "alg_exponents": [
+      {
+        "video_id": "z-NVB3JmioY",
+        "title": "MATHCOUNTS Mini #79 \u2013 More Bases and Powers"
+      },
+      {
+        "video_id": "ADL5A_vTv_0",
+        "title": "MATHCOUNTS Mini #49 - Bases and Powers"
+      }
+    ],
+    "alg_radicals": [
+      {
+        "video_id": "65ESl1Kbfy4",
+        "title": "MATHCOUNTS Mini #10 - Squares of Binomials & Working with Repeating Decimals and Radical Expressions"
+      }
+    ],
+    "alg_poly_identities": [
+      {
+        "video_id": "DC9qLIkPiMI",
+        "title": "MATHCOUNTS Mini #96 - Difference of Squares"
+      },
+      {
+        "video_id": "37ig50fQ_dI",
+        "title": "Mini #53 - A Different Way to Think About Polynomials"
+      },
+      {
+        "video_id": "004pJNDsT_Y",
+        "title": "MATHCOUNTS Mini #20 - Using the Difference of Squares to Solve Problems"
+      },
+      {
+        "video_id": "65ESl1Kbfy4",
+        "title": "MATHCOUNTS Mini #10 - Squares of Binomials & Working with Repeating Decimals and Radical Expressions"
+      }
+    ],
+    "alg_quad_solving": [
+      {
+        "video_id": "VMsvfsD3vfc",
+        "title": "MATHCOUNTS Mini #38 - Solving Quadratic Equations using Substitution Simplification"
+      }
+    ],
+    "alg_parabolas": [
+      {
+        "video_id": "XSGPju6hRB8",
+        "title": "Mini #67 - Optimization Problems"
+      }
+    ],
+    "alg_func_eval": [
+      {
+        "video_id": "QGTJ5MyFDQw",
+        "title": "MATHCOUNTS Mini #86 - Non-standard Operators in Algebraic Expressions"
+      }
+    ],
+    "alg_coord_lines": [
+      {
+        "video_id": "7310RkNl5PE",
+        "title": "MATHCOUNTS Mini #90 - Even More Analytic Geometry"
+      },
+      {
+        "video_id": "CfNN_qktGFc",
+        "title": "MATHCOUNTS Mini #78 - More Analytic Geometry"
+      },
+      {
+        "video_id": "HtQsSBUGw3g",
+        "title": "MATHCOUNTS Mini #41 - Analytic Geometry"
+      }
+    ],
+    "nt_squares_cubes": [
+      {
+        "video_id": "sHioTkLoS8k",
+        "title": "MATHCOUNTS Mini #44 - Recognizing Squares and Solving a Simpler Problem."
+      },
+      {
+        "video_id": "qh1ZzBS4h70",
+        "title": "MATHCOUNTS Mini #23 - Perfect Squares/Using a Simpler Case to Solve a Problem"
+      },
+      {
+        "video_id": "6niMUeeAisk",
+        "title": "MATHCOUNTS Mini #5(Part 1) - Perfect Squares/Using a Simpler Case to Solve a Problem."
+      },
+      {
+        "video_id": "oyYYe-LOccI",
+        "title": "MATHCOUNTS Mini #5(Part 2) - Perfect Squares/Using a Simpler Case to Solve a Problem"
+      }
+    ],
+    "nt_power_patterns": [
+      {
+        "video_id": "DC9qLIkPiMI",
+        "title": "MATHCOUNTS Mini #96 - Difference of Squares"
+      },
+      {
+        "video_id": "z-NVB3JmioY",
+        "title": "MATHCOUNTS Mini #79 \u2013 More Bases and Powers"
+      },
+      {
+        "video_id": "ADL5A_vTv_0",
+        "title": "MATHCOUNTS Mini #49 - Bases and Powers"
+      },
+      {
+        "video_id": "004pJNDsT_Y",
+        "title": "MATHCOUNTS Mini #20 - Using the Difference of Squares to Solve Problems"
+      }
+    ],
+    "nt_remainders_units": [
+      {
+        "video_id": "Jcfsyf5ba0c",
+        "title": "MATHCOUNTS Mini #71 \u2013Number Sense Problems with Patterns and Remainders"
+      },
+      {
+        "video_id": "dHBPfoSQGI8",
+        "title": "MATHCOUNTS Mini #14 - Number Sense/Riddles with Remainders and Perfect Squares"
+      }
+    ],
+    "nt_legendre_zeros": [
+      {
+        "video_id": "eAw2UJtFMdk",
+        "title": "MATHCOUNTS Mini #91 - Factorials"
+      }
+    ],
+    "geom_tri_congruence_sim": [
+      {
+        "video_id": "T_dsqvKEw1c",
+        "title": "Mini #66 - Similarity and Proportional Reasoning"
+      },
+      {
+        "video_id": "ooEz-wvA-Jo",
+        "title": "Mini #54 - Similar Triangles"
+      },
+      {
+        "video_id": "EDzP2hZPxqc",
+        "title": "MATHCOUNTS Mini #43 - Using Similarity to Solve Geometry Problems"
+      },
+      {
+        "video_id": "FvNl3njneYE",
+        "title": "MATHCOUNTS Mini #35 - Using Similarity to Solve Geometry Problems."
+      },
+      {
+        "video_id": "UfxYpF7CYUs",
+        "title": "MATHCOUNTS Mini #30 - Similar Triangles and Proportional Reasoning"
+      },
+      {
+        "video_id": "3hA5WVn6mAE",
+        "title": "MATHCOUNTS Mini #11 - Tangent Segments & Similar Triangles"
+      }
+    ],
+    "geom_pythagorean": [
+      {
+        "video_id": "YKFjtMqIuDc",
+        "title": "MATHCOUNTS Mini #95 - Right Triangles"
+      },
+      {
+        "video_id": "-IJhBpsUDL4",
+        "title": "Mini #52 - Geometry: More Circles and Right Triangles"
+      },
+      {
+        "video_id": "9HLOmj2gbsg",
+        "title": "MATHCOUNTS Mini #34 - Geometry: Circles and Right Triangles"
+      }
+    ],
+    "geom_special_right": [
+      {
+        "video_id": "T5OpEhaodB0",
+        "title": "Mini #88 - More 30-60-90 Right Triangles"
+      },
+      {
+        "video_id": "f4i3ltw_Yyw",
+        "title": "MATHCOUNTS Mini #22 - Geometry/30-60-90 Right Triangles"
+      },
+      {
+        "video_id": "bfpAn7oE-tU",
+        "title": "MATHCOUNTS Mini #8 - Geometry/Auxiliary Lines & Special Right Triangles"
+      }
+    ],
+    "geom_circ_arcs_sectors": [
+      {
+        "video_id": "d-I53eoXvQI",
+        "title": "MATHCOUNTS Mini #39 - Circles and Area Revisited"
+      }
+    ],
+    "geom_circ_tangents_pop": [
+      {
+        "video_id": "-xixOm1IvzE",
+        "title": "MATHCOUNTS  Mini #80 - Circles and Triangles Revisited"
+      },
+      {
+        "video_id": "-IJhBpsUDL4",
+        "title": "Mini #52 - Geometry: More Circles and Right Triangles"
+      },
+      {
+        "video_id": "9HLOmj2gbsg",
+        "title": "MATHCOUNTS Mini #34 - Geometry: Circles and Right Triangles"
+      },
+      {
+        "video_id": "3hA5WVn6mAE",
+        "title": "MATHCOUNTS Mini #11 - Tangent Segments & Similar Triangles"
+      }
+    ],
+    "geom_quadrilaterals": [
+      {
+        "video_id": "5U4ESpBpCZk",
+        "title": "MATHCOUNTS Mini #84 \u2013 Trapezoids and Triangles"
+      }
+    ],
+    "geom_composite_shaded": [
+      {
+        "video_id": "k7RuwNA2pIA",
+        "title": "Mini #63 \u2013 Composed and Decomposed Area and Volume"
+      },
+      {
+        "video_id": "zwdtDLoA1Tc",
+        "title": "MATHCOUNTS Mini #47 -- Area of Irregular Polygons Reboot"
+      },
+      {
+        "video_id": "dG5jyGM2AV4",
+        "title": "MATHCOUNTS Mini #27 - Area and Volume"
+      },
+      {
+        "video_id": "33WnYBha53s",
+        "title": "MATHCOUNTS Mini #18 - Areas of Irregular Convex Polygons"
+      }
+    ],
+    "geom_area_ratios_heron": [
+      {
+        "video_id": "9dFljwBK-aA",
+        "title": "MATHCOUNTS Mini #45 -- Maximum Area of Inscribed Rectangles & Triangles"
+      }
+    ],
+    "geom_3d_prisms_cyl": [
+      {
+        "video_id": "kIstlkVF6Dk",
+        "title": "Mini #97 - Three-Dimensional Figures"
+      },
+      {
+        "video_id": "ezTIviytTi4",
+        "title": "MATHCOUNTS Mini #72 - Three Dimensional Geometry"
+      },
+      {
+        "video_id": "k7RuwNA2pIA",
+        "title": "Mini #63 \u2013 Composed and Decomposed Area and Volume"
+      },
+      {
+        "video_id": "dG5jyGM2AV4",
+        "title": "MATHCOUNTS Mini #27 - Area and Volume"
+      },
+      {
+        "video_id": "HEtyjuBn4wI",
+        "title": "MATHCOUNTS Mini #16 - Relationships Between a Box's Dimensions, Volume and Surface Area"
+      }
+    ],
+    "geom_coord_dist_area": [
+      {
+        "video_id": "7310RkNl5PE",
+        "title": "MATHCOUNTS Mini #90 - Even More Analytic Geometry"
+      },
+      {
+        "video_id": "CfNN_qktGFc",
+        "title": "MATHCOUNTS Mini #78 - More Analytic Geometry"
+      },
+      {
+        "video_id": "HtQsSBUGw3g",
+        "title": "MATHCOUNTS Mini #41 - Analytic Geometry"
+      }
+    ],
+    "prob_fcp_lists": [
+      {
+        "video_id": "E93MmT84l6g",
+        "title": "Mini #100 - Careful Counting: A Measurement Lesson"
+      },
+      {
+        "video_id": "aNOLFe4g6AM",
+        "title": "MATHCOUNTS Mini #50 - Counting Possibilities"
+      },
+      {
+        "video_id": "BQEVNL7LiBQ",
+        "title": "MATHCOUNTS Mini #42 - More Constructive Counting"
+      },
+      {
+        "video_id": "likQ5as2K7w",
+        "title": "MATHCOUNTS Mini #33 - More Constructive Counting"
+      },
+      {
+        "video_id": "i7NDFKtkyrg",
+        "title": "MATHCOUNTS Mini #31 - Constructive Counting"
+      }
+    ],
+    "prob_permutations": [
+      {
+        "video_id": "eAw2UJtFMdk",
+        "title": "MATHCOUNTS Mini #91 - Factorials"
+      }
+    ],
+    "prob_combinations": [
+      {
+        "video_id": "4QVRD7strSw",
+        "title": "MATHCOUNTS Mini #36 - Counting Shortcuts with Pascal's Triangle"
+      },
+      {
+        "video_id": "hWJn-c-tQcU",
+        "title": "MATHCOUNTS Mini #13 - Counting the Number of Subsets of a Set"
+      }
+    ],
+    "prob_casework": [
+      {
+        "video_id": "ZCPbpKUbQvQ",
+        "title": "MATHCOUNTS Mini #77 - More Counting Using Cases"
+      },
+      {
+        "video_id": "ieKWJgGwM78",
+        "title": "Mini #69 - Solving Counting Problems by Cases"
+      },
+      {
+        "video_id": "og47h15kUNU",
+        "title": "Mini #62 - Solving Counting Problems with Cases"
+      },
+      {
+        "video_id": "v9frXTd2UMA",
+        "title": "Mini #60 - More Counting Strategies"
+      }
+    ],
+    "prob_stars_paths_php": [
+      {
+        "video_id": "AQ4N0G5r1PQ",
+        "title": "MATHCOUNTS Mini #85 - Counting Paths"
+      },
+      {
+        "video_id": "4QVRD7strSw",
+        "title": "MATHCOUNTS Mini #36 - Counting Shortcuts with Pascal's Triangle"
+      },
+      {
+        "video_id": "vSHByvBf0Bw",
+        "title": "MATHCOUNTS Mini #21 - Counting Rectangles in a Grid/Squares in a Lattice Grid"
+      },
+      {
+        "video_id": "Hp4R3Hlmw18",
+        "title": "MATHCOUNTS Mini #7 - Counting/Paths Along a Grid"
+      }
+    ],
+    "prob_single_stage": [
+      {
+        "video_id": "pe8Oejore_o",
+        "title": "MATHCOUNTS Mini #92 - Probability Problem Solving"
+      },
+      {
+        "video_id": "FSnpoU3jYZI",
+        "title": "MATHCOUNTS Mini #48 - A Simpler Approach to Find Probability and Count Outcomes"
+      },
+      {
+        "video_id": "9JDxiiq4V3A",
+        "title": "MATHCOUNTS Mini #26 - Probability and Counting"
+      }
+    ],
+    "prob_comp_cond": [
+      {
+        "video_id": "a7MJ4uF9GTQ",
+        "title": "Mini #99 - Conditional Probability"
+      }
+    ],
+    "prob_geom_expected": [
+      {
+        "video_id": "ISSXe1pBDRA",
+        "title": "Mini #87 - Using Geometric Models to Determine Probability"
+      },
+      {
+        "video_id": "oRLcyB6e19M",
+        "title": "MATHCOUNTS Mini #15 - Probability with Geometry Representations"
+      }
+    ],
+    "stat_mean_missing": [
+      {
+        "video_id": "EVQ4qH3gn9Q",
+        "title": "MATHCOUNTS Mini #93 \u2013 Sequences and Central Tendency"
+      },
+      {
+        "video_id": "GS0x9JxVYzI",
+        "title": "MATHCOUNTS Mini #40 - Sum and Average of an Evenly Spaced List of Integers"
+      },
+      {
+        "video_id": "0b3w1VCERNY",
+        "title": "MATHCOUNTS Mini #17 - Relationships Between Arithmetic Sequences, Mean and Median"
+      }
+    ],
+    "stat_median_mode": [
+      {
+        "video_id": "EVQ4qH3gn9Q",
+        "title": "MATHCOUNTS Mini #93 \u2013 Sequences and Central Tendency"
+      },
+      {
+        "video_id": "0b3w1VCERNY",
+        "title": "MATHCOUNTS Mini #17 - Relationships Between Arithmetic Sequences, Mean and Median"
+      }
+    ]
+  },
+  "general_strategies": [
+    {
+      "video_id": "CI9ECh1Nu2M",
+      "title": "MATHCOUNTS Mini #94 - Make a Sketch"
+    },
+    {
+      "video_id": "FhF9p18Yric",
+      "title": "MATHCOUNTS Mini #89 - Looking for Patterns and Other Strategies"
+    },
+    {
+      "video_id": "Mu_aNqmvAe4",
+      "title": "MATHCOUNTS Mini #76 \u2013 Draw a Picture"
+    },
+    {
+      "video_id": "hyXqM3ylddc",
+      "title": "MATHCOUNTS Mini #75 - Strategic Guessing and Checking"
+    },
+    {
+      "video_id": "hZL3cQkLOAs",
+      "title": "MATHCOUNTS Mini #73 \u2013More Than One Way to Solve a Problem"
+    },
+    {
+      "video_id": "YR1ScX_HcrY",
+      "title": "Mini #64 \u2013 More Than One Way to Solve a Problem"
+    },
+    {
+      "video_id": "zmgaLdeYPjI",
+      "title": "Mini #61 \u2013 More Algebra Strategies"
+    },
+    {
+      "video_id": "b2F6zg2AziM",
+      "title": "Mini #58 - Labeling Figures: A Geometry Problem Solving Strategy"
+    },
+    {
+      "video_id": "4yNYQKG9CeI",
+      "title": "Mini #51 - More Shortcuts Using Algebra and Number Sense"
+    },
+    {
+      "video_id": "RqspD7ydSaU",
+      "title": "MATHCOUNTS Mini #32 - Using Algebra and Number Sense as Shortcuts"
+    },
+    {
+      "video_id": "L_a2t3YvA5I",
+      "title": "MATHCOUNTS Mini #24 - Finding Simpler Ways to Approach a Complex Problem"
+    },
+    {
+      "video_id": "-F4hwbrabOg",
+      "title": "MATHCOUNTS Mini #6 - MATHCOUNTS Poster Solutions"
+    }
+  ]
+}

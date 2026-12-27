@@ -258,6 +258,44 @@ def set_user_lesson_rating(conn, username: str, topic_id: str, rating: int) -> i
     return val
 
 
+MINIS_JSON_PATH = Path(__file__).resolve().parent / "mathcounts_minis.json"
+# Pilot rollout: embed videos only on this leaf first before enabling all mapped leaves
+PILOT_MINI_TOPICS = {"geom_special_right"}
+
+
+def _render_minis_html(topic_id: str) -> str:
+    """Return HTML snippet of embedded MATHCOUNTS Minis videos for a topic (pilot-scoped)."""
+    if topic_id not in PILOT_MINI_TOPICS or not MINIS_JSON_PATH.exists():
+        return ""
+    try:
+        data = json.loads(MINIS_JSON_PATH.read_text(encoding="utf-8"))
+        vids = (data.get("topics") or {}).get(topic_id) or []
+    except Exception:
+        return ""
+    if not vids:
+        return ""
+    cards = []
+    for v in vids:
+        vid = html.escape(v["video_id"])
+        title = html.escape(v["title"])
+        cards.append(
+            f'<div style="margin-bottom: 16px;">'
+            f'<div style="font-size: 13px; font-weight: 600; color: #cbd5e1; margin-bottom: 6px;">{title}</div>'
+            f'<div style="position: relative; width: 100%; max-width: 560px; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; border: 1px solid #334155;">'
+            f'<iframe src="https://www.youtube-nocookie.com/embed/{vid}" title="{title}" '
+            f'style="width: 100%; height: 100%; border: 0;" '
+            f'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" '
+            f'allowfullscreen loading="lazy"></iframe>'
+            f'</div>'
+            f'</div>'
+        )
+    return (
+        '<hr style="border: none; border-top: 1px solid #334155; margin: 22px 0 16px;">'
+        '<h3 style="margin: 0 0 12px; color: #e2e8f0;">🎬 Related MATHCOUNTS Minis</h3>'
+        + "".join(cards)
+    )
+
+
 def load_topic_lesson(
     topic_id: str,
     tree_path: Path = DEFAULT_TREE_PATH,
@@ -275,7 +313,7 @@ def load_topic_lesson(
         "id": topic_id,
         "name": meta.get("display_name") or meta.get("name") or topic_id,
         "description": meta.get("description", ""),
-        "html": render_lesson_markdown(md_text),
+        "html": render_lesson_markdown(md_text) + _render_minis_html(topic_id),
     }
 
 
