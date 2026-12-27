@@ -259,13 +259,11 @@ def set_user_lesson_rating(conn, username: str, topic_id: str, rating: int) -> i
 
 
 MINIS_JSON_PATH = Path(__file__).resolve().parent / "mathcounts_minis.json"
-# Pilot rollout: embed videos only on this leaf first before enabling all mapped leaves
-PILOT_MINI_TOPICS = {"geom_special_right"}
 
 
 def _render_minis_html(topic_id: str) -> str:
-    """Return HTML snippet of embedded MATHCOUNTS Minis videos for a topic (pilot-scoped)."""
-    if topic_id not in PILOT_MINI_TOPICS or not MINIS_JSON_PATH.exists():
+    """Return collapsed HTML block of embedded MATHCOUNTS Minis videos for a topic."""
+    if not MINIS_JSON_PATH.exists():
         return ""
     try:
         data = json.loads(MINIS_JSON_PATH.read_text(encoding="utf-8"))
