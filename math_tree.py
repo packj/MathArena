@@ -289,10 +289,17 @@ def _render_minis_html(topic_id: str) -> str:
             f'</div>'
             f'</div>'
         )
+    count_label = f"{len(vids)} video" if len(vids) == 1 else f"{len(vids)} videos"
     return (
         '<hr style="border: none; border-top: 1px solid #334155; margin: 22px 0 16px;">'
-        '<h3 style="margin: 0 0 12px; color: #e2e8f0;">🎬 Related MATHCOUNTS Minis</h3>'
+        '<details style="background: rgba(15, 23, 42, 0.45); border: 1px solid #334155; border-radius: 8px; padding: 10px 14px;">'
+        f'<summary style="cursor: pointer; font-weight: 600; color: #e2e8f0; user-select: none;">'
+        f'🎬 Related MATHCOUNTS Minis ({count_label}) — click to expand'
+        f'</summary>'
+        '<div style="margin-top: 14px;">'
         + "".join(cards)
+        + '</div>'
+        '</details>'
     )
 
 
