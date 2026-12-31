@@ -223,14 +223,13 @@ def register():
                         ALTER TABLE users ADD COLUMN note TEXT
                     '''))
 
-                # New accounts start as approved 'public' accounts; student/parent requests are queued for admin activation
+                # New accounts start as approved 'public' accounts; store only bcrypt hash (leave legacy password blank)
                 pw_hash = hash_password(password)
                 conn.execute(sqlalchemy.text('''
                     INSERT INTO users (username, password, password_hash, approved, first_name, last_name, grade, school, email, note, user_type, requested_student)
-                    VALUES (:username, :password, :password_hash, 1, 'Not collected', 'Not collected', :grade, 'Not collected', :email, :note, 'public', :requested_student)
+                    VALUES (:username, '', :password_hash, 1, 'Not collected', 'Not collected', :grade, 'Not collected', :email, :note, 'public', :requested_student)
                 '''), {
                     'username': username,
-                    'password': password,
                     'password_hash': pw_hash,
                     'grade': grade,
                     'email': email,
@@ -513,13 +512,12 @@ def change_password():
                         <button onclick="window.location.href='/change_password'">Try Again</button>
                     ''')
 
-                # Update both plaintext (kept temporarily) and bcrypt hash
+                # Update bcrypt hash only (clear legacy plaintext column)
                 new_hash = hash_password(new_password)
                 conn.execute(sqlalchemy.text('''
-                    UPDATE users SET password = :new_password, password_hash = :new_hash WHERE username = :username
+                    UPDATE users SET password = '', password_hash = :new_hash WHERE username = :username
                 '''), {
                     'username': username,
-                    'new_password': new_password,
                     'new_hash': new_hash,
                 })
 
